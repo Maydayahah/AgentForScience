@@ -14,3 +14,8 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P01-02 | P01 | Coauthorship + hierarchy real views | `.venv/bin/python datasets/scripts/build_graph_views.py` | real edges, no orphans | 18,392 edges, 4,360 authors, 18 fields, 0 orphans | PASS | `artifacts/evidence/p01_graph_views.json` |
 | T-P01-03 | P01 | SciSciNet v1 precomputed-metric range sample | `.venv/bin/python datasets/scripts/fetch_sciscinet_subset.py --chunks 24 --chunk-bytes 1048576` | real rows > 0 | 70,303 rows, 1876–2022 | PASS | `artifacts/evidence/p01_sciscinet_manifest.json` |
 | T-P01-04 | P01 | Real-data integrity & SHA256 tests | `.venv/bin/python -m pytest tests` | 8 passed | 8 passed in 5.22s | PASS | `tests/integration/test_real_data.py` |
+| T-P02-01 | P02 | Plan schema, invalid deps, cycles | `.venv/bin/python -m pytest tests` | pass | 13 passed | PASS | `tests/unit/test_harness.py` |
+| T-P02-02 | P02 | SQL/HTML guards, fail-closed code tool | same | pass | pass | PASS | `test_sql_and_html_safety_guards` |
+| T-P02-03 | P02 | Dynamic mock run with real SQL + viz artifact | same | pass | pass | PASS | `test_dynamic_mock_harness_real_sql_and_visualization` |
+| T-P02-04 | P02 | Failure → revision → checked output | same | pass | pass (2 attempts) | PASS | `test_revision_on_tool_failure_then_success` |
+| T-P02-05 | P02 | Real LLM smoke run | — | real provider calls | no credentials | BLOCKED | `test_blocked_real_llm_state_is_explicit` |

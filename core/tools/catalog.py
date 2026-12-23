@@ -1,0 +1,335 @@
+"""Generic discoverable tool catalog and bounded safe runner.
+
+No query-to-workflow or chart-type branching. All tools are capability-based;
+untrusted generated Python is fail-closed disabled unless an approved isolated
+runtime is configured (see ADR-002).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+from typing import Any
+
+import duckdb
+
+from core.config import Settings
+from core.harness.state import ToolResult
+from core.observability.artifacts import ArtifactStore
+from core.observability.events import EventLogger
+
+TOOL_CATALOG_VERSION = "1.0"
+
+CATALOG: list[dict[str, Any]] = [
+    {
+        "name": "dataset.inspect_schema",
+        "capability": "dataset_inspect",
+        "description": "List available tables/views, columns, types, row counts and sample values for the selected real dataset.",
+        "args_schema": {"dataset_scope": "string", "table": "string (optional)"},
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "dataset.query_sql",
+        "capability": "dataset_query",
+        "description": "Execute a single validated read-only SELECT/WITH query against the real dataset. Returns JSON rows and row count (max 10,000 rows).",
+        "args_schema": {"dataset_scope": "string", "sql": "string (read-only SELECT/WITH)"},
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "graph.build",
+        "capability": "graph_build",
+        "description": "Build a generic node/edge/hierarchy JSON data artifact from validated read-only SQL queries. node_sql must yield (node_id, label, group); edge_sql must yield (source, target, weight); optional hierarchy_sql must yield (node_id, parent, level).",
+        "args_schema": {
+            "dataset_scope": "string",
+            "node_sql": "string",
+            "edge_sql": "string",
+            "hierarchy_sql": "string (optional)",
+            "max_nodes": "integer <= 300",
+            "min_weight": "number (optional)",
+        },
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "viz.publish",
+        "capability": "viz_publish",
+        "description": "Publish a validated interactive visualization artifact. engine='html_standalone' accepts self-contained HTML/JS/SVG with inline data; engine='vega_lite' accepts a Vega-Lite JSON spec with inline data. Rendered in an isolated sandboxed iframe.",
+        "args_schema": {
+            "title": "string",
+            "engine": "'html_standalone' | 'vega_lite'",
+            "content": "string (HTML) or object (Vega-Lite spec)",
+            "data_artifact_ids": "list[string] (optional)",
+            "required_interactions": "list[string] (optional)",
+            "libs": "list[string] from versioned library catalog (e.g. 'd3@7.9.0') (optional)",
+            "explanation": "string (optional)",
+        },
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "catalog.capabilities",
+        "capability": "dataset_inspect",
+        "description": "List tool schemas, versioned algorithms and allowed visualization libraries.",
+        "args_schema": {},
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "artifact.inspect",
+        "capability": "artifact_inspect",
+        "description": "Inspect a previously produced artifact manifest record (id, kind, hash, size, metadata) without exposing raw secrets.",
+        "args_schema": {"artifact_id": "string"},
+        "version": TOOL_CATALOG_VERSION,
+    },
+    {
+        "name": "code.execute_untrusted",
+        "capability": "analysis_compute",
+        "description": "Execute arbitrary generated Python. BLOCKED unless an approved isolated container runtime is configured (SCIFLOW_SANDBOX_MODE=container_verified).",
+        "args_schema": {"code": "string"},
+        "version": TOOL_CATALOG_VERSION,
+    },
+]
+
+_FORBIDDEN_SQL = re.compile(
+    r"\b(ATTACH|COPY|INSTALL|LOAD|PRAGMA|CREATE|INSERT|UPDATE|DELETE|DROP|ALTER|SET|EXPORT|IMPORT|read_csv|read_parquet|read_json|read_text|read_blob|sqlite_master|information_schema)\b",
+    re.IGNORECASE,
+)
+_FORBIDDEN_HTML = re.compile(
+    r"(<\s*script[^>]+src\s*=|<\s*iframe|<\s*object|<\s*embed|fetch\s*\(|XMLHttpRequest|WebSocket|window\.top|window\.parent|document\.cookie|localStorage|eval\s*\()",
+    re.IGNORECASE,
+)
+CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; frame-src \'none\';">'
+MAX_HTML_BYTES = 2_000_000
+LIBRARY_CATALOG = {"d3@7.9.0": Path(__file__).resolve().parent / "vendor" / "d3.v7.9.0.min.js"}
+
+
+def validate_readonly_sql(sql: str) -> str:
+    """Validate a single read-only SELECT/WITH statement over registered datasets."""
+    cleaned = re.sub(r"--[^\n]*", "", sql)
+    cleaned = re.sub(r"/\*.*?\*/", "", cleaned, flags=re.DOTALL).strip().rstrip(";").strip()
+    if not cleaned:
+        raise ValueError("empty SQL")
+    if not re.match(r"^(SELECT|WITH)\b", cleaned, re.IGNORECASE):
+        raise ValueError("only SELECT/WITH statements are allowed")
+    if ";" in cleaned:
+        raise ValueError("multiple SQL statements are not allowed")
+    if _FORBIDDEN_SQL.search(cleaned):
+        raise ValueError("SQL contains forbidden keywords or external file access")
+    if len(cleaned) > 20000:
+        raise ValueError("SQL too long")
+    return cleaned
+
+
+class ToolRunner:
+    def __init__(self, settings: Settings, store: ArtifactStore, logger: EventLogger) -> None:
+        self.settings = settings
+        self.store = store
+        self.logger = logger
+        self._connections: dict[str, duckdb.DuckDBPyConnection] = {}
+
+    def catalog(self) -> list[dict[str, Any]]:
+        return CATALOG
+
+    def _connection(self, scope: str) -> duckdb.DuckDBPyConnection:
+        if scope in self._connections:
+            return self._connections[scope]
+        if scope == "ecnu":
+            path = self.settings.data_root.parent / "derived" / "ecnu_subset.duckdb"
+            if not path.exists():
+                raise FileNotFoundError(f"dataset not prepared: {path}")
+            con = duckdb.connect(str(path), read_only=True)
+        elif scope == "sciscinet":
+            path = self.settings.data_root.parent / "derived" / "sciscinet_p2_subset.parquet"
+            if not path.exists():
+                raise FileNotFoundError(f"dataset not prepared: {path}")
+            con = duckdb.connect(":memory:")
+            con.execute(f"CREATE VIEW papers AS SELECT * FROM read_parquet('{path}')")
+        else:
+            raise ValueError(f"unknown dataset_scope: {scope}")
+        self._connections[scope] = con
+        return con
+
+    def _save(self, *, kind: str, rel: str, obj: Any, producer: str, content_type: str = "application/json", parent_ids: list[str] | None = None, metadata: dict[str, Any] | None = None) -> dict[str, Any]:
+        content = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        return self.store.put(
+            kind=kind,
+            relative_path=rel,
+            content=content,
+            content_type=content_type,
+            producer=producer,
+            parent_artifact_ids=parent_ids or [],
+            metadata=metadata or {},
+        )
+
+    def execute(self, *, tool: str, args: dict[str, Any], run_id: str, stage_id: str, actor: str, attempt: int = 1) -> ToolResult:
+        started = time.perf_counter()
+        args_hash = hashlib.sha256(json.dumps(args, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
+        self.logger.emit(
+            run_id=run_id, stage_id=stage_id, event_type="tool.execution_started",
+            actor=actor, action=tool, status="RUNNING", attempt=attempt,
+            metadata={"args_sha256": args_hash, "tool_catalog_version": TOOL_CATALOG_VERSION},
+        )
+        try:
+            result = self._dispatch(tool, args, run_id, stage_id, actor)
+        except Exception as exc:  # noqa: BLE001 - sanitized diagnostics only
+            result = ToolResult(
+                status="FAIL",
+                tool=tool,
+                error_code=type(exc).__name__,
+                error_message=str(exc)[:400],
+                summary=f"{tool} failed: {type(exc).__name__}",
+            )
+        duration_ms = (time.perf_counter() - started) * 1000
+        self.logger.emit(
+            run_id=run_id, stage_id=stage_id, event_type="tool.execution_finished",
+            actor=actor, action=tool, status=result.status, attempt=attempt,
+            duration_ms=duration_ms,
+            output_artifact_ids=[result.artifact_id] if result.artifact_id else [],
+            error_code=result.error_code, error_message=result.error_message,
+            metadata={"args_sha256": args_hash, "summary": result.summary[:300]},
+        )
+        result.duration_ms = round(duration_ms, 2)
+        return result
+
+    def _dispatch(self, tool: str, args: dict[str, Any], run_id: str, stage_id: str, actor: str) -> ToolResult:
+        if tool == "catalog.capabilities":
+            return ToolResult(status="PASS", tool=tool, summary="tool catalog returned", data={"catalog": CATALOG})
+        if tool == "dataset.inspect_schema":
+            scope = args.get("dataset_scope", "ecnu")
+            con = self._connection(scope)
+            tables = con.execute("SELECT table_name FROM information_schema.tables ORDER BY table_name").fetchall()
+            schema: dict[str, Any] = {}
+            for (table,) in tables:
+                if args.get("table") and table != args["table"]:
+                    continue
+                cols = con.execute(f"DESCRIBE SELECT * FROM {table}").fetchall()
+                count = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                sample = con.execute(f"SELECT * FROM {table} LIMIT 2").fetchall()
+                schema[table] = {
+                    "row_count": count,
+                    "columns": [{"name": c[0], "type": c[1]} for c in cols],
+                    "sample": [list(r) for r in sample],
+                }
+            rec = self._save(kind="schema", rel=f"{run_id}/schema_{scope}.json", obj=schema, producer=actor)
+            return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"inspected {len(schema)} tables", data={"schema": schema})
+
+        if tool == "dataset.query_sql":
+            scope = args.get("dataset_scope", "ecnu")
+            sql = validate_readonly_sql(str(args.get("sql", "")))
+            con = self._connection(scope)
+            wrapped = f"SELECT * FROM ({sql}) AS _sciflow_q LIMIT 10000"
+            rel = con.execute(wrapped)
+            columns = [d[0] for d in rel.description]
+            rows = [dict(zip(columns, r)) for r in rel.fetchall()]
+            rec = self._save(
+                kind="query_result", rel=f"{run_id}/query_{rec_nonce(columns, rows)}.json",
+                obj={"sql": sql, "dataset_scope": scope, "columns": columns, "row_count": len(rows), "rows": rows},
+                producer=actor, metadata={"dataset_scope": scope, "row_count": len(rows)},
+            )
+            return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"returned {len(rows)} rows", data={"columns": columns, "row_count": len(rows), "rows": rows})
+
+        if tool == "graph.build":
+            scope = args.get("dataset_scope", "ecnu")
+            con = self._connection(scope)
+            node_sql = validate_readonly_sql(str(args.get("node_sql", "")))
+            edge_sql = validate_readonly_sql(str(args.get("edge_sql", "")))
+            hierarchy_sql = args.get("hierarchy_sql")
+            max_nodes = int(args.get("max_nodes", 120))
+            if not (2 <= max_nodes <= 300):
+                raise ValueError("max_nodes must be in [2, 300]")
+            min_weight = float(args.get("min_weight", 1))
+            node_rel = con.execute(f"SELECT * FROM ({node_sql}) AS _n LIMIT {max_nodes}")
+            ncols = [d[0] for d in node_rel.description]
+            node_rows = [dict(zip(ncols, r)) for r in node_rel.fetchall()]
+            if not {"node_id", "label", "group"}.issubset(ncols):
+                raise ValueError("node_sql must yield node_id, label, group")
+            nodes = [{"id": str(r["node_id"]), "label": str(r["label"]), "group": str(r["group"])} for r in node_rows]
+            valid_ids = {n["id"] for n in nodes}
+            edge_rel = con.execute(f"SELECT * FROM ({edge_sql}) AS _e LIMIT 50000")
+            ecols = [d[0] for d in edge_rel.description]
+            edge_rows = [dict(zip(ecols, r)) for r in edge_rel.fetchall()]
+            if not {"source", "target", "weight"}.issubset(ecols):
+                raise ValueError("edge_sql must yield source, target, weight")
+            edges = [
+                {"source": str(r["source"]), "target": str(r["target"]), "weight": float(r["weight"])}
+                for r in edge_rows
+                if str(r["source"]) in valid_ids and str(r["target"]) in valid_ids and float(r["weight"]) >= min_weight and str(r["source"]) != str(r["target"])
+            ]
+            hierarchy: list[dict[str, Any]] = []
+            if hierarchy_sql:
+                hrel = con.execute(f"SELECT * FROM ({hierarchy_sql}) AS _h LIMIT 1000")
+                hcols = [d[0] for d in hrel.description]
+                hrows = [dict(zip(hcols, r)) for r in hrel.fetchall()]
+                if not {"node_id", "parent", "level"}.issubset(hcols):
+                    raise ValueError("hierarchy_sql must yield node_id, parent, level")
+                hierarchy = [{"node_id": str(r["node_id"]), "parent": str(r["parent"]), "level": int(r["level"])} for r in hrows if str(r["node_id"]) in valid_ids]
+            graph = {"node_count": len(nodes), "edge_count": len(edges), "nodes": nodes, "edges": edges, "hierarchy": hierarchy}
+            rec = self._save(kind="graph_data", rel=f"{run_id}/graph_{rec_nonce(nodes, edges)}.json", obj=graph, producer=actor, metadata={"node_count": len(nodes), "edge_count": len(edges), "hierarchy_edges": len(hierarchy)})
+            return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"graph: {len(nodes)} nodes, {len(edges)} edges, {len(hierarchy)} hierarchy links", data=graph)
+
+        if tool == "viz.publish":
+            engine = args.get("engine", "html_standalone")
+            title = str(args.get("title", "Visualization"))
+            content = args.get("content")
+            if engine == "html_standalone":
+                html = str(content or "")
+                if not html.strip() or len(html.encode("utf-8")) > MAX_HTML_BYTES:
+                    raise ValueError("invalid or oversized HTML content")
+                if _FORBIDDEN_HTML.search(html):
+                    raise ValueError("HTML contains forbidden external/network/navigation constructs")
+                if "sciflow-visual" not in html:
+                    raise ValueError("HTML must contain a 'sciflow-visual' root element")
+                libs = args.get("libs") or []
+                lib_scripts = []
+                for lib in libs:
+                    if lib not in LIBRARY_CATALOG:
+                        raise ValueError(f"unknown versioned library: {lib}")
+                    lib_scripts.append("<script>" + LIBRARY_CATALOG[lib].read_text(encoding="utf-8") + "</script>")
+                wrapped = (
+                    "<!doctype html><html><head><meta charset='utf-8'>" + CSP_META
+                    + "<style>html,body{margin:0;padding:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}</style>"
+                    + "".join(lib_scripts)
+                    + "</head><body>" + html + "</body></html>"
+                )
+                rec = self._save(kind="visualization", rel=f"{run_id}/viz_{rec_nonce(title, wrapped)}.html", obj=wrapped.encode("utf-8"), producer=actor, content_type="text/html", parent_ids=args.get("data_artifact_ids") or [], metadata={"title": title, "engine": engine, "libs": libs, "required_interactions": args.get("required_interactions", []), "explanation": args.get("explanation", "")})
+            elif engine == "vega_lite":
+                if not isinstance(content, dict) or "mark" not in content:
+                    raise ValueError("Vega-Lite spec must be an object with 'mark'")
+                spec = json.dumps(content, ensure_ascii=False)
+                if len(spec.encode("utf-8")) > MAX_HTML_BYTES:
+                    raise ValueError("Vega-Lite spec too large")
+                html = (
+                    "<!doctype html><html><head><meta charset='utf-8'>" + CSP_META
+                    + "</head><body><div id='sciflow-visual'><pre id='spec' style='display:none'>" + spec.replace("</", "<\\/") + "</pre>"
+                    + "<div id='chart'></div></div><script>"
+                    + "const spec=JSON.parse(document.getElementById('spec').textContent);"
+                    + "document.getElementById('chart').textContent=JSON.stringify(spec,null,2);"
+                    + "</script></body></html>"
+                )
+                rec = self._save(kind="visualization", rel=f"{run_id}/viz_{rec_nonce(title, html)}.html", obj=html.encode("utf-8"), producer=actor, content_type="text/html", parent_ids=args.get("data_artifact_ids") or [], metadata={"title": title, "engine": engine, "required_interactions": args.get("required_interactions", []), "explanation": args.get("explanation", "")})
+                # NOTE: vega_lite engine stores a validated spec preview; interactive HTML engine is the primary renderer.
+            else:
+                raise ValueError(f"unsupported visualization engine: {engine}")
+            return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"published {engine} visualization '{title}'", data={"artifact_id": rec["artifact_id"], "engine": engine, "title": title})
+
+        if tool == "artifact.inspect":
+            aid = str(args.get("artifact_id", ""))
+            rec, path = self.store.get(aid)
+            return ToolResult(status="PASS", tool=tool, artifact_id=aid, summary=f"inspected {rec['kind']}", data={"record": rec, "exists": path.exists()})
+
+        if tool == "code.execute_untrusted":
+            if not self.settings.arbitrary_code_execution_enabled:
+                self.logger.emit(
+                    run_id=run_id, stage_id=stage_id, event_type="tool.execution_blocked",
+                    actor=actor, action=tool, status="BLOCKED", attempt=1,
+                    error_code="SANDBOX_UNAVAILABLE",
+                    error_message="arbitrary generated code execution disabled: no verified isolated runtime",
+                )
+                return ToolResult(status="BLOCKED", tool=tool, error_code="SANDBOX_UNAVAILABLE", error_message="no verified isolated runtime; use catalog tools and declarative visualization specs")
+            raise RuntimeError("container_verified mode requires an approved isolated runner implementation")
+
+        raise ValueError(f"unknown tool: {tool}")
+
+
+def rec_nonce(*parts: Any) -> str:
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()[:12]

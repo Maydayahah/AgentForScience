@@ -74,6 +74,25 @@
 - Known limitations: date-biased within-year slice (first 120 by publication date); SciSciNet byte-range sample is not a uniform random sample; disruption is precomputed, not recomputed; BLOCKER-LLM and BLOCKER-SANDBOX unchanged.
 - Next step: P02 generic multi-agent harness and tool runner
 
+## P02 — Generalizable multi-agent harness — PASS (real LLM calls BLOCKED)
+
+- Started (UTC): `2026-12-23T10:27:00Z`; Finished (UTC): `2026-12-23T10:28:36Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 0.24h / 29.76h
+- Goal: real LLM provider abstraction, role agents, dynamic DAG planner, generic tool catalog, artifacts/trace, revision loop
+- Actual changes:
+  - `core/agent/provider.py` — OpenAI-compatible provider, `CredentialBlockedProvider` (fail-closed), `MockProvider` (unit tests only), JSON parsing.
+  - `core/harness/state.py` — typed `TaskRequest`, `Plan`, `PlanStep`, `RunState`, `ToolResult`, `EvaluationResult`, `VisualizationArtifact`, `validate_plan` (unknown deps, cycles, duplicate IDs).
+  - `core/harness/planner.py` — dynamic LLM planner with generic capability vocabulary and one validation retry.
+  - `core/harness/roles.py` — distinct generic role prompts for Data, Analysis, Visualization, Evaluation, Reporter.
+  - `core/harness/engine.py` — topological scheduler, bounded revision (max 2 by default), deterministic validators, evaluator and reporter roles, full event trace.
+  - `core/tools/catalog.py` — 7 generic tools (schema inspect, read-only SQL, graph.build, viz.publish, artifact.inspect, catalog.capabilities, fail-closed code.execute_untrusted), versioned local `d3@7.9.0` catalog.
+  - `tests/unit/test_harness.py` (5 tests).
+- Acceptance criteria: [x] typed state & DAG validation, [x] tool safety/timeout/budget guards, [x] manifest/redaction, [x] failure→revision evidence, [x] different tasks yield different plans (unit-verified with mock provider), [ ] real LLM smoke run (BLOCKED_LLM_CREDENTIALS)
+- Tests executed: `.venv/bin/python -m pytest tests` → exit 0, `13 passed in 1.30s`
+- Run / artifact / evidence paths: `.sciflow/runtime/build-events.jsonl`, `.sciflow/runtime/artifacts/`
+- Known limitations: real LLM calls BLOCKED until credentials provided; arbitrary Python code execution BLOCKED by ADR-002; grep audit of `core/` confirms no query-to-chart or case-specific branches.
+- Next step: P03 FastAPI backend and persisted sessions (R1 snapshot)
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

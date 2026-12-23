@@ -1,0 +1,100 @@
+"""Dynamic LLM planner with generic capability vocabulary and DAG validation."""
+
+from __future__ import annotations
+
+import json
+import time
+from typing import Any
+
+from core.agent.provider import (
+    LLMMessage,
+    LLMProvider,
+    LLMUnavailableError,
+    parse_json_object,
+)
+from core.harness.state import Plan, validate_plan
+from core.observability.artifacts import ArtifactStore
+from core.observability.events import EventLogger
+
+PROMPT_TEMPLATE_VERSION = "planner-v1"
+
+
+class PlannerAgent:
+    def __init__(self, provider: LLMProvider, store: ArtifactStore, logger: EventLogger) -> None:
+        self.provider = provider
+        self.store = store
+        self.logger = logger
+
+    def plan(
+        self,
+        *,
+        request: str,
+        dataset_scope: str,
+        schema_summary: dict[str, Any],
+        catalog: list[dict[str, Any]],
+        run_id: str,
+        prior_context: dict[str, Any] | None = None,
+    ) -> tuple[Plan, str]:
+        system = (
+            "You are the Planner role of a generalizable scientific multi-agent harness.\n"
+            "Build a dynamic directed acyclic plan (DAG) tailored to the user's analytical request "
+            "and the real dataset schema below. Choose capabilities and steps freely; do NOT assume "
+            "a fixed pipeline, and do NOT hardcode chart types or question-specific branches.\n"
+            "Allowed capabilities: dataset_inspect, dataset_query, analysis_compute, graph_build, "
+            "viz_publish, artifact_inspect, evaluate, report.\n"
+            "Output ONLY a JSON object: {\"goal\": string, \"steps\": [{\"step_id\": string, "
+            "\"capability\": one of the allowed capabilities, \"instructions\": string, "
+            "\"depends_on\": [step_id,...], \"expected_artifact_types\": [string,...], "
+            "\"validation\": string}], \"constraints\": object, \"budget\": object, "
+            "\"planner_rationale\": string}.\n"
+            "Use 2-6 steps. Every step must be executable with the declared tool catalog. "
+            "If the user asks to modify a previous result, reference prior artifacts in instructions.\n"
+            "TOOL CATALOG:\n" + json.dumps(catalog, ensure_ascii=False)
+            + "\nDATASET SCHEMA (" + dataset_scope + "):\n" + json.dumps(schema_summary, ensure_ascii=False)[:6000]
+            + ("\nPRIOR CONTEXT:\n" + json.dumps(prior_context, ensure_ascii=False)[:4000] if prior_context else "")
+        )
+        messages = [LLMMessage(role="system", content=system), LLMMessage(role="user", content=request)]
+        last_error = ""
+        for attempt in range(1, 3):
+            started = time.perf_counter()
+            self.logger.emit(
+                run_id=run_id, stage_id="P02", event_type="llm.call_started",
+                actor="planner_agent", action="generate_plan", status="RUNNING", attempt=attempt,
+                metadata={"provider": self.provider.name, "model": self.provider.model, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+            )
+            try:
+                resp = self.provider.complete(messages, temperature=0.1, max_tokens=2400, json_mode=True)
+                duration_ms = (time.perf_counter() - started) * 1000
+                self.logger.emit(
+                    run_id=run_id, stage_id="P02", event_type="llm.call_finished",
+                    actor="planner_agent", action="generate_plan", status="PASS", attempt=attempt,
+                    duration_ms=duration_ms,
+                    metadata={"provider": resp.provider, "model": resp.model, "usage": resp.usage, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+                )
+                obj = parse_json_object(resp.content)
+                plan = Plan.model_validate(obj)
+                validate_plan(plan)
+                plan_bytes = json.dumps(plan.model_dump(), sort_keys=True, ensure_ascii=False).encode("utf-8")
+                rec = self.store.put(
+                    kind="plan", relative_path=f"{run_id}/plan_v{plan.version}.json",
+                    content=plan_bytes, content_type="application/json", producer="planner_agent",
+                    metadata={"provider": resp.provider, "model": resp.model, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+                )
+                return plan, rec["artifact_id"]
+            except LLMUnavailableError:
+                self.logger.emit(
+                    run_id=run_id, stage_id="P02", event_type="llm.call_finished",
+                    actor="planner_agent", action="generate_plan", status="BLOCKED", attempt=attempt,
+                    error_code="BLOCKED_LLM_CREDENTIALS",
+                    error_message="real LLM credentials not configured",
+                )
+                raise
+            except Exception as exc:  # noqa: BLE001
+                last_error = f"{type(exc).__name__}: {str(exc)[:300]}"
+                self.logger.emit(
+                    run_id=run_id, stage_id="P02", event_type="plan.validation_failed",
+                    actor="planner_agent", action="generate_plan", status="FAIL", attempt=attempt,
+                    error_code="INVALID_PLAN", error_message=last_error,
+                )
+                messages.append(LLMMessage(role="user", content=f"Your previous plan was invalid: {last_error}. Return a corrected JSON plan only."))
+        raise ValueError(f"planner exhausted revisions: {last_error}")

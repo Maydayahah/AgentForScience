@@ -22,3 +22,9 @@
 - **Status:** Accepted (P00)
 - **Context:** `git config user.name` = `yy`, `user.email` unset in this environment.
 - **Decision:** Set repository-local `user.email=sciflow-dev@local` for development commits only; no global git config changed.
+
+## ADR-005 — Safe general computation via read-only SQL + generic graph/viz specs + local D3 catalog
+- **Status:** Accepted (P02)
+- **Context:** Arbitrary generated Python is fail-closed (ADR-002), but the harness must still support dynamic, general analysis and complex algorithm-driven visualizations.
+- **Decision:** Agents dynamically choose from a versioned tool catalog: read-only validated DuckDB SQL (`SELECT`/`WITH` only, no external file reads), generic `graph.build` (SQL-defined nodes/edges/hierarchy), and `viz.publish` (self-contained HTML/SVG/JS rendered in CSP-hardened sandboxed iframe). Versioned local library catalog provides `d3@7.9.0` inline, with no external network. No query-to-workflow or chart-type branch exists in `core/`.
+- **Trade-off:** Generated computation is constrained to SQL + the generic graph/viz protocol; arbitrary Python algorithms remain unavailable until an approved isolated runtime is supplied.
