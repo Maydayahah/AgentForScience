@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | R0 | After P01 | `24836df7ef9855887b237fb0006d37da26595969` (tag `milestone/R0-pass`) | Real data source, schema, counts, provenance, LLM/sandbox status, architecture | `git show --stat 24836df`; `.venv/bin/python -m pytest tests`; `cat artifacts/evidence/p01_*_manifest.json` | HUMAN_REVIEW_PENDING |
 | R1 | After P03 | `82574d76827105f9489320a6f69f7ddf53cd567e` (tag `milestone/R1-pass`) | First end-to-end API run, trace, API tests, diff | `git show --stat 82574d7`; `.venv/bin/python -m pytest tests`; `curl http://127.0.0.1:8765/health` | HUMAN_REVIEW_PENDING |
-| R2 | After P07 | PENDING | Project 1 complete review snapshot, charts, interactions, recovery, tests | PENDING | NOT_REACHED |
+| R2 | After P07 | `d81f9e022e3a758a71926f4ed7d46f5b2e9abaac` (tag `milestone/R2-partial`) | Project 1 review snapshot: UI, generic catalog, lineage, recovery, replay, tests (real LLM/browser evidence BLOCKED) | `git show --stat d81f9e0`; `.venv/bin/python -m pytest tests`; `curl http://127.0.0.1:8765/` | HUMAN_REVIEW_PENDING |
 | R3 | After P10 | PENDING | Dual-project candidate, P2 report, design figures, README, clean-start | PENDING | NOT_REACHED |
 
 ## Reviewer feedback log

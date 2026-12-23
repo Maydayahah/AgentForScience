@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowdash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+    <style>
+      .box{fill:#f8fafc;stroke:#334155;stroke-width:1.6;rx:8}
+      .accent{fill:#e8f0fe;stroke:#1d4ed8;stroke-width:1.8;rx:8}
+      .data{fill:#ecfdf5;stroke:#047857;stroke-width:1.6;rx:8}
+      .blocked{fill:#fef2f2;stroke:#b91c1c;stroke-width:1.4;stroke-dasharray:6 4;rx:8}
+      .t{font:13px -apple-system,Helvetica,Arial,sans-serif;fill:#0f172a;text-anchor:middle}
+      .tb{font:bold 14px -apple-system,Helvetica,Arial,sans-serif;fill:#0f172a;text-anchor:middle}
+      .ts{font:11px -apple-system,Helvetica,Arial,sans-serif;fill:#475569;text-anchor:middle}
+      .tr{font:bold 11px -apple-system,Helvetica,Arial,sans-serif;fill:#b91c1c;text-anchor:middle}
+      .flow{fill:none;stroke:#334155;stroke-width:1.6;marker-end:url(#arrow)}
+      .rev{fill:none;stroke:#b91c1c;stroke-width:1.4;stroke-dasharray:5 4;marker-end:url(#arrowdash)}
+      .cap{font:bold 15px -apple-system,Helvetica,Arial,sans-serif;fill:#0f172a}
+    </style>
+  </defs>
+  <rect width="960" height="500" fill="#ffffff"/>
+  <text x="28" y="34" class="cap">Figure 2. SciFlow Project 2 — Shared-harness partial reproduction of Nature 2019</text>
+  <text x="28" y="53" class="ts">Paper question and published method notes drive real SciSciNet precomputed-metric analysis; findings validated against reported direction with explicit limits</text>
+
+  <rect x="30" y="84" width="210" height="82" class="accent"/>
+  <text x="135" y="108" class="tb">Research input</text>
+  <text x="135" y="130" class="ts">Nature 2019 question +</text>
+  <text x="135" y="147" class="ts">public method notes (n_i, n_j, n_k; m ≤ 3)</text>
+  <line x1="240" y1="125" x2="286" y2="125" class="flow"/>
+
+  <rect x="288" y="84" width="230" height="82" class="accent"/>
+  <text x="403" y="108" class="tb">Shared SciFlow Core</text>
+  <text x="403" y="130" class="ts">same Planner · Roles · ToolRunner ·</text>
+  <text x="403" y="147" class="ts">EventLogger · ArtifactStore as P1</text>
+  <line x1="518" y1="125" x2="564" y2="125" class="flow"/>
+
+  <rect x="566" y="84" width="180" height="82" class="data"/>
+  <text x="656" y="108" class="tb">Real SciSciNet v1</text>
+  <text x="656" y="130" class="ts">24 × 1 MiB byte ranges</text>
+  <text x="656" y="147" class="ts">70,303 rows · precomputed D</text>
+  <line x1="746" y1="125" x2="792" y2="125" class="flow"/>
+
+  <rect x="794" y="84" width="136" height="82" class="box"/>
+  <text x="862" y="108" class="tb">Provenance</text>
+  <text x="862" y="130" class="ts">source URL</text>
+  <text x="862" y="147" class="ts">SHA256 · manifest</text>
+
+  <!-- Middle row -->
+  <rect x="30" y="206" width="280" height="94" class="box"/>
+  <text x="170" y="230" class="tb">Dynamic LLM Plan (shared harness)</text>
+  <text x="170" y="252" class="ts">when credentials configured, Planner + Data +</text>
+  <text x="170" y="270" class="ts">Analysis + Visualization roles execute via tools</text>
+  <text x="170" y="288" class="ts">no cached final numbers injected into prompts</text>
+
+  <rect x="340" y="206" width="280" height="94" class="data"/>
+  <text x="480" y="230" class="tb">Deterministic Secondary Analysis</text>
+  <text x="480" y="252" class="ts">read-only SQL binning (m=1,2,3,4–5,6–10,&gt;10)</text>
+  <text x="480" y="270" class="ts">Spearman · Welch t · Kruskal–Wallis · windows</text>
+  <text x="480" y="288" class="ts">clearly labeled separate from LLM agency</text>
+
+  <rect x="650" y="206" width="280" height="94" class="accent"/>
+  <text x="790" y="230" class="tb">Outputs</text>
+  <text x="790" y="252" class="ts">2 real-data figures · result tables</text>
+  <text x="790" y="270" class="ts">report.docx · evidence manifest</text>
+  <text x="790" y="288" class="ts">reproducible CLI + scripts</text>
+
+  <line x1="403" y1="166" x2="170" y2="206" class="flow"/>
+  <line x1="656" y1="166" x2="480" y2="206" class="flow"/>
+  <line x1="310" y1="253" x2="340" y2="253" class="flow"/>
+  <line x1="620" y1="253" x2="650" y2="253" class="flow"/>
+
+  <!-- Bottom row -->
+  <rect x="30" y="340" width="380" height="90" class="box"/>
+  <text x="220" y="364" class="tb">Independent Validation vs Nature 2019</text>
+  <text x="220" y="386" class="ts">median disruption ↓ (0 → −0.00114); median citations ↑ (7 → 32)</text>
+  <text x="220" y="404" class="ts">Spearman(log2 m, D) = −0.1296 (p≈1e−38); citations ρ=+0.2183</text>
+  <text x="220" y="420" class="ts">directional agreement; sample/window/metric definitions differ</text>
+
+  <rect x="430" y="340" width="240" height="90" class="blocked"/>
+  <text x="550" y="364" class="tb">Explicit Limitations</text>
+  <text x="550" y="386" class="tr">precomputed D, not recomputed</text>
+  <text x="550" y="404" class="tr">byte-range sample, not 65M WOS</text>
+  <text x="550" y="420" class="tr">no author/topic fixed effects</text>
+
+  <rect x="690" y="340" width="240" height="90" class="blocked"/>
+  <text x="810" y="364" class="tb">Current Blocker</text>
+  <text x="810" y="386" class="tr">LLM credentials unavailable</text>
+  <text x="810" y="404" class="tr">dynamic LLM plan: BLOCKED</text>
+  <text x="810" y="420" class="ts">deterministic analysis proceeds</text>
+
+  <line x1="790" y1="300" x2="220" y2="340" class="flow"/>
+  <path d="M480,340 C480,320 550,320 550,340" class="rev"/>
+</svg>

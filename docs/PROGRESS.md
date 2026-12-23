@@ -126,6 +126,19 @@
 - Known limitations: no real LLM credentials → no genuine browser chart/interaction screenshots; mock-provider runs are clearly unit/integration tests, not real AI runs. Arbitrary Python code execution fail-closed (ADR-002). No case-specific chart branches in `core/`.
 - Next step: P08 Project 2 reproduction pipeline with shared harness + P09 design figures and docs
 
+## P08–P10 — Dual-project candidate, design figures, docs — PARTIAL (R3 snapshot; real LLM/video/remote BLOCKED/NOT_RUN)
+
+- Started (UTC): `2026-12-23T13:22:00Z`; Finished (UTC): `2026-12-23T13:28:00Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 3.23h / 26.77h
+- Goal: Project 2 real-data reproduction report, Option A design figures, clean-start verification and delivery checklist
+- Actual changes:
+  - `projects/reproduction/prompts/research_question.md`, `cli/reproduce.py`, `output/report.docx`, `output/figures/fig1_*.png`, `fig2_*.png`, `README.md`.
+  - Real results on 70,303 SciSciNet v1 rows: median D 0 → -0.00114, median citations 7 → 32; Spearman(log2 m, D) = -0.1296 (p≈1.02e-38), Spearman(log2 m, cit.) = +0.2183 (p≈3.29e-108), Welch small vs large t=2.740 p=0.00615, Kruskal–Wallis H=184.85 p=4.92e-38. All via shared read-only SQL ToolRunner with logged artifacts.
+  - `docs/design/project{1,2}_*.{svg,png,pdf}` — Option A paper-style figures with editable SVG source, visually inspected.
+  - `docs/PAPER_REPRODUCTION.md`, `docs/DEMO.md`, `docs/DELIVERY_CHECKLIST.md`, `projects/explorer/README.md`, root `README.md`.
+- Acceptance criteria: [x] P2 real data + report + figures, [x] shared core used, [x] Option A figures per project, [x] README/install commands, [ ] clean-checkout smoke test (pending below), [ ] real LLM dynamic runs (BLOCKED), [ ] demo videos (NOT_RUN), [ ] remote repos/submission (NOT authorized)
+- Next step: run clean-checkout smoke test, commit R3 snapshot, notify user
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

@@ -1,0 +1,93 @@
+{
+  "generated_utc": "2026-12-23T13:23:28Z",
+  "deterministic_run_id": "00c1b76c-d129-43ed-903d-32c87837fc6d",
+  "harness_run_id": null,
+  "harness_status": "BLOCKED_LLM_CREDENTIALS",
+  "source_url": "https://huggingface.co/datasets/Northwestern-CSSI/sciscinet-v1/resolve/main/SciSciNet_Papers.tsv",
+  "full_file_bytes": 17596049767,
+  "sampling": "deterministic uniform byte-range sample: 24 ranges x <= 1048576 bytes; complete lines only",
+  "raw_sha256": "e905bdee09b28c5c1d2e95f1c5e8301bc2fe2ec23920ed8e52b3385c8f464f48",
+  "valid_rows": 70303,
+  "year_min": 1876,
+  "year_max": 2022,
+  "rows_1954_2014": 49303,
+  "binned": [
+    {
+      "team_bin": "1",
+      "n": 9254,
+      "mean_disruption": 0.012929607081384973,
+      "median_disruption": 0.0,
+      "q50_disruption": 0.0,
+      "mean_citations": 29.9357034795764,
+      "median_citations": 7.0,
+      "mean_team_size": 1.0
+    },
+    {
+      "team_bin": "2",
+      "n": 11501,
+      "mean_disruption": -0.0006104685873531784,
+      "median_disruption": -0.0002493929251164,
+      "q50_disruption": -0.0002493929251164,
+      "mean_citations": 33.585949047908876,
+      "median_citations": 11.0,
+      "mean_team_size": 2.0
+    },
+    {
+      "team_bin": "3",
+      "n": 9446,
+      "mean_disruption": -0.0031055442322898493,
+      "median_disruption": -0.0003083089548495,
+      "q50_disruption": -0.0003083089548495,
+      "mean_citations": 29.939233538005507,
+      "median_citations": 12.0,
+      "mean_team_size": 3.0
+    },
+    {
+      "team_bin": "4-5",
+      "n": 11046,
+      "mean_disruption": -0.0020334184178468734,
+      "median_disruption": -0.00038476359837305,
+      "q50_disruption": -0.00038476359837305,
+      "mean_citations": 34.529512945862756,
+      "median_citations": 15.0,
+      "mean_team_size": 4.394169835234474
+    },
+    {
+      "team_bin": "6-10",
+      "n": 7072,
+      "mean_disruption": -0.0007775978343227297,
+      "median_disruption": -0.0006118390879108,
+      "q50_disruption": -0.0006118390879108,
+      "mean_citations": 43.657946832579185,
+      "median_citations": 20.0,
+      "mean_team_size": 7.147058823529412
+    },
+    {
+      "team_bin": ">10",
+      "n": 984,
+      "mean_disruption": 0.0005866571477800903,
+      "median_disruption": -0.0011369139123982,
+      "q50_disruption": -0.0011369139123982,
+      "mean_citations": 79.59552845528455,
+      "median_citations": 32.0,
+      "mean_team_size": 23.3119918699187
+    }
+  ],
+  "stats": {
+    "Spearman(log2 team_size, disruption)": "rho=-0.1296, p=1.02e-38, n=10,000",
+    "Spearman(log2 team_size, citations)": "rho=0.2183, p=3.29e-108, n=10,000",
+    "Welch t-test small (m<=3) vs large (m>3) disruption": "t=2.740, p=0.00615, n_small=6,414, n_large=3,586",
+    "Kruskal-Wallis across team-size bins (disruption)": "H=184.85, p=4.92e-38"
+  },
+  "figures": [
+    "projects/reproduction/output/figures/fig1_team_size_disruption_citations.png",
+    "projects/reproduction/output/figures/fig2_window_sensitivity.png"
+  ],
+  "report": "projects/reproduction/output/report.docx",
+  "duration_s": 0.73,
+  "report_sha256": "a1e932c4e1f50b48425cac8823c87034cecd1b0845456d0278a914ffc0471640",
+  "figure_sha256": {
+    "fig1_team_size_disruption_citations.png": "ebcd162ba55fd0b2b35729ef1a29109268275935e663c27be499e5413a8903df",
+    "fig2_window_sensitivity.png": "eee49ac1f88809166a3c219a02f4f5ed521ac67fd5d34cd9775a7cabe2ab9396"
+  }
+}

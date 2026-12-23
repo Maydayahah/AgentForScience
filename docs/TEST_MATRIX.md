@@ -29,3 +29,8 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P06-01 | P06 | Follow-up lineage & distinct dynamic plans | `.venv/bin/python -m pytest tests` | parent_run_id, different plans | pass (mock provider) | PASS | `test_followup_lineage_and_replay` |
 | T-P07-01 | P07 | Evidence replay + hash chain + tamper detection | same | PASS then FAIL on tamper | pass | PASS | `test_followup_lineage_and_replay` |
 | T-P07-02 | P07 | Real natural failure → revision → checked output | same | event sequence | pass (test-injected SQL error) | PASS | `test_revision_on_tool_failure_then_success` |
+| T-P08-01 | P08 | Real SciSciNet v1 secondary analysis + DOCX report | `.venv/bin/python projects/reproduction/cli/reproduce.py` | report + figures + manifest | exit 0, 189 KB DOCX, 2 PNGs, 8 SQL tool events | PASS | `artifacts/evidence/p08_reproduction_manifest.json` |
+| T-P08-02 | P08 | Shared Harness dynamic LLM reproduction | — | real LLM plan | blocked | BLOCKED | `BLOCKED_LLM_CREDENTIALS` |
+| T-P09-01 | P09 | Option A design figures per project | `.venv/bin/python scripts/make_design_figures.py` | SVG+PNG+PDF each | 6 files generated & visually inspected | PASS | `docs/design/` |
+| T-P10-01 | P10 | Clean-checkout install + unit tests | `git archive HEAD \| tar -x -C <tmp>; venv; pip install -e ".[dev]"; pytest tests/unit` | pass | PENDING | NOT_RUN | — |
+| T-P10-02 | P10 | Demo videos ≤5 min each | — | playable recordings | no recording capability | NOT_RUN | `docs/DEMO.md` scripts only |
