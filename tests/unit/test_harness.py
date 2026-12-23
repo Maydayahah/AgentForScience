@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from core.agent.provider import CredentialBlockedProvider, MockProvider
+from core.agent.provider import CredentialBlockedProvider, MockProvider, parse_json_object
 from core.config import Settings
 from core.harness.engine import Harness
 from core.harness.state import Capability, Plan, PlanStep, TaskRequest, validate_plan
@@ -29,6 +29,13 @@ def _settings(tmp_path: Path) -> Settings:
         execution_timeout_s=20,
         max_retries=1,
     )
+
+
+def test_parse_json_object_tolerates_fences_and_trailing_text():
+    assert parse_json_object('{"a": "}"} trailing comments {not json}') == {"a": "}"}
+    assert parse_json_object('```json\n{"tool": "dataset.query_sql", "args": {"sql": "SELECT {1}"}}\n```\nNote: ok') == {
+        "tool": "dataset.query_sql", "args": {"sql": "SELECT {1}"}
+    }
 
 
 def test_plan_schema_and_dag_validation():

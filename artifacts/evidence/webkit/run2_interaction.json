@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Citation Impact by Publication Year (Average cited_by_count)\nBars = average citations per work · line = median citations · pale bars = works count (right axis). Click a bar or chip to toggle a year.\n\n2015\n2016\n2017\n2018\n2019\n2020\n2021\n2022\nReset\nAverage cited_by_count\nMedian cited_by_count\nWork",
+    "body_text_len" : 9048,
+    "dim_or_active_count" : 10,
+    "mark_count" : 24,
+    "state_after" : "div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|rect.worksbar dim|rect.bar dim|circle.meddot dim",
+    "state_before" : "div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|div.chip on|div.chip on",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "2015Avg citations: 46.28Median: 20.0Total citations: 5,554Works: 120"
+  },
+  "before" : {
+    "body_text_len" : 8980,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 9,
+    "mark_count" : 24,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:rect.hit",
+    "dispatch:mousemove:rect.hit",
+    "dispatch:mouseenter:rect.hit",
+    "dispatch:click:div.chip",
+    "dispatch:change:div.chip",
+    "dispatch:input:div.chip"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/82102c89-46b5-4b88-a8ee-b29707095c06\/viz_c223d0bbf00b.html",
+  "interaction_pass" : true,
+  "run_id" : "82102c89-46b5-4b88-a8ee-b29707095c06",
+  "screenshot_bytes" : 237953,
+  "screenshot_path" : "artifacts\/evidence\/webkit\/run2_chart.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/82102c89-46b5-4b88-a8ee-b29707095c06\/viz_c223d0bbf00b.html",
+  "verified_at_utc" : "2026-12-23T14:14:37Z"
+}

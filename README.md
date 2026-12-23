@@ -6,7 +6,7 @@ Generalizable scientific multi-agent harness implementing WHALES Lab Round 1 Cod
 - **Project 2** — partial independent replication of Wu, Wang & Evans (Nature 2019) on real SciSciNet v1 precomputed metrics using the same shared core, producing a Word report, figures and reproducible scripts.
 - **Design Option A** — one paper-style architecture/workflow figure per project (`docs/design/`).
 
-> **Current verified status:** R3 dual-project candidate available locally. Real LLM credentials and an isolated code-execution runtime are **missing in this environment**; real LLM runs and arbitrary generated Python execution are explicitly `BLOCKED`, never simulated or silently run on the host. Human review gates R0–R3 remain `HUMAN_REVIEW_PENDING`, and no external submission/publishing has been performed. See `docs/DELIVERY_CHECKLIST.md`.
+> **Current verified status:** R3 dual-project candidate + R4 real-LLM/WebKit evidence available locally. Real DeepSeek (`deepseek-flash`) end-to-end runs and real WebKit chart interaction evidence are now verified (`docs/REAL_LLM_EVIDENCE.md`). An isolated code-execution runtime is still **missing in this environment**, so arbitrary generated Python execution remains `BLOCKED` (fail-closed), never silently run on the host. Human review gates R0–R4 remain `HUMAN_REVIEW_PENDING`, and no external submission/publishing has been performed. See `docs/DELIVERY_CHECKLIST.md`.
 
 ## Quick start
 

@@ -36,6 +36,7 @@ class Settings:
     sandbox_mode: str
     execution_timeout_s: int
     max_retries: int = 2
+    llm_reasoning_effort: str = ""
 
     @property
     def llm_configured(self) -> bool:
@@ -52,6 +53,7 @@ class Settings:
             "llm_base_url": self.llm_base_url or None,
             "llm_model": self.llm_model,
             "llm_provider": self.llm_provider,
+            "llm_reasoning_effort": self.llm_reasoning_effort or None,
             "sandbox_mode": self.sandbox_mode,
             "arbitrary_code_execution_enabled": self.arbitrary_code_execution_enabled,
             "execution_timeout_s": self.execution_timeout_s,
@@ -74,8 +76,10 @@ def load_settings() -> Settings:
         llm_api_key=os.environ.get("SCIFLOW_LLM_API_KEY", "").strip(),
         llm_model=os.environ.get("SCIFLOW_LLM_MODEL", "gpt-4o-mini").strip(),
         llm_provider=os.environ.get("SCIFLOW_LLM_PROVIDER", "openai_compatible").strip(),
+        llm_reasoning_effort=os.environ.get("SCIFLOW_LLM_REASONING_EFFORT", "").strip(),
         runtime_root=runtime,
         data_root=data,
         sandbox_mode=os.environ.get("SCIFLOW_SANDBOX_MODE", "fail_closed").strip(),
         execution_timeout_s=int(os.environ.get("SCIFLOW_EXECUTION_TIMEOUT_S", "20")),
+        max_retries=int(os.environ.get("SCIFLOW_MAX_RETRIES", "2")),
     )

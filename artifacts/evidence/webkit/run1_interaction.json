@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Publications, 2015–2022\nAnnual output, top level-0 concepts, and a year × concept heatmap — all counts from the aggregated query result (116 rows).\nCONCEPT FILTER\nBiology\nChemistry\nPhysics\nComputer science\nMaterials science\nEngineering\nMathematics\nMedicine\nEnvironmental science\nPsychology\nGeogr",
+    "body_text_len" : 21420,
+    "dim_or_active_count" : 19,
+    "mark_count" : 48,
+    "state_after" : "span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on",
+    "state_before" : "span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on|span.chip on",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "2015Publications: 120"
+  },
+  "before" : {
+    "body_text_len" : 21415,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 25,
+    "mark_count" : 48,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 3,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:g.bar",
+    "dispatch:mousemove:g.bar",
+    "dispatch:mouseenter:g.bar",
+    "dispatch:click:span.chip.off",
+    "dispatch:change:span.chip.off",
+    "dispatch:input:span.chip.off"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/0acad5af-6954-4f15-aaad-4fe81e1caa11\/viz_76128e4d71cb.html",
+  "interaction_pass" : true,
+  "run_id" : "0acad5af-6954-4f15-aaad-4fe81e1caa11",
+  "screenshot_bytes" : 399361,
+  "screenshot_path" : "artifacts\/evidence\/webkit\/run1_chart.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/0acad5af-6954-4f15-aaad-4fe81e1caa11\/viz_76128e4d71cb.html",
+  "verified_at_utc" : "2026-12-23T14:14:35Z"
+}

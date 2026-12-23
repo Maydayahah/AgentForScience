@@ -189,7 +189,7 @@ class Harness:
                     action = self.roles.act(
                         role=role, run_id=run_id, actor=role,
                         instruction=step.instructions, context=context, attempt=attempt,
-                        max_tokens=8000 if step.capability == Capability.VIZ_PUBLISH else 3000,
+                        max_tokens=16000 if step.capability == Capability.VIZ_PUBLISH else 4000,
                     )
                     if not isinstance(action, dict) or "tool" not in action or "args" not in action:
                         context["last_error"] = "role response missing tool/args JSON keys"

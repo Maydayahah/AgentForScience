@@ -56,6 +56,7 @@ class OpenAICompatibleProvider:
         self.model = settings.llm_model
         self._base_url = settings.llm_base_url.rstrip("/")
         self._api_key = settings.llm_api_key
+        self.reasoning_effort = settings.llm_reasoning_effort
 
     @property
     def environment_id(self) -> str:
@@ -77,6 +78,8 @@ class OpenAICompatibleProvider:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if getattr(self, "reasoning_effort", ""):
+            payload["reasoning_effort"] = self.reasoning_effort
         try:
             with httpx.Client(timeout=90.0) as client:
                 resp = client.post(
@@ -137,15 +140,52 @@ def get_provider(settings: Settings) -> LLMProvider:
     return CredentialBlockedProvider()
 
 
+def _first_complete_json_object(text: str) -> str | None:
+    """Extract the first balanced top-level JSON object, respecting string escapes."""
+    start = text.find("{")
+    if start == -1:
+        return None
+    depth = 0
+    in_string = False
+    escaped = False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start : i + 1]
+    return None
+
+
 def parse_json_object(text: str) -> dict[str, Any]:
-    """Parse a JSON object from a model response, tolerating markdown fences."""
+    """Parse a JSON object from a model response, tolerating fences and trailing text."""
     cleaned = text.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.split("\n", 1)[-1]
         if cleaned.endswith("```"):
             cleaned = cleaned[:-3].strip()
-    start = cleaned.find("{")
-    end = cleaned.rfind("}")
-    if start == -1 or end == -1 or end <= start:
+    try:
+        obj = json.loads(cleaned)
+        if isinstance(obj, dict):
+            return obj
+    except json.JSONDecodeError:
+        pass
+    candidate = _first_complete_json_object(cleaned)
+    if candidate is None:
         raise ValueError("model response does not contain a JSON object")
-    return json.loads(cleaned[start : end + 1])
+    obj = json.loads(candidate)
+    if not isinstance(obj, dict):
+        raise ValueError("model response does not contain a JSON object")
+    return obj

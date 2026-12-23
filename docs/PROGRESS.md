@@ -22,12 +22,12 @@
 | PyPI | reachable |
 | GitHub API | `403` (unauthenticated rate limit / proxy) |
 | Nature article | `303` redirect (reachable for methods lookup) |
-| **Real LLM API** | **MISSING / BLOCKED** — no `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`; Ollama not running with no models; local WorkBuddy VLM endpoint returned `unauthorized` |
+| **Real LLM API** | **RESOLVED (P11)** — user supplied DeepSeek API key in gitignored `.env`; `deepseek-flash` verified live (`/models` 200, JSON mode 200, 13 real calls across 2 PASS runs) |
 | **Container/OS sandbox** | **BLOCKED** — no docker/podman/bubblewrap/firejail; `sandbox-exec` fails with `Operation not permitted` |
 
 ### Immediate blockers & decisions
 
-1. **BLOCKER-LLM:** real LLM runs cannot execute until the user supplies an OpenAI-compatible `SCIFLOW_LLM_API_KEY` (+ optional `SCIFLOW_LLM_BASE_URL`, `SCIFLOW_LLM_MODEL`) or explicitly authorizes an alternative managed LLM. Provider abstraction + deterministic mock tests are built now; real LLM runs are marked `BLOCKED`, never simulated.
+1. **BLOCKER-LLM — RESOLVED (P11, 2026-12-23T14:12Z):** user configured DeepSeek `deepseek-flash` via gitignored `.env`; real dynamic multi-agent runs and WebKit chart interaction evidence are recorded in `docs/REAL_LLM_EVIDENCE.md`. No credentials appear in logs, evidence files or Git.
 2. **BLOCKER-SANDBOX:** per `AGENTS.md` §7, arbitrary generated Python is **fail-closed disabled** (default `SCIFLOW_SANDBOX_MODE=fail_closed`). A bounded declarative spec interpreter (no `eval`/`exec`) and sandboxed iframe renderer are used instead; this limitation is recorded in `docs/DECISIONS.md` (ADR-002) and `docs/TEST_MATRIX.md`.
 
 ## P00 — Repository, audit baseline and environment — PASS (with BLOCKED dependencies)
@@ -146,6 +146,23 @@
 - Known limitations: real LLM credentials missing (BLOCKED); isolated container runtime missing (fail-closed); demo videos not recorded; no remote repos or email sent pending user final review and authorization.
 - Next step: final R3 commit, tag and notification; await user review/decisions
 
+## P11 — Real DeepSeek credentials, end-to-end runs & WebKit chart evidence — PASS (R4 snapshot)
+
+- Started (UTC): `2026-12-23T14:06:26Z`; Finished (UTC): `2026-12-23T14:18:00Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 4.06h / 25.94h
+- Goal: resolve BLOCKER-LLM with user-supplied DeepSeek key (simplest model), run genuine end-to-end multi-agent pipeline, capture real browser chart interaction evidence, keep secret hygiene and human review gates intact
+- Actual changes:
+  - `.env` (gitignored, never committed): `SCIFLOW_LLM_BASE_URL=https://api.deepseek.com/v1`, `SCIFLOW_LLM_MODEL=deepseek-flash`, `SCIFLOW_LLM_REASONING_EFFORT=none`, `SCIFLOW_MAX_RETRIES=3`.
+  - `core/config.py`, `core/agent/provider.py`, `core/harness/engine.py`, `.env.example`: optional `reasoning_effort` and `SCIFLOW_MAX_RETRIES`, balanced-brace `parse_json_object`, 16k viz token budget — all generic, no case-specific branches.
+  - `scripts/real_llm_e2e.py`, `scripts/verify_visual_interaction.swift` (real macOS WebKit/WKWebView DOM + snapshot verifier), `scripts/make_real_llm_evidence_doc.py`, `docs/REAL_LLM_EVIDENCE.md`; updated `README.md`, `TEST_MATRIX.md`, `PAPER_REPRODUCTION.md`, `projects/reproduction/README.md`.
+- Real runs:
+  - Project 1 Run 1 `0acad5af-6954-4f15-aaad-4fe81e1caa11` `PASS` (6 real LLM calls, viz `3c11cbc1-4759-4377-b1a2-68ac00a9c855`); Run 2 `82102c89-46b5-4b88-a8ee-b29707095c06` `PASS` (7 real LLM calls, parent lineage, viz `961dd2d0-3202-44c9-89ec-4b91be0fb38a`).
+  - WebKit `interaction_pass=true` for both charts: real tooltip text (`2015 Publications: 120`; `2015 Avg citations: 46.28 Median: 20.0 Total citations: 5,554 Works: 120`), click-filter state diff, 0 external URLs, PNG snapshots visually inspected.
+  - Project 2 shared Harness `ed3f6cc3-765e-46d0-a657-8bb7a2e203b5` `PARTIAL` (4/4 steps, no unrecovered error, evaluator `revise`); deterministic 70,303-row report remains authoritative.
+- Verification: `.venv/bin/python -m pytest tests` → `17 passed` (fresh basetemp); `.venv/bin/python scripts/real_llm_e2e.py` → 2/2 PASS; `swift scripts/verify_visual_interaction.swift` → 2/2 PASS; secret scan of staged files + evidence JSON → no `sk-` secrets.
+- Known limitations: BLOCKER-SANDBOX unchanged (fail-closed); real force-directed/HEB chart not generated in these two runs (NOT_RUN); demo videos NOT_RUN; remote repos/submission NOT authorized; R0–R4 HUMAN_REVIEW_PENDING.
+- Next step: commit R4 snapshot, emit event, notify user for parallel human review.
+
 ## Review gates
 
-See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.
+See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-23T13:23:28Z",
-  "deterministic_run_id": "00c1b76c-d129-43ed-903d-32c87837fc6d",
-  "harness_run_id": null,
-  "harness_status": "BLOCKED_LLM_CREDENTIALS",
+  "generated_utc": "2026-12-23T14:16:38Z",
+  "deterministic_run_id": "4318a7d8-63d3-4309-abbc-56cd7427e10f",
+  "harness_run_id": "ed3f6cc3-765e-46d0-a657-8bb7a2e203b5",
+  "harness_status": "PARTIAL",
   "source_url": "https://huggingface.co/datasets/Northwestern-CSSI/sciscinet-v1/resolve/main/SciSciNet_Papers.tsv",
   "full_file_bytes": 17596049767,
   "sampling": "deterministic uniform byte-range sample: 24 ranges x <= 1048576 bytes; complete lines only",
@@ -84,8 +84,8 @@
     "projects/reproduction/output/figures/fig2_window_sensitivity.png"
   ],
   "report": "projects/reproduction/output/report.docx",
-  "duration_s": 0.73,
-  "report_sha256": "a1e932c4e1f50b48425cac8823c87034cecd1b0845456d0278a914ffc0471640",
+  "duration_s": 37.87,
+  "report_sha256": "115971da64f28b65bc34a624db9da1589451d2b93c2a1203912e7fcaac549247",
   "figure_sha256": {
     "fig1_team_size_disruption_citations.png": "ebcd162ba55fd0b2b35729ef1a29109268275935e663c27be499e5413a8903df",
     "fig2_window_sensitivity.png": "eee49ac1f88809166a3c219a02f4f5ed521ac67fd5d34cd9775a7cabe2ab9396"

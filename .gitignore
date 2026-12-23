@@ -23,5 +23,6 @@ datasets/derived/
 *.mp4
 *.mov
 
-# OS
+# OS / IDE workspace metadata
 .DS_Store
+.workbuddy/
