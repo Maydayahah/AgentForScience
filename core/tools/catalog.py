@@ -128,7 +128,19 @@ class ToolRunner:
         self._connections: dict[str, duckdb.DuckDBPyConnection] = {}
 
     def catalog(self) -> list[dict[str, Any]]:
-        return CATALOG
+        from core.tools.algorithms import ALGORITHMS, ALGORITHM_CATALOG_VERSION, LIBRARY_CATALOG
+
+        return CATALOG + [
+            {
+                "name": "catalog.algorithms",
+                "capability": "dataset_inspect",
+                "description": "Discover versioned generic algorithms and visualization libraries.",
+                "args_schema": {},
+                "version": ALGORITHM_CATALOG_VERSION,
+                "algorithms": ALGORITHMS,
+                "libraries": LIBRARY_CATALOG,
+            }
+        ]
 
     def _connection(self, scope: str) -> duckdb.DuckDBPyConnection:
         if scope in self._connections:
@@ -193,7 +205,10 @@ class ToolRunner:
 
     def _dispatch(self, tool: str, args: dict[str, Any], run_id: str, stage_id: str, actor: str) -> ToolResult:
         if tool == "catalog.capabilities":
-            return ToolResult(status="PASS", tool=tool, summary="tool catalog returned", data={"catalog": CATALOG})
+            return ToolResult(status="PASS", tool=tool, summary="tool catalog returned", data={"catalog": self.catalog()})
+        if tool == "catalog.algorithms":
+            from core.tools.algorithms import ALGORITHMS, ALGORITHM_CATALOG_VERSION, LIBRARY_CATALOG as ALGO_LIBRARIES
+            return ToolResult(status="PASS", tool=tool, summary="algorithm catalog returned", data={"algorithms": ALGORITHMS, "libraries": ALGO_LIBRARIES, "version": ALGORITHM_CATALOG_VERSION})
         if tool == "dataset.inspect_schema":
             scope = args.get("dataset_scope", "ecnu")
             con = self._connection(scope)

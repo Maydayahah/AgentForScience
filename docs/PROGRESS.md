@@ -107,6 +107,25 @@
 - Known limitations: real LLM runs BLOCKED; frontend not yet installed (GET `/` returns 404 until P04); arbitrary code execution fail-closed.
 - Next step: P04 minimal Web UI and interactive statistical visualization
 
+## P04–P07 — Web UI, generic visualizations, follow-up & reliability — PARTIAL (R2 snapshot; real LLM/browser items BLOCKED)
+
+- Started (UTC): `2026-12-23T10:31:30Z`; Finished (UTC): `2026-12-23T13:21:00Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 3.11h / 26.89h
+- Goal: minimal Web UI, generic interactive visualization rendering, follow-up lineage, failure revision and evidence replay
+- Actual changes:
+  - `projects/explorer/frontend/{index.html,style.css,app.js}` — query UI, dataset selector, real event trace, artifact manifest, report, sandboxed iframe renderer (`sandbox="allow-scripts"`, no `allow-same-origin`), follow-up with `parent_run_id`/`prior_artifact_ids`, explicit `BLOCKED_LLM_CREDENTIALS` state.
+  - `core/tools/algorithms.py` — versioned generic algorithm/library discovery catalog (SQL aggregates, force layout, HEB, radial/matrix, mark-based charts; `d3@7.9.0` inline).
+  - `core/harness/replay.py`, `scripts/replay_evidence.py`, `GET /replay/{artifact_id}` — provenance chain from displayed figure through parents, plan, run state and events, with SHA256 verification and `llm_rerun: false`.
+  - `tests/integration/test_ui_and_replay.py` — UI asset checks, JS syntax, follow-up lineage, distinct dynamic plans, hash-chain tamper detection.
+- Acceptance criteria: [x] UI served and JS valid, [x] generic sandboxed renderer, [x] algorithm catalog, [x] session lineage + parent/artifact refs, [x] failure→revision→exhaustion events, [x] replay & tamper detection, [ ] real LLM browser chart/interaction evidence (BLOCKED), [ ] real force/HEB browser evidence (BLOCKED)
+- Tests executed:
+  - `.venv/bin/python -m pytest tests` → exit 0, `16 passed in 1.25s`
+  - real uvicorn process on `127.0.0.1:8765`: `/health`, `/catalog`, `/`, `/static/app.js`, `/static/style.css` all 200
+  - Failure evidence during test development: invalid SQL (`publication_year` not in `work_concepts`) → harness emitted `tool.execution_finished FAIL (BinderException)` → `step.revise` → `tool.rejected TOOL_NOT_ALLOWED` → `step.exhausted`; fixed test SQL, not harness logic.
+- Run / artifact / evidence paths: `.sciflow/runtime/build-events.jsonl`, `.sciflow/runtime/artifacts/`, `projects/explorer/frontend/`
+- Known limitations: no real LLM credentials → no genuine browser chart/interaction screenshots; mock-provider runs are clearly unit/integration tests, not real AI runs. Arbitrary Python code execution fail-closed (ADR-002). No case-specific chart branches in `core/`.
+- Next step: P08 Project 2 reproduction pipeline with shared harness + P09 design figures and docs
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

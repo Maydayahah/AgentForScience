@@ -5,7 +5,7 @@
 | Gate | Trigger | Commit (verified) | Review scope | Reproduction | Human state |
 |---|---|---|---|---|---|
 | R0 | After P01 | `24836df7ef9855887b237fb0006d37da26595969` (tag `milestone/R0-pass`) | Real data source, schema, counts, provenance, LLM/sandbox status, architecture | `git show --stat 24836df`; `.venv/bin/python -m pytest tests`; `cat artifacts/evidence/p01_*_manifest.json` | HUMAN_REVIEW_PENDING |
-| R1 | After P03 | PENDING | First real end-to-end run, trace, API tests, diff | PENDING | NOT_REACHED |
+| R1 | After P03 | `82574d76827105f9489320a6f69f7ddf53cd567e` (tag `milestone/R1-pass`) | First end-to-end API run, trace, API tests, diff | `git show --stat 82574d7`; `.venv/bin/python -m pytest tests`; `curl http://127.0.0.1:8765/health` | HUMAN_REVIEW_PENDING |
 | R2 | After P07 | PENDING | Project 1 complete review snapshot, charts, interactions, recovery, tests | PENDING | NOT_REACHED |
 | R3 | After P10 | PENDING | Dual-project candidate, P2 report, design figures, README, clean-start | PENDING | NOT_REACHED |
 

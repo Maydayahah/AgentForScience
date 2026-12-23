@@ -203,6 +203,14 @@ def create_app(
                 flag.set()
         return {"run_id": run_id, "cancel_requested": True, "status": state.status}
 
+    @app.get("/replay/{artifact_id}")
+    def replay(artifact_id: str) -> dict[str, Any]:
+        from core.harness.replay import replay_artifact
+        try:
+            return replay_artifact(settings, artifact_id)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail="unknown artifact") from exc
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         index_file = FRONTEND_DIR / "index.html"

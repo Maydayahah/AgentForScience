@@ -22,3 +22,10 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P03-01 | P03 | Health/catalog/session/run/events/artifacts API | `.venv/bin/python -m pytest tests` | pass | 14 passed | PASS | `tests/integration/test_api.py` |
 | T-P03-02 | P03 | Real uvicorn process HTTP probe | `curl http://127.0.0.1:8765/health` | 200, datasets ready | 200, ecnu+sciscinet true | PASS | live process on 127.0.0.1:8765 |
 | T-P03-03 | P03 | Path traversal / invalid scope / 404 guards | same test | reject | rejected | PASS | `test_api_end_to_end_and_security` |
+| T-P04-01 | P04 | Static UI assets + JS syntax | `.venv/bin/python -m pytest tests`; `curl http://127.0.0.1:8765/` | 200 + valid JS | 16 passed, all assets 200, `node --check` ok | PASS | `test_static_ui_and_js_syntax` |
+| T-P04-02 | P04 | Real LLM browser chart + interaction screenshot | — | real browser evidence | no LLM credentials | BLOCKED | not fabricated |
+| T-P05-01 | P05 | Generic algorithm/library catalog | `GET /catalog` | D3 + algorithm docs | returned 8 catalog entries | PASS | `core/tools/algorithms.py` |
+| T-P05-02 | P05 | Real generated force/HEB browser charts | — | real LLM + browser | no LLM credentials | BLOCKED | not fabricated |
+| T-P06-01 | P06 | Follow-up lineage & distinct dynamic plans | `.venv/bin/python -m pytest tests` | parent_run_id, different plans | pass (mock provider) | PASS | `test_followup_lineage_and_replay` |
+| T-P07-01 | P07 | Evidence replay + hash chain + tamper detection | same | PASS then FAIL on tamper | pass | PASS | `test_followup_lineage_and_replay` |
+| T-P07-02 | P07 | Real natural failure → revision → checked output | same | event sequence | pass (test-injected SQL error) | PASS | `test_revision_on_tool_failure_then_success` |

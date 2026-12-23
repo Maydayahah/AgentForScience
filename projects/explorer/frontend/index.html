@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SciFlow — Generalizable Scientific Agent Explorer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">SF</span><div><h1>SciFlow</h1><p>Generalizable scientific multi-agent harness · real data · traceable artifacts</p></div></div>
+  <div class="status" id="health">checking runtime…</div>
+</header>
+<main class="layout">
+  <section class="panel ask">
+    <div class="panel-head"><h2>Ask a research question</h2><span class="badge" id="mode-badge">LLM: checking</span></div>
+    <div class="row">
+      <select id="dataset" aria-label="dataset">
+        <option value="ecnu">OpenAlex · ECNU (960 works, 2015–2022)</option>
+        <option value="sciscinet">SciSciNet v1 · precomputed metrics (70,303 papers)</option>
+      </select>
+      <button id="new-session" class="ghost">New session</button>
+    </div>
+    <textarea id="question" rows="3" placeholder="Example: Show annual publication counts for East China Normal University from 2015 to 2022 and let me inspect each year."></textarea>
+    <div class="row"><button id="submit" class="primary">Run agent harness</button><span id="run-state" class="muted"></span></div>
+    <div class="followup" id="followup-box" hidden>
+      <h3>Follow-up (same session, artifact lineage)</h3>
+      <textarea id="followup" rows="2" placeholder="Ask a modification or a new analysis based on the previous run…"></textarea>
+      <button id="submit-followup" class="secondary">Send follow-up</button>
+    </div>
+    <div class="examples">
+      <h3>Example prompts (not hardcoded workflows)</h3>
+      <button class="chip" data-q="Show annual publication counts for East China Normal University from 2015 to 2022 and let me inspect the count for each year.">Annual counts</button>
+      <button class="chip" data-q="Show the co-authorship network for this dataset, arrange authors using a force-directed algorithm, encode research fields and let me click authors.">Force network</button>
+      <button class="chip" data-q="Reduce visual edge clutter by organizing the same collaboration relationships into a hierarchical edge-bundled view. Explain the hierarchy and compare with the ordinary graph.">Hierarchical edge bundling</button>
+      <button class="chip" data-q="Create a topic-by-year heatmap of the most active research fields.">Held-out heatmap</button>
+    </div>
+  </section>
+
+  <section class="panel viz">
+    <div class="panel-head"><h2>Interactive visualization</h2><span class="muted" id="viz-meta">No artifact yet</span></div>
+    <div class="viz-frame" id="viz-frame"><div class="empty">Run a question to render a verified visualization artifact in an isolated sandboxed iframe.</div></div>
+  </section>
+
+  <section class="panel trace">
+    <div class="panel-head"><h2>Execution trace &amp; evidence</h2><span class="muted" id="run-id"></span></div>
+    <div class="tabs"><button class="tab active" data-tab="events">Events</button><button class="tab" data-tab="artifacts">Artifacts</button><button class="tab" data-tab="report">Report</button></div>
+    <div id="tab-events" class="tabbody"><div id="events" class="events"><div class="empty">No events</div></div></div>
+    <div id="tab-artifacts" class="tabbody" hidden><div id="artifacts" class="artifacts"><div class="empty">No artifacts</div></div></div>
+    <div id="tab-report" class="tabbody" hidden><pre id="report" class="report">No report</pre></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
