@@ -116,8 +116,8 @@ class Harness:
                 return ToolResult(status="FAIL", tool=result.tool, error_code="BAD_VIZ_CONTRACT", error_message="visualization lacks root or CSP")
         return result
 
-    def run(self, request: TaskRequest, stage_id: str = "P02") -> RunState:
-        run_id = str(uuid.uuid4())
+    def run(self, request: TaskRequest, stage_id: str = "P02", run_id: str | None = None) -> RunState:
+        run_id = run_id or str(uuid.uuid4())
         state = RunState(
             run_id=run_id, session_id=request.session_id, request=request.request,
             dataset_scope=request.dataset_scope, parent_run_id=request.parent_run_id,

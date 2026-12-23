@@ -93,6 +93,20 @@
 - Known limitations: real LLM calls BLOCKED until credentials provided; arbitrary Python code execution BLOCKED by ADR-002; grep audit of `core/` confirms no query-to-chart or case-specific branches.
 - Next step: P03 FastAPI backend and persisted sessions (R1 snapshot)
 
+## P03 — Minimal API and persisted sessions — PASS (R1 snapshot, real LLM BLOCKED)
+
+- Started (UTC): `2026-12-23T10:28:36Z`; Finished (UTC): `2026-12-23T10:31:00Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 0.28h / 29.72h
+- Goal: expose harness via API with sessions, run state, event trace, controlled artifact serving
+- Actual changes: `projects/explorer/backend/app.py` (health, catalog, sessions, runs, events, artifacts, cancel, static), `tests/integration/test_api.py`.
+- Bug fix: API `run_id` and harness internal `run_id` initially diverged, so `/runs/{id}/events` returned only 1 event; `Harness.run(..., run_id=)` added and API passes its ID; retest PASS.
+- Tests executed:
+  - `.venv/bin/python -m pytest tests` → exit 0, `14 passed in 1.30s`
+  - live process `.venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765` → `/health` 200, `/catalog` 200, datasets `ecnu:true, sciscinet:true`
+- Run / artifact / evidence paths: `.sciflow/runtime/build-events.jsonl`, `.sciflow/runtime/artifacts/`
+- Known limitations: real LLM runs BLOCKED; frontend not yet installed (GET `/` returns 404 until P04); arbitrary code execution fail-closed.
+- Next step: P04 minimal Web UI and interactive statistical visualization
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

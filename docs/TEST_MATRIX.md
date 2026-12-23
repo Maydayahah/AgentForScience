@@ -19,3 +19,6 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P02-03 | P02 | Dynamic mock run with real SQL + viz artifact | same | pass | pass | PASS | `test_dynamic_mock_harness_real_sql_and_visualization` |
 | T-P02-04 | P02 | Failure → revision → checked output | same | pass | pass (2 attempts) | PASS | `test_revision_on_tool_failure_then_success` |
 | T-P02-05 | P02 | Real LLM smoke run | — | real provider calls | no credentials | BLOCKED | `test_blocked_real_llm_state_is_explicit` |
+| T-P03-01 | P03 | Health/catalog/session/run/events/artifacts API | `.venv/bin/python -m pytest tests` | pass | 14 passed | PASS | `tests/integration/test_api.py` |
+| T-P03-02 | P03 | Real uvicorn process HTTP probe | `curl http://127.0.0.1:8765/health` | 200, datasets ready | 200, ecnu+sciscinet true | PASS | live process on 127.0.0.1:8765 |
+| T-P03-03 | P03 | Path traversal / invalid scope / 404 guards | same test | reject | rejected | PASS | `test_api_end_to_end_and_security` |
