@@ -32,5 +32,5 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P08-01 | P08 | Real SciSciNet v1 secondary analysis + DOCX report | `.venv/bin/python projects/reproduction/cli/reproduce.py` | report + figures + manifest | exit 0, 189 KB DOCX, 2 PNGs, 8 SQL tool events | PASS | `artifacts/evidence/p08_reproduction_manifest.json` |
 | T-P08-02 | P08 | Shared Harness dynamic LLM reproduction | — | real LLM plan | blocked | BLOCKED | `BLOCKED_LLM_CREDENTIALS` |
 | T-P09-01 | P09 | Option A design figures per project | `.venv/bin/python scripts/make_design_figures.py` | SVG+PNG+PDF each | 6 files generated & visually inspected | PASS | `docs/design/` |
-| T-P10-01 | P10 | Clean-checkout install + unit tests | `git archive HEAD \| tar -x -C <tmp>; venv; pip install -e ".[dev]"; pytest tests/unit` | pass | PENDING | NOT_RUN | — |
+| T-P10-01 | P10 | Clean-checkout install + documented data fetch + full tests | `git archive HEAD \| tar -x -C <tmp>; venv; pip install -e ".[dev]"; fetch scripts; pytest tests` | pass | 16 passed; identical SciSciNet raw SHA256 `e905bdee…` | PASS | `/tmp/sciflow-clean4.oDInxM`, ADR fix commit `8f093ab` |
 | T-P10-02 | P10 | Demo videos ≤5 min each | — | playable recordings | no recording capability | NOT_RUN | `docs/DEMO.md` scripts only |

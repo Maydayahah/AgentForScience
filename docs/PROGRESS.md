@@ -137,7 +137,14 @@
   - `docs/design/project{1,2}_*.{svg,png,pdf}` — Option A paper-style figures with editable SVG source, visually inspected.
   - `docs/PAPER_REPRODUCTION.md`, `docs/DEMO.md`, `docs/DELIVERY_CHECKLIST.md`, `projects/explorer/README.md`, root `README.md`.
 - Acceptance criteria: [x] P2 real data + report + figures, [x] shared core used, [x] Option A figures per project, [x] README/install commands, [ ] clean-checkout smoke test (pending below), [ ] real LLM dynamic runs (BLOCKED), [ ] demo videos (NOT_RUN), [ ] remote repos/submission (NOT authorized)
-- Next step: run clean-checkout smoke test, commit R3 snapshot, notify user
+- Acceptance criteria: [x] P2 real data + report + figures, [x] shared core used, [x] Option A figures per project, [x] README/install commands, [x] clean-checkout smoke test, [ ] real LLM dynamic runs (BLOCKED), [ ] demo videos (NOT_RUN), [ ] remote repos/submission (NOT authorized)
+- Tests executed:
+  - `.venv/bin/python projects/reproduction/cli/reproduce.py` → exit 0, DOCX + 2 PNGs + manifest
+  - `.venv/bin/python scripts/make_design_figures.py` → 6 files, visually inspected
+  - `.venv/bin/python -m pytest tests` → `16 passed`
+  - Clean checkout (`git archive HEAD` → fresh venv → `pip install -e ".[dev]"` → documented fetch scripts → `pytest tests`) → `16 passed`, identical SciSciNet raw SHA256 `e905bdee09b28c5c1d2e95f1c5e8301bc2fe2ec23920ed8e52b3385c8f464f48`. First clean-start attempt exposed setuptools flat-layout discovery failure, fixed in `8f093ab` and retested PASS.
+- Known limitations: real LLM credentials missing (BLOCKED); isolated container runtime missing (fail-closed); demo videos not recorded; no remote repos or email sent pending user final review and authorization.
+- Next step: final R3 commit, tag and notification; await user review/decisions
 
 ## Review gates
 
