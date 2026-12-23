@@ -173,6 +173,14 @@
 - Fix (generic, no case-specific logic): added a saved-run history selector in `index.html`; `app.js` now loads `/sessions` + `/runs/{id}` on init, defaults to the most recent `PASS` run with a visualization artifact (showing status + evaluator decision in `viz-meta`), and `New session` still creates a blank view. Any persisted run can be inspected from the dropdown.
 - Verification: `node --check projects/explorer/frontend/app.js` OK; `.venv/bin/python -m pytest tests` → `17 passed`; real WebKit `WKWebView` render of `http://127.0.0.1:8765/` confirmed 8 history options, auto-selected `0acad5af…` (`PASS · evaluator: pass`, artifact `3c11cbc1`, iframe rendered, no empty state).
 
+## P13 — Visualization panel resilience & direct artifact access — PASS
+
+- Started (UTC): `2026-12-23T16:58:00Z`
+- User report: `Interactive visualization` panel showed no content despite backend healthy (`/health` ok, artifact `/artifacts/3c11cbc1…` 200 / 302,045 B, real WebKit render showed chart).
+- Diagnosis: persisted-run auto-load works in an independent WebKit engine; the WorkBuddy preview panel likely retained a stale pre-P12 DOM / sandboxed nested iframe view. No backend or data fault.
+- Fix (generic UI resilience): added `Reload` button (`viz-reload`, re-runs `loadHistory`), `Open artifact ↗` direct link (`viz-open`, bypasses nested iframe restrictions), and `visibilitychange` recovery that reloads saved runs when the panel regains focus without an iframe.
+- Verification: `node --check` OK; `.venv/bin/python -m pytest tests` → `17 passed`; WebKit live check → `iframe=true`, `vizMeta=artifact 3c11cbc1 · PASS · evaluator: pass`, 9 history options.
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

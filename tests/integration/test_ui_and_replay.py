@@ -58,7 +58,7 @@ def _wait(client: TestClient, run_id: str) -> dict:
 def test_static_ui_and_js_syntax():
     app = create_app(settings=_settings(Path("/tmp/sciflow-ui-test-unused")))
     client = TestClient(app)
-    for path, needle in [("/", 'id="viz-frame"'), ("/", 'id="history"'), ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/app.js", "loadHistory()"), ("/static/app.js", "selectRun("), ("/static/style.css", ".viz-frame")]:
+    for path, needle in [("/", 'id="viz-frame"'), ("/", 'id="history"'), ("/", 'id="viz-reload"'), ("/", 'id="viz-open"'), ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/app.js", "loadHistory()"), ("/static/app.js", "selectRun("), ("/static/style.css", ".viz-frame")]:
         r = client.get(path)
         assert r.status_code == 200, (path, r.status_code)
         assert needle in r.text

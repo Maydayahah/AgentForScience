@@ -33,6 +33,7 @@ async function newSession() {
   $('history').value = '';
   $('run-id').textContent = '';
   $('viz-meta').textContent = 'No artifact yet';
+  $('viz-open').hidden = true;
   $('viz-frame').innerHTML = '<div class="empty">Run a question to render a verified visualization artifact in an isolated sandboxed iframe.</div>';
   $('followup-box').hidden = true;
   $('events').innerHTML = '<div class="empty">No events</div>';
@@ -117,6 +118,8 @@ function showVisualization(artifactId, meta) {
   if (!artifactId) return;
   lastVizId = artifactId;
   $('viz-meta').textContent = meta || `artifact ${artifactId.slice(0, 8)}`;
+  $('viz-open').href = `/artifacts/${encodeURIComponent(artifactId)}`;
+  $('viz-open').hidden = false;
   $('viz-frame').innerHTML = `<iframe title="SciFlow visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" src="/artifacts/${encodeURIComponent(artifactId)}"></iframe>`;
 }
 
@@ -173,6 +176,10 @@ $('submit').onclick = () => submitRun($('question').value, false);
 $('submit-followup').onclick = () => submitRun($('followup').value, true);
 $('new-session').onclick = newSession;
 $('history').onchange = () => { const id = $('history').value; if (id) selectRun(id); };
+$('viz-reload').onclick = () => loadHistory();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !document.querySelector('#viz-frame iframe')) loadHistory();
+});
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('question').value = c.dataset.q; });
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
 init();
