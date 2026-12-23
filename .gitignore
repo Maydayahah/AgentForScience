@@ -1,0 +1,27 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime artifacts, raw data, large media (never version these)
+.sciflow/runtime/
+datasets/raw/
+datasets/derived/
+*.duckdb
+*.parquet
+*.mp4
+*.mov
+
+# OS
+.DS_Store
