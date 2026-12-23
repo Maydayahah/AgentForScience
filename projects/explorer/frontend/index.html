@@ -21,6 +21,11 @@
       </select>
       <button id="new-session" class="ghost">New session</button>
     </div>
+    <div class="row">
+      <select id="history" aria-label="saved runs">
+        <option value="">Loading saved runs…</option>
+      </select>
+    </div>
     <textarea id="question" rows="3" placeholder="Example: Show annual publication counts for East China Normal University from 2015 to 2022 and let me inspect each year."></textarea>
     <div class="row"><button id="submit" class="primary">Run agent harness</button><span id="run-state" class="muted"></span></div>
     <div class="followup" id="followup-box" hidden>

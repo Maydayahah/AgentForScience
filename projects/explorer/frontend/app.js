@@ -4,6 +4,7 @@ let sessionId = null;
 let lastRunId = null;
 let lastVizId = null;
 let pollTimer = null;
+let historyIndex = new Map();
 
 async function api(path, opts = {}) {
   const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
@@ -22,13 +23,14 @@ async function init() {
     $('health').textContent = `${llm} · sandbox: ${h.settings.sandbox_mode} · data: ${h.datasets.ecnu ? 'ECNU ✓' : 'ECNU ✗'} / ${h.datasets.sciscinet ? 'SciSciNet ✓' : 'SciSciNet ✗'}`;
     $('mode-badge').textContent = h.settings.llm_configured ? 'Real LLM active' : 'LLM BLOCKED';
   } catch (e) { $('health').textContent = 'Backend unreachable: ' + e.message; }
-  await newSession();
+  await loadHistory();
 }
 
 async function newSession() {
   const s = await api('/sessions', { method: 'POST' });
   sessionId = s.session_id;
   lastRunId = null; lastVizId = null;
+  $('history').value = '';
   $('run-id').textContent = '';
   $('viz-meta').textContent = 'No artifact yet';
   $('viz-frame').innerHTML = '<div class="empty">Run a question to render a verified visualization artifact in an isolated sandboxed iframe.</div>';
@@ -37,6 +39,49 @@ async function newSession() {
   $('artifacts').innerHTML = '<div class="empty">No artifacts</div>';
   $('report').textContent = 'No report';
   $('run-state').textContent = `session ${sessionId.slice(0, 8)}`;
+}
+
+async function loadHistory() {
+  const sel = $('history');
+  try {
+    const data = await api('/sessions');
+    const pairs = [];
+    for (const s of (data.sessions || []).slice().reverse()) {
+      for (const rid of (s.run_ids || []).slice().reverse()) pairs.push({ session_id: s.session_id, run_id: rid });
+    }
+    const states = await Promise.all(pairs.map(async p => {
+      try { return { ...p, state: await api(`/runs/${p.run_id}`) }; } catch { return null; }
+    }));
+    const rows = states.filter(Boolean);
+    historyIndex = new Map(rows.map(r => [r.run_id, r]));
+    sel.innerHTML = '<option value="">New / blank view</option>' + rows.map(r => {
+      const v = (r.state.visualization_artifact_ids || []).length;
+      const q = (r.state.request || '').slice(0, 52);
+      return `<option value="${esc(r.run_id)}">${esc(r.state.status)} · ${esc(r.run_id.slice(0, 8))} · ${v} viz · ${esc(q)}</option>`;
+    }).join('');
+    // Default to the most recent PASS run with a verified visualization, then any completed viz run.
+    const withViz = rows.filter(r => r.state.status !== 'RUNNING' && (r.state.visualization_artifact_ids || []).length > 0);
+    const best = withViz.find(r => r.state.status === 'PASS') || withViz[0]
+      || rows.find(r => r.state.status !== 'RUNNING');
+    if (best) {
+      sel.value = best.run_id;
+      await selectRun(best.run_id);
+    } else {
+      await newSession();
+    }
+  } catch (e) {
+    sel.innerHTML = '<option value="">Saved runs unavailable</option>';
+    await newSession();
+  }
+}
+
+async function selectRun(runId) {
+  const entry = historyIndex.get(runId);
+  sessionId = entry ? entry.session_id : sessionId;
+  lastRunId = runId;
+  lastVizId = null;
+  $('run-id').textContent = `run ${runId}`;
+  await pollRun(runId);
 }
 
 function setTab(name) {
@@ -89,7 +134,9 @@ async function pollRun(runId) {
       $('report').textContent = state.report || '';
       $('run-state').textContent = `run ${runId.slice(0, 8)} · ${state.status}`;
       if (state.visualization_artifact_ids && state.visualization_artifact_ids.length) {
-        showVisualization(state.visualization_artifact_ids.at(-1), `artifact ${state.visualization_artifact_ids.at(-1).slice(0, 8)}`);
+        const vid = state.visualization_artifact_ids.at(-1);
+        const evalNote = state.evaluator?.decision ? ` · evaluator: ${state.evaluator.decision}` : '';
+        showVisualization(vid, `artifact ${vid.slice(0, 8)} · ${state.status}${evalNote}`);
       }
       if (state.status !== 'RUNNING') {
         clearInterval(pollTimer);
@@ -125,6 +172,7 @@ async function submitRun(question, isFollowup = false) {
 $('submit').onclick = () => submitRun($('question').value, false);
 $('submit-followup').onclick = () => submitRun($('followup').value, true);
 $('new-session').onclick = newSession;
+$('history').onchange = () => { const id = $('history').value; if (id) selectRun(id); };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('question').value = c.dataset.q; });
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
 init();

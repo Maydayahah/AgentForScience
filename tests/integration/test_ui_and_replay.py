@@ -58,7 +58,7 @@ def _wait(client: TestClient, run_id: str) -> dict:
 def test_static_ui_and_js_syntax():
     app = create_app(settings=_settings(Path("/tmp/sciflow-ui-test-unused")))
     client = TestClient(app)
-    for path, needle in [("/", 'id="viz-frame"'), ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/style.css", ".viz-frame")]:
+    for path, needle in [("/", 'id="viz-frame"'), ("/", 'id="history"'), ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/app.js", "loadHistory()"), ("/static/app.js", "selectRun("), ("/static/style.css", ".viz-frame")]:
         r = client.get(path)
         assert r.status_code == 200, (path, r.status_code)
         assert needle in r.text
@@ -97,3 +97,10 @@ def test_followup_lineage_and_replay(tmp_path):
     viz_path.write_text(viz_path.read_text(encoding="utf-8") + "<!--tampered-->", encoding="utf-8")
     replay_bad = client.get(f"/replay/{viz1}").json()
     assert replay_bad["hash_chain_ok"] is False
+
+    # Restarting the backend restores persisted sessions/runs for the UI history selector.
+    restarted = create_app(settings=s)
+    c2 = TestClient(restarted)
+    sessions = c2.get("/sessions").json()["sessions"]
+    assert any(x["session_id"] == sid and r2["run_id"] in x["run_ids"] for x in sessions)
+    assert c2.get(f"/runs/{r2['run_id']}").json()["status"] == "PASS"

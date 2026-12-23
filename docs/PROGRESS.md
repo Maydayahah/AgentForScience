@@ -163,6 +163,16 @@
 - Known limitations: BLOCKER-SANDBOX unchanged (fail-closed); real force-directed/HEB chart not generated in these two runs (NOT_RUN); demo videos NOT_RUN; remote repos/submission NOT authorized; R0–R4 HUMAN_REVIEW_PENDING.
 - Next step: commit R4 snapshot, emit event, notify user for parallel human review.
 
+## P12 — UI persisted-run history & "no data" diagnosis — PASS
+
+- Started (UTC): `2026-12-23T14:42:00Z`
+- User report: UI/chart showed "no data".
+- Root cause (two distinct layers, no data loss):
+  1. `projects/explorer/frontend/app.js` `init()` unconditionally called `newSession()` on every page load, so persisted real runs in `/sessions` (`_load_persisted_runs()`) were never displayed until a new question was submitted.
+  2. One existing real LLM run `984c0604-cbab-4bf1-bf43-1a3b0987066e` (question: "annual publications of Department of Software Engineering at ECNU in 2026") legitimately produced an all-zero chart: the ECNU real subset covers only `2015–2022` (so 2026 is absent → "2026: no data"), and `author_primary_field` has no `Software*` field (only 4 `work_concepts` rows for "Software engineering" in 2019/2022), so the LLM's department-filter SQL matched 0 works → "No data / zero" legend. The harness evaluator honestly marked it `PARTIAL / revise` with that uncertainty; no fabricated data.
+- Fix (generic, no case-specific logic): added a saved-run history selector in `index.html`; `app.js` now loads `/sessions` + `/runs/{id}` on init, defaults to the most recent `PASS` run with a visualization artifact (showing status + evaluator decision in `viz-meta`), and `New session` still creates a blank view. Any persisted run can be inspected from the dropdown.
+- Verification: `node --check projects/explorer/frontend/app.js` OK; `.venv/bin/python -m pytest tests` → `17 passed`; real WebKit `WKWebView` render of `http://127.0.0.1:8765/` confirmed 8 history options, auto-selected `0acad5af…` (`PASS · evaluator: pass`, artifact `3c11cbc1`, iframe rendered, no empty state).
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.
