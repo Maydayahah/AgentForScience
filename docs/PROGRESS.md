@@ -53,6 +53,27 @@
 - Known limitations: BLOCKER-LLM, BLOCKER-SANDBOX (see above)
 - Next step: P01 real OpenAlex data acquisition and R0 review snapshot
 
+## P01 — Genuine scientific data acquisition — PASS (R0 snapshot)
+
+- Started (UTC): `2026-12-23T10:23:00Z`; Finished (UTC): `2026-12-23T10:26:23Z`
+- Deadline / elapsed / remaining: `2026-12-24T16:14:30Z` / 0.20h / 29.80h
+- Goal: verify real public data, build reproducible fetch/sample/validate scripts, graph views and P2 feasibility
+- Actual changes:
+  - `datasets/scripts/fetch_openalex_ecnu.py` — stratified 120 works/year × 8 years (2015–2022), ECNU ROR `02n96ep67`, 960 real works, 5,393 authorships, 4,360 authors, 15,081 concepts, 42,674 real references, 7,746 institution links; DuckDB normalized DB.
+  - `datasets/scripts/build_graph_views.py` — 18,392 real coauthor edges + documented `author -> primary level-0 concept` hierarchy (18 fields); 0 orphan endpoints.
+  - `datasets/scripts/fetch_sciscinet_subset.py` — deterministic 24 × 1 MiB HTTP byte-range sample of SciSciNet v1 `SciSciNet_Papers.tsv` (17.6 GB full file), 70,303 real papers with precomputed `Disruption`, `Team_Size`, `Citation_Count`, `Year`.
+  - `docs/DATA_PROVENANCE.md`, `artifacts/evidence/p01_*_manifest.json`, `tests/integration/test_real_data.py`.
+- Acceptance criteria: [x] real fetch executed, [x] rows>0 & IDs/edges verified, [x] rebuildable scripts, [x] hierarchy source documented, [x] P2 disruption data available, [x] manifests & hashes
+- Tests executed:
+  - `.venv/bin/python datasets/scripts/fetch_openalex_ecnu.py --per-year 120` → exit 0, 960 works
+  - `.venv/bin/python datasets/scripts/build_graph_views.py` → exit 0, 18,392 edges
+  - `.venv/bin/python datasets/scripts/fetch_sciscinet_subset.py --chunks 24 --chunk-bytes 1048576` → exit 0, 70,303 rows
+  - `.venv/bin/python -m pytest tests` → exit 0, `8 passed in 5.22s`
+  - Failures fixed: OpenAlex `sort=id:asc` invalid (400) → removed; cursor paging requires API key (401) → page pagination stratified per year; missing `pyarrow` for parquet → added dependency and reinstalled.
+- Run / artifact / evidence paths: `artifacts/evidence/p01_openalex_manifest.json`, `p01_graph_views.json`, `p01_sciscinet_manifest.json`; `.sciflow/runtime/build-events.jsonl`
+- Known limitations: date-biased within-year slice (first 120 by publication date); SciSciNet byte-range sample is not a uniform random sample; disruption is precomputed, not recomputed; BLOCKER-LLM and BLOCKER-SANDBOX unchanged.
+- Next step: P02 generic multi-agent harness and tool runner
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R3 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "run_id": "p01-openalex-ecnu",
+  "retrieved_utc": "2026-12-23T10:23:29.843954Z",
+  "source": "OpenAlex REST API",
+  "source_url": "https://api.openalex.org/works",
+  "institution_ror": "https://ror.org/02n96ep67",
+  "filter": "institutions.ror:https://ror.org/02n96ep67,publication_year:2015-2022",
+  "sort": "publication_date:desc (page=1 per year, no API key required)",
+  "license": "CC0 1.0 (OpenAlex)",
+  "fetch_meta": {
+    "api_calls": 8,
+    "pagination": "page=1 per year (cursor paging requires an OpenAlex API key)",
+    "sampling": "stratified: first 120 works per year in publication_date:desc order",
+    "total_available_per_year": {
+      "2015": 2536,
+      "2016": 2592,
+      "2017": 2965,
+      "2018": 3302,
+      "2019": 4035,
+      "2020": 4468,
+      "2021": 5060,
+      "2022": 5422
+    },
+    "total_available": 30380
+  },
+  "raw_file": "datasets/raw/openalex/ecnu_works_2015_2022.jsonl",
+  "raw_sha256": "0198c6ff41d4dde482ca248cc0ac13ab7fed3e8e3df3963f3e62f93f32c094f1",
+  "raw_bytes": 12111701,
+  "duckdb_file": "datasets/derived/ecnu_subset.duckdb",
+  "row_counts": {
+    "works": 960,
+    "work_authors": 5393,
+    "work_concepts": 15081,
+    "work_references": 42674,
+    "work_institutions": 7746
+  },
+  "distinct_authors": 4360,
+  "year_counts": {
+    "2015": 120,
+    "2016": 120,
+    "2017": 120,
+    "2018": 120,
+    "2019": 120,
+    "2020": 120,
+    "2021": 120,
+    "2022": 120
+  },
+  "top_level0_concepts": [
+    [
+      "Chemistry",
+      343
+    ],
+    [
+      "Biology",
+      313
+    ],
+    [
+      "Computer science",
+      308
+    ],
+    [
+      "Physics",
+      284
+    ],
+    [
+      "Materials science",
+      222
+    ],
+    [
+      "Engineering",
+      193
+    ],
+    [
+      "Mathematics",
+      187
+    ],
+    [
+      "Medicine",
+      151
+    ],
+    [
+      "Psychology",
+      133
+    ],
+    [
+      "Environmental science",
+      125
+    ],
+    [
+      "Geography",
+      122
+    ],
+    [
+      "Geology",
+      107
+    ],
+    [
+      "Economics",
+      93
+    ],
+    [
+      "Political science",
+      86
+    ],
+    [
+      "Philosophy",
+      78
+    ],
+    [
+      "Sociology",
+      64
+    ],
+    [
+      "Business",
+      32
+    ],
+    [
+      "Art",
+      24
+    ],
+    [
+      "History",
+      18
+    ]
+  ],
+  "missingness": {
+    "title_null": 0,
+    "doi_null": 5,
+    "cited_by_count_null": 0
+  },
+  "duration_s": 25.31
+}

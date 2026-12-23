@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "run_id": "p01-sciscinet-range",
+  "retrieved_utc": "2026-12-23T10:25:56.896313Z",
+  "source": "SciSciNet v1 (Northwestern-CSSI/sciscinet-v1 on Hugging Face)",
+  "source_url": "https://huggingface.co/datasets/Northwestern-CSSI/sciscinet-v1/resolve/main/SciSciNet_Papers.tsv",
+  "upstream_doi": "https://doi.org/10.6084/m9.figshare.c.6076908.v1",
+  "license": "CC BY 4.0 (SciSciNet v1; verify upstream terms before redistribution)",
+  "full_file_bytes": 17596049767,
+  "sampling": "deterministic uniform byte-range sample: 24 ranges x <= 1048576 bytes; complete lines only",
+  "ranges": [
+    {
+      "start": 280,
+      "end": 1048855,
+      "bytes": 1048576
+    },
+    {
+      "start": 765000319,
+      "end": 766048894,
+      "bytes": 1048576
+    },
+    {
+      "start": 1530000359,
+      "end": 1531048934,
+      "bytes": 1048576
+    },
+    {
+      "start": 2295000398,
+      "end": 2296048973,
+      "bytes": 1048576
+    },
+    {
+      "start": 3060000438,
+      "end": 3061049013,
+      "bytes": 1048576
+    },
+    {
+      "start": 3825000478,
+      "end": 3826049053,
+      "bytes": 1048576
+    },
+    {
+      "start": 4590000517,
+      "end": 4591049092,
+      "bytes": 1048576
+    },
+    {
+      "start": 5355000557,
+      "end": 5356049132,
+      "bytes": 1048576
+    },
+    {
+      "start": 6120000596,
+      "end": 6121049171,
+      "bytes": 1048576
+    },
+    {
+      "start": 6885000636,
+      "end": 6886049211,
+      "bytes": 1048576
+    },
+    {
+      "start": 7650000676,
+      "end": 7651049251,
+      "bytes": 1048576
+    },
+    {
+      "start": 8415000715,
+      "end": 8416049290,
+      "bytes": 1048576
+    },
+    {
+      "start": 9180000755,
+      "end": 9181049330,
+      "bytes": 1048576
+    },
+    {
+      "start": 9945000794,
+      "end": 9946049369,
+      "bytes": 1048576
+    },
+    {
+      "start": 10710000834,
+      "end": 10711049409,
+      "bytes": 1048576
+    },
+    {
+      "start": 11475000874,
+      "end": 11476049449,
+      "bytes": 1048576
+    },
+    {
+      "start": 12240000913,
+      "end": 12241049488,
+      "bytes": 1048576
+    },
+    {
+      "start": 13005000953,
+      "end": 13006049528,
+      "bytes": 1048576
+    },
+    {
+      "start": 13770000992,
+      "end": 13771049567,
+      "bytes": 1048576
+    },
+    {
+      "start": 14535001032,
+      "end": 14536049607,
+      "bytes": 1048576
+    },
+    {
+      "start": 15300001072,
+      "end": 15301049647,
+      "bytes": 1048576
+    },
+    {
+      "start": 16065001111,
+      "end": 16066049686,
+      "bytes": 1048576
+    },
+    {
+      "start": 16830001151,
+      "end": 16831049726,
+      "bytes": 1048576
+    },
+    {
+      "start": 17595001191,
+      "end": 17596049766,
+      "bytes": 1048576
+    }
+  ],
+  "header_columns": [
+    "PaperID",
+    "DOI",
+    "DocType",
+    "Year",
+    "Date",
+    "JournalID",
+    "ConferenceSeriesID",
+    "Citation_Count",
+    "C10",
+    "Reference_Count",
+    "C5",
+    "Team_Size",
+    "Institution_Count",
+    "Disruption",
+    "Atyp_10pct_Z",
+    "Atyp_Pairs",
+    "Atyp_Median_Z",
+    "SB_B",
+    "SB_T",
+    "Patent_Count",
+    "Newsfeed_Count",
+    "Tweet_Count",
+    "NCT_Count",
+    "NIH_Count",
+    "NSF_Count",
+    "WSB_mu",
+    "WSB_sigma",
+    "WSB_Cinf"
+  ],
+  "kept_columns": [
+    "PaperID",
+    "DOI",
+    "DocType",
+    "Year",
+    "Date",
+    "Citation_Count",
+    "Reference_Count",
+    "Team_Size",
+    "Institution_Count",
+    "Disruption",
+    "C10",
+    "C5"
+  ],
+  "parsed_lines": 191175,
+  "valid_rows": 70303,
+  "year_min": 1876,
+  "year_max": 2022,
+  "team_size_median": 3.0,
+  "disruption_min": -1.0,
+  "disruption_max": 0.9976047904191616,
+  "raw_file": "datasets/raw/sciscinet/sciscinet_papers_rangesample.tsv",
+  "raw_sha256": "e905bdee09b28c5c1d2e95f1c5e8301bc2fe2ec23920ed8e52b3385c8f464f48",
+  "parquet_file": "datasets/derived/sciscinet_p2_subset.parquet",
+  "missingness": {
+    "Disruption": 0,
+    "Team_Size": 0,
+    "Citation_Count": 0,
+    "Reference_Count": 0
+  },
+  "duration_s": 31.58
+}

@@ -4,7 +4,7 @@
 
 | Gate | Trigger | Commit (verified) | Review scope | Reproduction | Human state |
 |---|---|---|---|---|---|
-| R0 | After P01 | PENDING | Real data source, schema, counts, provenance, LLM/sandbox status, architecture | PENDING | NOT_REACHED |
+| R0 | After P01 | PENDING_COMMIT | Real data source, schema, counts, provenance, LLM/sandbox status, architecture | `.venv/bin/python -m pytest tests`; `cat artifacts/evidence/p01_*_manifest.json` | HUMAN_REVIEW_PENDING |
 | R1 | After P03 | PENDING | First real end-to-end run, trace, API tests, diff | PENDING | NOT_REACHED |
 | R2 | After P07 | PENDING | Project 1 complete review snapshot, charts, interactions, recovery, tests | PENDING | NOT_REACHED |
 | R3 | After P10 | PENDING | Dual-project candidate, P2 report, design figures, README, clean-start | PENDING | NOT_REACHED |
@@ -17,7 +17,8 @@
 
 ## P00 baseline review (non-gate)
 
-- Status: `HUMAN_REVIEW_PENDING` once commit is verified.
+- Commit: `aa8446c8040d02ca5e0cf60fab5117aea9c117cf` (`feat/sciflow-harness`, local only)
+- Status: `HUMAN_REVIEW_PENDING`
 - Commands for reviewer:
   ```bash
   git status --short

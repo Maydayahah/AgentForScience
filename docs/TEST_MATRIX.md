@@ -10,3 +10,7 @@ Status values: PASS / FAIL / PARTIAL / BLOCKED / SKIPPED / NOT_RUN.
 | T-P00-04 | P00 | Build event smoke + artifact manifest | `.venv/bin/python scripts/p00_smoke.py` | verified=true | verified=true, artifact `42d6f1ec-a002-4c7c-b94e-23e6f7ce5c29` | PASS | `.sciflow/runtime/build-events.jsonl` |
 | T-P00-05 | P00 | Real LLM smoke run | — | real LLM call | no credentials | BLOCKED | docs/PROGRESS.md |
 | T-P00-06 | P00 | Isolated arbitrary code execution | — | OS/container sandbox | `sandbox-exec` denied | BLOCKED | ADR-002 |
+| T-P01-01 | P01 | OpenAlex ECNU real fetch, schema, counts | `.venv/bin/python datasets/scripts/fetch_openalex_ecnu.py --per-year 120` | 960 works, 8 years | 960 works, 120/year, 2015–2022 | PASS | `artifacts/evidence/p01_openalex_manifest.json` |
+| T-P01-02 | P01 | Coauthorship + hierarchy real views | `.venv/bin/python datasets/scripts/build_graph_views.py` | real edges, no orphans | 18,392 edges, 4,360 authors, 18 fields, 0 orphans | PASS | `artifacts/evidence/p01_graph_views.json` |
+| T-P01-03 | P01 | SciSciNet v1 precomputed-metric range sample | `.venv/bin/python datasets/scripts/fetch_sciscinet_subset.py --chunks 24 --chunk-bytes 1048576` | real rows > 0 | 70,303 rows, 1876–2022 | PASS | `artifacts/evidence/p01_sciscinet_manifest.json` |
+| T-P01-04 | P01 | Real-data integrity & SHA256 tests | `.venv/bin/python -m pytest tests` | 8 passed | 8 passed in 5.22s | PASS | `tests/integration/test_real_data.py` |

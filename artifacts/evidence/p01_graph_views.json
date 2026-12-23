@@ -1,0 +1,68 @@
+{
+  "authors": 4360,
+  "coauthor_edges": 18392,
+  "fields": 18,
+  "top_fields": [
+    [
+      "Chemistry",
+      817
+    ],
+    [
+      "Materials science",
+      805
+    ],
+    [
+      "Biology",
+      523
+    ],
+    [
+      "Environmental science",
+      482
+    ],
+    [
+      "Computer science",
+      478
+    ],
+    [
+      "Psychology",
+      372
+    ],
+    [
+      "Medicine",
+      241
+    ],
+    [
+      "Physics",
+      234
+    ],
+    [
+      "Mathematics",
+      111
+    ],
+    [
+      "Geology",
+      99
+    ],
+    [
+      "Geography",
+      84
+    ],
+    [
+      "Business",
+      36
+    ],
+    [
+      "Economics",
+      33
+    ],
+    [
+      "Political science",
+      17
+    ],
+    [
+      "Sociology",
+      14
+    ]
+  ],
+  "hierarchy_rule": "author -> primary level-0 OpenAlex concept by max summed concept score; ties broken by concept_id descending"
+}
