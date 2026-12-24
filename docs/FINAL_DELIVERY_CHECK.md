@@ -8,7 +8,7 @@ This is an **agent verification** against repository evidence; it is not human r
 | Requirement (from PDF) | Status | Actual evidence / gap |
 |---|---|---|
 | For each project, a GitHub repository (or separate frontend/backend repos) with source, setup instructions, dependencies, README | **PARTIAL — local only** | Both projects live in one local Git repo (`feat/sciflow-harness`, shared `core/`): `projects/explorer/` (Project 1) and `projects/reproduction/` (Project 2), each with a README, plus root `README.md`, `pyproject.toml`, `.env.example`. No GitHub remote exists and nothing was pushed (requires explicit user authorization). READMEs were stale (LLM "BLOCKED") and were refreshed on 2026-12-25; see `README.md`, `projects/*/README.md`, `datasets/README.md`, and `docs/DELIVERY_CHECKLIST.md`. |
-| A short demo video for each attempted project, ≤5 min, preferably voice narration; for web UI show system running and key interactions | **NOT_RUN** | No screen-recording capability was used/available; no video file or link is fabricated. Second-by-second scripts exist in `docs/DEMO.md` (refreshed for final UI); actual recording + upload are left for the user. |
+| A short demo video for each attempted project, ≤5 min, preferably voice narration; for web UI show system running and key interactions | **RECORDED_LOCAL (agent verification; synthetic TTS narration; not uploaded)** | `docs/demo/project1_demo.mp4` (3:37.7, 20,679,821 B, sha256 `588a0b17…`) and `docs/demo/project2_demo.mp4` (3:00.4, 18,255,728 B, sha256 `3aa1def1…`), 1280×720 @ 10 fps H.264 + AAC with burned-in captions and English narration from macOS `say -v Samantha` (synthetic, not human). Rendered from the live local app (`http://127.0.0.1:8765`) in a real `WKWebView`/`NSWindow` via `scripts/record_demo.swift` + `scripts/build_demo_videos.py`; no OS screen-capture API was available. Stills `docs/demo/frames/` (14), per-scene manifest `docs/demo/recording_manifest.json`; scripts in `docs/DEMO.md`. No hosted link exists yet. |
 | Email Yifang the repository links, demo video links, and Design Test deliverable | **NOT_SENT** | No email sent, no links fabricated. Requires explicit user review and authorization (AGENTS.md). |
 | Use real SciSciNet or OpenAlex data; small documented subset allowed | **PASS** | OpenAlex ECNU subset (960 works, 2015–2022 sample + complete `publication_year_totals` 30,381 works) and SciSciNet v1 byte-range sample (70,303 papers, 1876–2022); sources, filters, hashes and bias in `docs/DATA_PROVENANCE.md`, `datasets/README.md`, manifests under `artifacts/evidence/`. Synthetic data only in unit fixtures, never as empirical results. |
 
@@ -42,7 +42,7 @@ This is an **agent verification** against repository evidence; it is not human r
 ## Unresolved limitations (explicit, not hidden)
 
 1. **Remote delivery absent:** no GitHub repositories, hosted figure/report links, uploaded videos, or submission email; all require explicit user authorization after human review.
-2. **Demo videos not recorded:** `NOT_RUN`; scripts only in `docs/DEMO.md`.
+2. **Demo videos locally recorded, not uploaded:** both local MP4s exist under `docs/demo/` (`RECORDED_LOCAL`, 3:37.7 and 3:00.4, 1280×720 @ 10 fps, synthetic TTS narration from macOS `say`, burned-in captions, rendered from real WKWebView pages rather than OS screen capture); no hosted link/upload has been created (`NOT_RUN / NOT AUTHORIZED`).
 3. **Isolated runtime blocker (`BLOCKER-SANDBOX`):** no verified OS/container sandbox; arbitrary generated Python execution is fail-closed unavailable (`code.execute_untrusted` → `SANDBOX_UNAVAILABLE`); SQL read-only + DuckDB connection lockdown, HTML/CSP/sandboxed iframe are defense-in-depth, not a formal sandbox.
 4. **Text-only follow-ups:** visualization follow-ups PASS; a text-only follow-up (`e81c7f66…`) ends `PARTIAL` because the evaluator runs before the Reporter and plan `report` steps are skipped.
 5. **Local backend security:** loopback-only, no authentication/CSRF; artifact manifest hashes are local (not signed); inline data provenance guard is heuristic, not a formal proof.
@@ -52,7 +52,7 @@ This is an **agent verification** against repository evidence; it is not human r
 
 ## Final Delivery docs pass (2026-12-25)
 
-Refreshed for the handover: root `README.md`, `projects/explorer/README.md`, `projects/reproduction/README.md`, `datasets/README.md`, `docs/PAPER_REPRODUCTION.md`, `docs/REAL_LLM_EVIDENCE.md`, `docs/DEMO.md`, `docs/DELIVERY_CHECKLIST.md`, and `docs/PROGRESS.md`. Demo videos remain `NOT_RUN`; no remote/GitHub/email actions were taken. The exact commit for this docs pass is reported in the final response rather than embedded here.
+Refreshed for the handover: root `README.md`, `projects/explorer/README.md`, `projects/reproduction/README.md`, `datasets/README.md`, `docs/PAPER_REPRODUCTION.md`, `docs/REAL_LLM_EVIDENCE.md`, `docs/DEMO.md`, `docs/DELIVERY_CHECKLIST.md`, and `docs/PROGRESS.md`. Demo videos have since been recorded locally (`docs/demo/project{1,2}_demo.mp4`, synthetic TTS narration; see `docs/DEMO.md` and `docs/PROGRESS.md`); no remote/GitHub/upload/email actions were taken. The exact commit for this docs pass is reported in the final response rather than embedded here.
 
 ## Verification commands
 

@@ -17,8 +17,9 @@ SciFlow implements the WHALES Lab Round 1 Coding / Design Test with **one shared
 | Code / security audit | **PASS (13/13 checks)** — no hardcoded case workflows, read-only SQL guard + DuckDB connection lockdown, CSP + sandboxed iframe, fail-closed untrusted code | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json` |
 | Unit / integration tests | **PASS** — `.venv/bin/python -m pytest tests` → `34 passed` | `tests/unit/test_harness.py`, `docs/TEST_MATRIX.md` |
 | Original Coding/Design Test checklist | **audited item by item** | `docs/FINAL_DELIVERY_CHECK.md`, `docs/DELIVERY_CHECKLIST.md` |
+| Demo videos (≤5 min each) | **RECORDED_LOCAL** — real WKWebView renders of the live local app + local summary slides; synthetic English TTS narration; burned-in captions; 1280×720 @ 10 fps | `docs/demo/project1_demo.mp4` (3:37.7, 20.7 MB), `docs/demo/project2_demo.mp4` (3:00.4, 18.3 MB), `docs/demo/recording_manifest.json`, stills in `docs/demo/frames/` |
 
-Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. No remote repository, demo video, hosted link, or submission email has been created or sent.
+Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. Local demo videos are committed under `docs/demo/`; no remote repository, hosted video link, or submission email has been created or sent.
 
 ## Quick start
 
@@ -82,15 +83,15 @@ artifacts/evidence/  curated sanitized evidence (manifests, summaries, screensho
 - `docs/REV004_GENERALITY_FOLLOWUP.md` — held-out heatmap and follow-up generality
 - `docs/UX_WORKSPACE_REFACTOR.md` — conversational workspace acceptance A–F + Final Delivery UI verification
 - `docs/REV006_CODE_SECURITY_AUDIT.md` — code review and security boundaries
-- `docs/DEMO.md` — ≤5-minute demo scripts per project (videos not recorded)
+- `docs/DEMO.md` — ≤5-minute demo scripts per project + locally recorded videos (`docs/demo/project{1,2}_demo.mp4`, synthetic TTS narration, captions)
 - `projects/explorer/README.md` — Project 1 run instructions and design
 - `projects/reproduction/README.md` — Project 2 run instructions and results
 - `datasets/README.md` — dataset scripts and scope metadata
 
 ## Known limitations
 
-- **Remote submission pending:** GitHub repositories, hosted figure/report links, demo videos and the email to Yifang are not created/sent (require explicit user review and authorization).
-- **Demo videos:** not recorded (`NOT_RUN`); second-by-second scripts are in `docs/DEMO.md`.
+- **Remote submission pending:** GitHub repositories, hosted figure/report links, uploaded demo videos (local MP4s exist in `docs/demo/`), and the email to Yifang are not created/sent (require explicit user review and authorization).
+- **Demo videos:** recorded locally (`RECORDED_LOCAL`) — `docs/demo/project1_demo.mp4` (3:37.7) and `docs/demo/project2_demo.mp4` (3:00.4), 1280×720 @ 10 fps, H.264 + AAC, synthetic macOS TTS narration, burned-in captions; rendered from real WKWebView pages by `scripts/record_demo.swift` + `scripts/build_demo_videos.py` (no OS screen capture, no hosted link). Stills in `docs/demo/frames/`, per-scene timings in `docs/demo/recording_manifest.json`.
 - **`BLOCKER-SANDBOX`:** no verified OS/container isolation; arbitrary generated Python (`code.execute_untrusted`) is fail-closed `SANDBOX_UNAVAILABLE`. SQL is validated read-only with DuckDB external access locked; HTML/SVG/JS renders inside a CSP-hardened `sandbox="allow-scripts"` iframe. These are defense-in-depth, not a formal sandbox.
 - **Text-only follow-ups:** visualization follow-ups PASS; a text-only follow-up (`e81c7f66…`) is `PARTIAL` because the evaluator runs before the Reporter and plan `report` steps are skipped.
 - **Scientific scope:** SciSciNet byte-range sample is deterministic, not a uniform random sample; `Disruption` is precomputed, not recomputed; results are descriptive/correlational (partial replication), not causal.

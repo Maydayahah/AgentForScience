@@ -52,6 +52,6 @@ swift scripts/verify_visual_interaction.swift <viz.html> <chart.png> <interactio
 ## Still unresolved
 
 - `BLOCKER-SANDBOX`: no container/OS isolation; `code.execute_untrusted` remains fail-closed `SANDBOX_UNAVAILABLE` (ADR-002).
-- Demo videos ≤5 min each: `NOT_RUN` (no screen recording performed); scripts in `docs/DEMO.md`.
+- Demo videos ≤5 min each: recorded locally (`RECORDED_LOCAL`) — `docs/demo/project1_demo.mp4` (217.68 s) and `docs/demo/project2_demo.mp4` (180.40 s), 1280×720 @ 10 fps, rendered from real WKWebView pages of the live local app plus local summary slides, synthetic macOS TTS narration + burned-in captions (`scripts/record_demo.swift`, `scripts/build_demo_videos.py`; manifest `docs/demo/recording_manifest.json`, stills `docs/demo/frames/`); scripts in `docs/DEMO.md`. Not uploaded.
 - Remote repositories, demo video links, hosted Design Test links, email and application submission: `NOT_RUN / NOT AUTHORIZED` pending human review.
 - R0–R4 and REV-* human review gates: `HUMAN_REVIEW_PENDING` (Agent verification is not human approval).
