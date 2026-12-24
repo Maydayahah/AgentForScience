@@ -163,6 +163,21 @@ class Harness:
         elif step.capability == Capability.GRAPH_BUILD:
             if result.data.get("node_count", 0) < 2 or result.data.get("edge_count", 0) < 1:
                 return ToolResult(status="FAIL", tool=result.tool, error_code="EMPTY_GRAPH", error_message="graph requires >=2 nodes and >=1 edge")
+            stats = result.data.get("graph_stats") or {}
+            candidates = int(stats.get("candidate_edges", 0) or 0)
+            kept = int(result.data.get("edge_count", 0) or 0)
+            if stats.get("nodes_truncated") and candidates >= 10 and kept < max(2, 0.1 * candidates):
+                dropped = int(stats.get("edges_dropped_by_node_filter", 0) or 0)
+                return ToolResult(
+                    status="FAIL", tool=result.tool, error_code="GRAPH_TRUNCATION_DROPPED_EDGES",
+                    error_message=(
+                        f"node_sql returned {stats.get('node_rows_returned')} rows but max_nodes={stats.get('max_nodes')} "
+                        f"kept the first {stats.get('nodes_kept')} nodes, dropping {dropped} of {candidates} candidate edges "
+                        f"(only {kept} edges remain). Order node_sql by connectivity (for example degree descending) so the "
+                        f"capped node set keeps the best-connected nodes, or restrict edge_sql to the same node subset, "
+                        f"or raise max_nodes (<=300) when the node list is bounded; then rebuild the graph."
+                    ),
+                )
         elif step.capability == Capability.VIZ_PUBLISH:
             if not result.artifact_id or not self.store.verify(result.artifact_id):
                 return ToolResult(status="FAIL", tool=result.tool, error_code="BAD_VIZ_ARTIFACT", error_message="visualization artifact missing or hash mismatch")

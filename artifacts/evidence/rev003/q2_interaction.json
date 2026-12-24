@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Co-authorship Network\nReset selection\n150 authors · 449 links\nRong Tan Huang\nYanyang Qin\nLiqiao Chen\nFumin Li\nJunsong Tian\nYaqiong Su\nRuijuan Qi\nBao Yu Xia\nWei Guo\nXin Wang\nJunhao Chu\nFeng Zhou\nZhong‐Yan Cao\nLei Huang\nQinying Ji\nQiying Song\nKang Lin\nChung‐Li Dong\nXue‐Xin Zhang\nShahid Zaman\nXiao",
+    "body_text_len" : 50456,
+    "dim_or_active_count" : 0,
+    "mark_count" : 300,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "Haifeng PanField: Materials scienceSampled works: n\/aDegree: 5Top co-authors: J.T. Zou (2), Q. Zhang (2), Wenhui Xie (2), Xin Li (2), Zhenjie Zhao (2)"
+  },
+  "before" : {
+    "body_text_len" : 50320,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 300,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:g.node",
+    "dispatch:mousemove:g.node",
+    "dispatch:mouseenter:g.node",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/e34daa9b-ece7-42fc-ae86-63747a2e7eb6\/viz_a25daef116ab.html",
+  "interaction_pass" : true,
+  "run_id" : "e34daa9b-ece7-42fc-ae86-63747a2e7eb6",
+  "screenshot_bytes" : 734432,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q2_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/e34daa9b-ece7-42fc-ae86-63747a2e7eb6\/viz_a25daef116ab.html",
+  "verified_at_utc" : "2026-12-24T10:06:07Z"
+}

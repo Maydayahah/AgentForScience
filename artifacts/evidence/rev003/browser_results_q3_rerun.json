@@ -1,0 +1,41 @@
+{
+  "results" : [
+    {
+      "name" : "open_q2_card",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "0bb1d412-ada6-494c-b33b-c77985864c43"
+    },
+    {
+      "name" : "click_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "Continuing from run e34daa9b · ECNU Co-authorship Network (Stratified Sample, 2015–2022) — Force-Dire\n    ×"
+    },
+    {
+      "name" : "send_3b",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_3b",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"97a28127-72b2-4a19-b059-d9ad102568b2\",\"status\":\"PARTIAL\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_3b",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"97a28127-72b2-4a19-b059-d9ad102568b2\",\"status\":\"PARTIAL\",\"viz\":[{\"artifact\":\"cd02f019-5ecb-433f-98ad-c8a566b425f8\",\"title\":\"ECNU Co-authorship Network — Hierarchical Edge Bundling (Stratified Sample, 2015–2022)\"}],\"error\":\"Partial result\",\"stageArtifact\":\"cd02f019-5ecb-433f-98ad-c8a566b425f8\",\"header\":\"ECNU Co-authorship Network — Hierarchical Edge Bundling (Stratified Sample, 2015–2022)\",\"iframe\":\"\/artifacts\/cd02f019-5ecb-433f-98ad-c8a566b425f8?view=fit\"}"
+    },
+    {
+      "bytes" : 1285600,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev003\/q3_heb_rerun.png"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=7dd707a1-9e9f-4c02-974d-d4943b95cb82&run=97a28127-72b2-4a19-b059-d9ad102568b2&artifact=cd02f019-5ecb-433f-98ad-c8a566b425f8"
+}

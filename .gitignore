@@ -26,3 +26,6 @@ datasets/derived/
 # OS / IDE workspace metadata
 .DS_Store
 .workbuddy/
+
+# WorkBuddy local workspace artifacts
+*.miora

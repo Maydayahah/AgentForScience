@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Annual Publication Output, 2015–2022 — Complete OpenAlex Counts (not sample counts)\nAll indexed works vs. journal articles (type=article) for the East China Normal University affiliation filter. Values are full population counts, not the 120-per-year stratified sample.\nTotal works (all types)\n5",
+    "body_text_len" : 11224,
+    "dim_or_active_count" : 0,
+    "mark_count" : 16,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 11229,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 16,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:circle.dot.dot-total_works",
+    "dispatch:mousemove:circle.dot.dot-total_works",
+    "dispatch:mouseenter:circle.dot.dot-total_works",
+    "dispatch:click:div.chip.off",
+    "dispatch:change:div.chip.off",
+    "dispatch:input:div.chip.off"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/59f5200a-da2e-4dd6-936c-2cf5b3ddab77\/viz_d93fcdda0453.html",
+  "interaction_pass" : true,
+  "run_id" : "59f5200a-da2e-4dd6-936c-2cf5b3ddab77",
+  "screenshot_bytes" : 229813,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q1_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/59f5200a-da2e-4dd6-936c-2cf5b3ddab77\/viz_d93fcdda0453.html",
+  "verified_at_utc" : "2026-12-24T10:06:05Z"
+}

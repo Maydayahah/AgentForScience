@@ -319,3 +319,40 @@ def test_dataset_scope_notes_guidance_reaches_planner_and_roles(tmp_path):
     qdata = json.loads((harness.store.root / query_rec["relative_path"]).read_text(encoding="utf-8"))
     assert qdata["row_count"] == 8
     assert sum(row["total_works"] for row in qdata["rows"]) == 30381
+
+
+def test_graph_node_truncation_dropping_edges_is_rejected(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    pairs = [(21 + i, 21 + (i + 1) % 10) for i in range(10)] + [(21, 23), (24, 26), (1, 2)]
+    edge_sql = " UNION ALL ".join(f"SELECT 'n{a}' AS source, 'n{b}' AS target, 3 AS weight" for a, b in pairs)
+    step = PlanStep(step_id="s1", capability=Capability.GRAPH_BUILD, instructions="build network")
+
+    unordered_nodes = "SELECT 'n' || i AS node_id, 'L' || i AS label, 'G' AS group FROM range(1, 31) t(i)"
+    res = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": unordered_nodes, "edge_sql": edge_sql, "max_nodes": 5},
+        run_id="r-trunc", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS"
+    assert res.data["graph_stats"]["nodes_truncated"] is True
+    assert res.data["edge_count"] == 1 and res.data["graph_stats"]["candidate_edges"] == 13
+    validated = harness._validate_result(step, res, "r-trunc")
+    assert validated.status == "FAIL" and validated.error_code == "GRAPH_TRUNCATION_DROPPED_EDGES"
+    assert "max_nodes=5" in validated.error_message and "Order node_sql by connectivity" in validated.error_message
+
+    ordered_nodes = (
+        "SELECT 'n' || i AS node_id, 'L' || i AS label, 'G' AS group FROM range(1, 31) t(i) "
+        "ORDER BY CASE WHEN i BETWEEN 21 AND 30 THEN 0 ELSE 1 END, i"
+    )
+    res2 = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": ordered_nodes, "edge_sql": edge_sql, "max_nodes": 5},
+        run_id="r-trunc2", stage_id="P02", actor="tester",
+    )
+    assert res2.status == "PASS"
+    assert res2.data["edge_count"] >= 4
+    assert harness._validate_result(step, res2, "r-trunc2").status == "PASS"

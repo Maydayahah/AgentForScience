@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "Reset\nHover a node for details · click to highlight bundled neighbors\nJianping Wu\nEnvironmental science\nPublication count\nn\/a\nDegree\n1\nTop co-authors: Bailang Yu (2)\nJianping Wu\nRong Tan Huang\nXiaojuan Liao\nXuhui Zhou\nWenhao Zhou\nQing He\nChunhai Fan\nYunlong Zhao\nYong Zou\nRuixin Li\nLiqiao Chen\nZheng ",
+    "body_text_len" : 48878,
+    "dim_or_active_count" : 0,
+    "mark_count" : 150,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "Jianping WuEnvironmental sciencePublication countn\/aDegree1Top co-authors: Bailang Yu (2)"
+  },
+  "before" : {
+    "body_text_len" : 48789,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 3,
+    "mark_count" : 150,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:circle.node",
+    "dispatch:mousemove:circle.node",
+    "dispatch:mouseenter:circle.node",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/97a28127-72b2-4a19-b059-d9ad102568b2\/viz_cf8f2d95612d.html",
+  "interaction_pass" : true,
+  "run_id" : "97a28127-72b2-4a19-b059-d9ad102568b2",
+  "screenshot_bytes" : 1310993,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q3_rerun_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/97a28127-72b2-4a19-b059-d9ad102568b2\/viz_cf8f2d95612d.html",
+  "verified_at_utc" : "2026-12-24T10:06:09Z"
+}

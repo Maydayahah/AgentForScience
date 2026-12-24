@@ -1,0 +1,95 @@
+{
+  "results" : [
+    {
+      "name" : "send_1",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_1",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"59f5200a-da2e-4dd6-936c-2cf5b3ddab77\",\"status\":\"PASS\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_1",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"59f5200a-da2e-4dd6-936c-2cf5b3ddab77\",\"status\":\"PASS\",\"viz\":[{\"artifact\":\"1600dbe7-7da3-41de-ad26-2a3cc07f5a57\",\"title\":\"ECNU Annual Publication Output 2015–2022 — Complete OpenAlex Counts (not sample counts)\"}],\"reportLen\":2364,\"error\":null,\"stageArtifact\":\"1600dbe7-7da3-41de-ad26-2a3cc07f5a57\",\"header\":\"ECNU Annual Publication Output 2015–2022 — Complete OpenAlex Counts (not sample counts)\",\"iframe\":\"\/artifacts\/1600dbe7-7da3-41de-ad26-2a3cc07f5a57?view=fit\"}"
+    },
+    {
+      "bytes" : 766115,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev003\/q1_trend.png"
+    },
+    {
+      "name" : "send_2",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_2",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"e34daa9b-ece7-42fc-ae86-63747a2e7eb6\",\"status\":\"PASS\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_2",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"e34daa9b-ece7-42fc-ae86-63747a2e7eb6\",\"status\":\"PASS\",\"viz\":[{\"artifact\":\"0bb1d412-ada6-494c-b33b-c77985864c43\",\"title\":\"ECNU Co-authorship Network (Stratified Sample, 2015–2022) — Force-Directed Layout\"}],\"reportLen\":2823,\"error\":null,\"stageArtifact\":\"0bb1d412-ada6-494c-b33b-c77985864c43\",\"header\":\"ECNU Co-authorship Network (Stratified Sample, 2015–2022) — Force-Directed Layout\",\"iframe\":\"\/artifacts\/0bb1d412-ada6-494c-b33b-c77985864c43?view=fit\"}"
+    },
+    {
+      "bytes" : 997568,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev003\/q2_force.png"
+    },
+    {
+      "name" : "open_q2_card",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "0bb1d412-ada6-494c-b33b-c77985864c43"
+    },
+    {
+      "name" : "click_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "Continuing from run e34daa9b · ECNU Co-authorship Network (Stratified Sample, 2015–2022) — Force-Dire\n    ×"
+    },
+    {
+      "name" : "send_3",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_3",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"0b0de67a-45fb-4057-ab71-daa1fe04cd50\",\"status\":\"PARTIAL\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_3",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"0b0de67a-45fb-4057-ab71-daa1fe04cd50\",\"status\":\"PARTIAL\",\"viz\":[{\"artifact\":\"c4c8962e-d986-49b2-8a4a-baae5ed6ff48\",\"title\":\"ECNU Co-authorship Network — Hierarchical Edge Bundling (stratified sample, 2015–2022)\"}],\"reportLen\":2488,\"error\":\"Partial result\",\"stageArtifact\":\"c4c8962e-d986-49b2-8a4a-baae5ed6ff48\",\"header\":\"ECNU Co-authorship Network — Hierarchical Edge Bundling (stratified sample, 2015–2022)\",\"iframe\":\"\/artifacts\/c4c8962e-d986-49b2-8a4a-baae5ed6ff48?view=fit\"}"
+    },
+    {
+      "bytes" : 682148,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev003\/q3_heb.png"
+    },
+    {
+      "name" : "final",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"agents\":3,\"users\":3,\"stageArtifact\":\"c4c8962e-d986-49b2-8a4a-baae5ed6ff48\",\"header\":\"ECNU Co-authorship Network — Hierarchical Edge Bundling (stratified sample, 2015–2022)\"}"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=7dd707a1-9e9f-4c02-974d-d4943b95cb82&run=0b0de67a-45fb-4057-ab71-daa1fe04cd50&artifact=c4c8962e-d986-49b2-8a4a-baae5ed6ff48"
+}
