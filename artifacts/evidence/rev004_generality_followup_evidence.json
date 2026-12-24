@@ -1,0 +1,483 @@
+{
+  "schema_version": "1.0",
+  "requirement": "REV-004 generality and multi-turn interaction",
+  "frozen_implementation_commit": "8bdeb13583ba36959e887d58cf434b9f139343b0",
+  "frozen_note": "implementation frozen at docs commit 8bdeb13 (code efb7962) before these runs; no code changes were made between the heatmap request and its follow-up",
+  "session_id": "8ec12a2d-008e-431c-a991-6079a955243a",
+  "browser": "real WebKit WKWebView via scripts/wk_scenario.swift against live backend + real DeepSeek deepseek-flash",
+  "bursts": [
+    {
+      "label": "heatmap",
+      "run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+      "request": "Generate an interactive heatmap of research fields by publication year for ECNU (2015–2022), showing how many sampled works in each field fall in each year.",
+      "status": "PASS",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "evaluator": {
+        "decision": "pass",
+        "criteria": {
+          "plan_executed": true,
+          "artifacts_produced": true,
+          "no_unrecovered_error": true
+        },
+        "evidence_artifact_ids": [
+          "9d509ec8-35a0-4049-a5c5-456006de7eeb",
+          "d82fc2d6-7968-4f02-9b1c-013a42d50073",
+          "2c404c62-c3dd-4ebd-8d8b-77dd8b7cc6e1",
+          "afb4c22d-c3af-4943-af08-f12540c75dbe",
+          "d505eb15-829c-419f-89cd-5693dc1b8698",
+          "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+        ],
+        "revision_instructions": "",
+        "uncertainty": "The published HTML visualization (303,987 bytes) was not fully inspected; its compliance with the sample-data caveat, tooltips, legend, and marginal totals relies on the artifact metadata/explanation rather than direct rendering. The query result preview covers only 30 of 120 rows, though the previewed year totals (<=120) and the 120-row count are consistent with the plan's validation."
+      },
+      "plan": [
+        {
+          "step_id": "s1_inspect",
+          "capability": "dataset_inspect",
+          "depends_on": [],
+          "instructions": "Inspect the schema and sample values of the tables needed for a field-by-year matrix: work_concepts (work_id, concept_id, concept_name, score, level), works (work_id, publication_year, doc_type), and field_stats (field_name, author_count, publication_count). Confirm how concept_name/level relate to "
+        },
+        {
+          "step_id": "s2_query_matrix",
+          "capability": "dataset_query",
+          "depends_on": [
+            "s1_inspect"
+          ],
+          "instructions": "Run a single read-only SELECT/WITH query that builds the field-by-year count matrix from the sample: join work_concepts to works on work_id, restrict publication_year to 2015–2022, group by field (concept_name, optionally filtered to a consistent concept level such as level=1 or the top-N concepts b"
+        },
+        {
+          "step_id": "s3_publish_heatmap",
+          "capability": "viz_publish",
+          "depends_on": [
+            "s2_query_matrix"
+          ],
+          "instructions": "Publish an interactive heatmap using engine='html_standalone' with inline SVG + d3@7.9.0 (mark_based_charts). Rows = research fields (ordered by total sampled works, descending), columns = publication years 2015–2022, cell color = sampled_work_count with a sequential color scale and a legend. Embed "
+        },
+        {
+          "step_id": "s4_verify",
+          "capability": "artifact_inspect",
+          "depends_on": [
+            "s3_publish_heatmap"
+          ],
+          "instructions": "Inspect the published visualization artifact manifest to confirm it exists, record its id/hash/size, and verify the embedded data artifact matches the query result from s2_query_matrix (same fields, years and counts)."
+        }
+      ],
+      "completed_steps": [
+        "s1_inspect",
+        "s2_query_matrix",
+        "s3_publish_heatmap",
+        "s4_verify"
+      ],
+      "tool_calls": [
+        {
+          "action": "dataset.inspect_schema",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "dataset_scope": "ecnu"
+          },
+          "summary": "inspected 10 tables"
+        },
+        {
+          "action": "dataset.inspect_schema",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "dataset_scope": "ecnu",
+            "table": "work_concepts"
+          },
+          "summary": "inspected 1 tables"
+        },
+        {
+          "action": "dataset.query_sql",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "dataset_scope": "ecnu",
+            "sql": "WITH base AS (SELECT wc.concept_name AS field_name, w.publication_year, w.work_id FROM work_concepts wc JOIN works w ON wc.work_id = w.work_id WHERE w.publication_year BETWEEN 2015 AND 2022 AND wc.level = 1), field_totals AS (SELECT field_name, COUNT(DISTINCT work_id) AS field_total FROM base GROUP BY field_name), top_fields AS (SELECT field_name FROM field_totals ORDER BY field_total DESC, field_name LIMIT 15), cell AS (SELECT b.field_name, b.publication_year, COUNT(DISTINCT b.work_id) AS sampled_work_count FROM base b JOIN top_fields t ON b.field_name = t.field_name GROUP BY b.field_name, b.publication_year), year_totals AS (SELECT publication_year, COUNT(DISTINCT work_id) AS year_total FROM base GROUP BY publication_year) SELECT c.field_name, c.publication_year, c.sampled_work_count, ft.field_total, yt.year_total FROM cell c JOIN field_totals ft ON c.field_name = ft.field_name JOIN year_totals yt ON c.publication_year = yt.publication_year ORDER BY ft.field_total DESC, c.field_name, c.publication_year"
+          },
+          "summary": "returned 120 rows"
+        },
+        {
+          "action": "viz.publish",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "title": "ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)",
+            "engine": "html_standalone",
+            "data_artifact_ids": [
+              "d505eb15-829c-419f-89cd-5693dc1b8698"
+            ],
+            "libs": [
+              "d3@7.9.0"
+            ],
+            "required_interactions": [
+              "hover tooltip",
+              "click row/column highlight",
+              "hover highlight"
+            ],
+            "content_chars": 23864,
+            "content_sha256": "c7a4c747236c0c5e2f046a164d6ed3ada458abe80caae49f64a664a4fba8463f"
+          },
+          "summary": "published html_standalone visualization 'ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)'"
+        },
+        {
+          "action": "artifact.inspect",
+          "status": "PASS",
+          "attempt": 2,
+          "args_preview": {
+            "artifact_id": "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+          },
+          "summary": "inspected visualization"
+        }
+      ],
+      "artifacts": [
+        {
+          "artifact_id": "9d509ec8-35a0-4049-a5c5-456006de7eeb",
+          "kind": "request",
+          "parents": [],
+          "sha256": "15999a5b91bd435925ca3d7547c5ecd5a80beff292eddbd6a2d0f86d7e193077",
+          "size_bytes": 334,
+          "metadata": {
+            "prior_artifact_ids": []
+          }
+        },
+        {
+          "artifact_id": "d82fc2d6-7968-4f02-9b1c-013a42d50073",
+          "kind": "schema",
+          "parents": [],
+          "sha256": "447a702b81aa73d28834e71bce3529b1b1ef8ff3205b9dbd0b649edcef053761",
+          "size_bytes": 8820,
+          "metadata": {}
+        },
+        {
+          "artifact_id": "2c404c62-c3dd-4ebd-8d8b-77dd8b7cc6e1",
+          "kind": "plan",
+          "parents": [],
+          "sha256": "6034d5963bf8e04bffe68ea920cdecce2ed9e91e013c0e027fb6f8083887202f",
+          "size_bytes": 4712,
+          "metadata": {
+            "used_prior_artifacts": false
+          }
+        },
+        {
+          "artifact_id": "afb4c22d-c3af-4943-af08-f12540c75dbe",
+          "kind": "schema",
+          "parents": [],
+          "sha256": "c0fa89c54ec5df922219503563e1ab99ffc59cd3186fe75782af8fd6975355cb",
+          "size_bytes": 661,
+          "metadata": {}
+        },
+        {
+          "artifact_id": "d505eb15-829c-419f-89cd-5693dc1b8698",
+          "kind": "query_result",
+          "parents": [],
+          "sha256": "167bf3107b883e5dfff3d4cf1c820380e8335a3560198764070bae217fff4515",
+          "size_bytes": 14875,
+          "metadata": {},
+          "query_summary": {
+            "row_count": 120,
+            "columns": [
+              "field_name",
+              "publication_year",
+              "sampled_work_count",
+              "field_total",
+              "year_total"
+            ],
+            "first_rows": [
+              {
+                "field_name": "Organic chemistry",
+                "publication_year": 2015,
+                "sampled_work_count": 22,
+                "field_total": 205,
+                "year_total": 120
+              },
+              {
+                "field_name": "Organic chemistry",
+                "publication_year": 2016,
+                "sampled_work_count": 30,
+                "field_total": 205,
+                "year_total": 120
+              },
+              {
+                "field_name": "Organic chemistry",
+                "publication_year": 2017,
+                "sampled_work_count": 23,
+                "field_total": 205,
+                "year_total": 118
+              }
+            ]
+          }
+        },
+        {
+          "artifact_id": "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9",
+          "kind": "visualization",
+          "parents": [
+            "d505eb15-829c-419f-89cd-5693dc1b8698"
+          ],
+          "sha256": "617f116a7ff2e7ab8338ac41862725d2d3296e8980615b7ca8ba29d9917ca68c",
+          "size_bytes": 303987,
+          "metadata": {
+            "title": "ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)",
+            "explanation": "Interactive heatmap of research fields (rows, ordered by total sampled works descending) by publication year 2015–2022 (columns). Cell color encodes sampled_work_count via a sequential Blues scale with a legend. Hover tooltips show field, year, sampled work count, field total and year total. Clicking a row label or column header highlights that row/column and dims others; clicking again clears. Row and column marginal totals are displayed. The subtitle explicitly states these are counts of sampled works from a stratified sample of 120 works per year, not ECNU's real annual publication output."
+          }
+        }
+      ],
+      "visualization_artifact_ids": [
+        "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+      ],
+      "report": "# Summary: ECNU Research Fields by Publication Year Heatmap (2015–2022)\n\n## What was requested\nAn interactive heatmap of research fields by publication year for ECNU (2015–2022), showing how many **sampled** works in each field fall in each year.\n\n## What was actually completed\n- **Request and schema artifacts** were recorded (request `9d509ec8…`, full ECNU schema `d82fc2d6…`, and a narrowed `work_concepts` schema `afb4c22d…`).\n- **Plan artifact** (`2c404c62…`) was produced by the planner (deepseek-flash, planner-v3); it did not consume prior artifacts.\n- **Query result** (`d505eb15…`): 120 rows with columns `field_name`, `publication_year`, `sampled_work_count`, `field_total`, `year_total`. This is a field × year grid (fields as rows, 2015–2022 as columns).\n- **Visualization** (`4d5464f4…`): a standalone HTML file (~304 KB) using D3 v7.9.0, titled \"ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)\". Per its metadata it includes:\n  - Rows ordered by total sampled works descending; columns 2015–2022.\n  - Sequential Blues color scale with legend encoding `sampled_work_count`.\n  - Hover tooltips (field, year, sampled work count, field total, year total).\n  - Click row label / column header to highlight and dim others; click again to clear.\n  - Row and column marginal totals.\n  - A subtitle stating these are sampled-work counts from a stratified sample of 120 works per year, not ECNU's real annual publication output.\n\n## Sample sizes and data scope\n- The underlying data is a **stratified sample**: at most 120 works per publication year (2015–2022), first 120 in `publication_date:desc` order. Sample counts per year are 120 by construction and are **not** real publication totals.\n- The query result has 120 rows total. Previewed `year_total` values are ≤120 (e.g., 120, 120, 118, 115, 119, 119, 120, 120), consistent with the sample cap.\n- Previewed field totals (e.g., Organic chemistry 205, Quantum mechanics 154, Biochemistry 137, Ecology 131) are within-sample field totals, not complete ECNU field counts.\n- The complete `publication_year_totals` table (all indexed work types and journal articles) exists in the database but was **not** used for this heatmap, which is appropriate since the request was explicitly about sampled works.\n\n## Limitations and caveats\n- **Sampled, not complete:** All cell values are counts of sampled works. They must not be read or presented as ECNU's real annual publication output or real field volumes.\n- **Sampling bias:** The sample is the first 120 works per year in descending publication-date order, so within-year composition may not be representative.\n- **Partial inspection:** Only 30 of the 120 query-result rows appear in the preview; the remaining rows were not directly verified here.\n- **Visualization not fully rendered/inspected:** The HTML artifact's compliance with the sample-data caveat, tooltips, legend, and marginal totals relies on its metadata/explanation rather than direct rendering.\n- **No failed or blocked steps** were reported; the evaluation decision was \"pass\" with `plan_executed`, `artifacts_produced`, and `no_unrecovered_error` all true."
+    },
+    {
+      "label": "followup",
+      "run_id": "8119958e-eaca-4702-9d8d-6871ef845291",
+      "request": "Update this heatmap to show only the top 8 research fields by total sampled works, and keep exact hover details for each cell.",
+      "status": "PASS",
+      "parent_run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+      "prior_artifact_ids": [
+        "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+      ],
+      "evaluator": {
+        "decision": "pass",
+        "criteria": {
+          "plan_executed": true,
+          "artifacts_produced": true,
+          "no_unrecovered_error": true
+        },
+        "evidence_artifact_ids": [
+          "43acd3ab-a0f3-4e42-9188-6983f20674cb",
+          "9d9bfea2-6922-499b-913c-fe37717ff7f3",
+          "8a34721a-9a17-4c20-804a-0d61b9e8b86d",
+          "bc024aa3-d57a-496e-9b30-525db7b80eae",
+          "c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed"
+        ],
+        "revision_instructions": "",
+        "uncertainty": "The visualization artifact (c0eea4cf, ~291 KB) was not fully inspected; verification relies on its manifest metadata and the query_result preview (80 rows = 8 field totals + 64 matrix cells, top-8 ranking descending, counts within the 120/year sample cap). The s3 artifact_manifest step has no separate manifest artifact listed, though the visualization metadata records id, hash, engine, libs, and required_interactions. Sample-provenance caveat is present in the title/explanation and stated as required in the subtitle per metadata, but the rendered subtitle text itself was not directly read."
+      },
+      "plan": [
+        {
+          "step_id": "s1_rank_fields",
+          "capability": "dataset_query",
+          "depends_on": [],
+          "instructions": "Query the real dataset (scope: ecnu) to rank research fields by total sampled works. Use work_concepts joined to works on work_id, grouping by concept_name (or concept_id/concept_name) and counting DISTINCT work_id as sampled_work_count, ordered descending with a deterministic tie-breaker (e.g., con"
+        },
+        {
+          "step_id": "s2_rebuild_heatmap",
+          "capability": "viz_publish",
+          "depends_on": [
+            "s1_rank_fields"
+          ],
+          "instructions": "Publish an updated interactive heatmap artifact using engine='html_standalone' with libs=['d3@7.9.0'], built from the s1 query results. Rows = the top 8 research fields ordered by total sampled works descending; columns = publication years 2015-2022. Cell color encodes sampled_work_count via a seque"
+        },
+        {
+          "step_id": "s3_verify_artifact",
+          "capability": "artifact_inspect",
+          "depends_on": [
+            "s2_rebuild_heatmap"
+          ],
+          "instructions": "Inspect the newly published visualization artifact manifest (from s2) to confirm id, kind, hash, size, engine, libs, and required_interactions metadata are recorded and consistent with the requested update. Report the new artifact_id and confirm it supersedes the prior heatmap artifact 4d5464f4-1aac"
+        }
+      ],
+      "completed_steps": [
+        "s1_rank_fields",
+        "s2_rebuild_heatmap",
+        "s3_verify_artifact"
+      ],
+      "tool_calls": [
+        {
+          "action": "dataset.inspect_schema",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "dataset_scope": "ecnu"
+          },
+          "summary": "inspected 10 tables"
+        },
+        {
+          "action": "dataset.query_sql",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "dataset_scope": "ecnu",
+            "sql": "WITH field_totals AS (SELECT wc.concept_name AS field, COUNT(DISTINCT wc.work_id) AS sampled_work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id GROUP BY wc.concept_name ORDER BY sampled_work_count DESC, field ASC LIMIT 8), top_fields AS (SELECT field, sampled_work_count AS total_sampled_works, ROW_NUMBER() OVER (ORDER BY sampled_work_count DESC, field ASC) AS rank FROM field_totals), matrix AS (SELECT wc.concept_name AS field, w.publication_year, COUNT(DISTINCT wc.work_id) AS sampled_work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id JOIN top_fields tf ON tf.field = wc.concept_name WHERE w.publication_year BETWEEN 2015 AND 2022 GROUP BY wc.concept_name, w.publication_year), year_totals AS (SELECT publication_year, SUM(sampled_work_count) AS sampled_work_count FROM matrix GROUP BY publication_year) SELECT 'field_total' AS row_type, tf.rank, tf.field, NULL AS publication_year, tf.total_sampled_works AS sampled_work_count FROM top_fields tf UNION ALL SELECT 'matrix_cell' AS row_type, tf.rank, m.field, m.publication_year, m.sampled_work_count FROM matrix m JOIN top_fields tf ON tf.field = m.field UNION ALL SELECT 'year_total' AS row_type, NULL AS rank, NULL AS field, y.publication_year, y.sampled_work_count FROM year_totals y ORDER BY row_type, rank NULLS LAST, field NULLS LAST, publication_year NULLS LAST"
+          },
+          "summary": "returned 80 rows"
+        },
+        {
+          "action": "viz.publish",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "title": "Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)",
+            "engine": "html_standalone",
+            "libs": [
+              "d3@7.9.0"
+            ],
+            "data_artifact_ids": [
+              "bc024aa3-d57a-496e-9b30-525db7b80eae"
+            ],
+            "required_interactions": [
+              "hover tooltip",
+              "click row/column highlight with dimming",
+              "click again to clear"
+            ],
+            "content_chars": 10738,
+            "content_sha256": "6838e4e75c81c0faff2d94514057edf4326ab780660a82c469954ebeb5d7fbb3"
+          },
+          "summary": "published html_standalone visualization 'Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)'"
+        },
+        {
+          "action": "artifact.inspect",
+          "status": "PASS",
+          "attempt": 1,
+          "args_preview": {
+            "artifact_id": "c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed"
+          },
+          "summary": "inspected visualization"
+        }
+      ],
+      "artifacts": [
+        {
+          "artifact_id": "43acd3ab-a0f3-4e42-9188-6983f20674cb",
+          "kind": "request",
+          "parents": [
+            "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+          ],
+          "sha256": "1a8e7da88c0f42a288eee4ac237d7d2282f2698593a42ad6b0b15255ab9c9a53",
+          "size_bytes": 382,
+          "metadata": {
+            "parent_run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+            "prior_artifact_ids": [
+              "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+            ]
+          }
+        },
+        {
+          "artifact_id": "9d9bfea2-6922-499b-913c-fe37717ff7f3",
+          "kind": "schema",
+          "parents": [],
+          "sha256": "447a702b81aa73d28834e71bce3529b1b1ef8ff3205b9dbd0b649edcef053761",
+          "size_bytes": 8820,
+          "metadata": {}
+        },
+        {
+          "artifact_id": "8a34721a-9a17-4c20-804a-0d61b9e8b86d",
+          "kind": "plan",
+          "parents": [
+            "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+          ],
+          "sha256": "2bdc9380938087aae1e14409d5083527f6ca83ecc0c3b36153e368e354fda58b",
+          "size_bytes": 4891,
+          "metadata": {
+            "used_prior_artifacts": true
+          }
+        },
+        {
+          "artifact_id": "bc024aa3-d57a-496e-9b30-525db7b80eae",
+          "kind": "query_result",
+          "parents": [],
+          "sha256": "0b2dc316256d8b353d30231486e154709b76dec466a404706ea5faf6e1f96a21",
+          "size_bytes": 10003,
+          "metadata": {},
+          "query_summary": {
+            "row_count": 80,
+            "columns": [
+              "row_type",
+              "rank",
+              "field",
+              "publication_year",
+              "sampled_work_count"
+            ],
+            "first_rows": [
+              {
+                "row_type": "field_total",
+                "rank": 1,
+                "field": "Chemistry",
+                "publication_year": null,
+                "sampled_work_count": 343
+              },
+              {
+                "row_type": "field_total",
+                "rank": 2,
+                "field": "Biology",
+                "publication_year": null,
+                "sampled_work_count": 313
+              },
+              {
+                "row_type": "field_total",
+                "rank": 3,
+                "field": "Computer science",
+                "publication_year": null,
+                "sampled_work_count": 308
+              }
+            ]
+          }
+        },
+        {
+          "artifact_id": "c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed",
+          "kind": "visualization",
+          "parents": [
+            "bc024aa3-d57a-496e-9b30-525db7b80eae"
+          ],
+          "sha256": "537ee7c5090a1b11693089d38e40e4d5f1bd5312399b9a380789770fb191c5b7",
+          "size_bytes": 290856,
+          "metadata": {
+            "title": "Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)",
+            "explanation": "Interactive heatmap of the top 8 research fields (ordered by total sampled works, descending) across publication years 2015-2022, built from the s1 query result artifact. Cell color encodes sampled_work_count with a sequential Blues scale and legend; row and column marginal totals are shown; hovering any cell shows field, year, sampled work count, field total, and the year total computed over the displayed top-8 fields (explicitly labeled). Clicking a row or column label highlights it and dims the rest; clicking again clears. The subtitle states these are counts of sampled works from a stratified sample of 120 works per year, not ECNU's real annual publication output."
+          }
+        }
+      ],
+      "visualization_artifact_ids": [
+        "c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed"
+      ],
+      "report": "## Summary of Completed Work\n\n**Request:** Update the heatmap to show only the top 8 research fields by total sampled works, retaining exact hover details per cell.\n\n**Status:** Completed and passed evaluation (plan executed, artifacts produced, no unrecovered errors).\n\n### Artifacts produced\n- **Request** (`43acd3ab…`) — captured the user request, linked to prior artifact `4d5464f4…`.\n- **Schema** (`9d9bfea2…`) — ECNU database schema, 10 tables, with the stratified-sample caveat.\n- **Plan** (`8a34721a…`) — planner-v3 plan (deepseek-flash), used prior artifacts.\n- **Query result** (`bc024aa3…`) — 80 rows, columns: `row_type`, `rank`, `field`, `publication_year`, `sampled_work_count`.\n- **Visualization** (`c0eea4cf…`) — standalone HTML heatmap (D3 v7.9.0), ~291 KB.\n\n### Computation performed\n- Ranked fields by total sampled works and selected the top 8 (descending):\n  1. Chemistry — 343\n  2. Biology — 313\n  3. Computer science — 308\n  4. Physics — 284\n  5. Materials science — 222\n  6. Organic chemistry — 205\n  7. Engineering — 193\n  8. Mathematics — 187\n- Built an 8 × 8 matrix (8 fields × publication years 2015–2022) = 64 `matrix_cell` rows, plus 8 `field_total` rows = **80 rows total**.\n- Cell counts are sampled work counts; e.g., Chemistry by year: 40, 46, 43, 40, 45, 51, 48, 30.\n\n### Visualization features (per metadata)\n- Sequential Blues color scale with legend; row and column marginal totals.\n- Hover tooltip shows field, year, sampled work count, field total, and year total **computed over the displayed top-8 fields only** (explicitly labeled as such).\n- Click row/column label to highlight and dim others; click again to clear.\n- Title/explanation state these are sampled-work counts from a stratified sample, not ECNU's real annual output.\n\n### Limitations and caveats\n- **Sampled data only:** All counts come from the stratified sample (≤120 works per year, 2015–2022, first 120 in `publication_date:desc` order). These are **not** real ECNU publication totals and must not be presented as annual output. The complete `publication_year_totals` table was not used here because the request concerned field composition within the sample.\n- **Year totals in tooltips** cover only the top-8 displayed fields, not all fields in the sample.\n- **Verification gap:** The visualization HTML (~291 KB) was not fully inspected; verification relied on its manifest metadata and the query-result preview. The rendered subtitle text was not directly read, though metadata records the sample-provenance caveat as required in the subtitle.\n- No separate `artifact_manifest` artifact is listed for the s3 step; the visualization metadata records id, hash, engine, libs, and required interactions."
+    }
+  ],
+  "interaction_verification": {
+    "heatmap": {
+      "interaction_pass": true,
+      "events_dispatched": [
+        "dispatch:mouseover:rect.cell",
+        "dispatch:mousemove:rect.cell",
+        "dispatch:mouseenter:rect.cell"
+      ],
+      "dom_changed": true,
+      "tooltip_visible_text": "Organic chemistryYear: 2015Sampled works: 22Field total: 205 · Year total: 120",
+      "hover_state_changed": true
+    },
+    "heatmap_followup": {
+      "interaction_pass": true,
+      "events_dispatched": [
+        "dispatch:mouseover:rect.cell",
+        "dispatch:mousemove:rect.cell",
+        "dispatch:mouseenter:rect.cell"
+      ],
+      "dom_changed": true,
+      "tooltip_visible_text": "ChemistryYear: 2015Sampled works: 40Field total: 343Year total (top-8 fields): 253",
+      "hover_state_changed": true
+    }
+  },
+  "actual_visualization_modification": {
+    "original": {
+      "run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+      "artifact_id": "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9",
+      "title": "ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)",
+      "query_rows": 120,
+      "fields": "all fields returned by query (level-1 concepts)"
+    },
+    "followup": {
+      "run_id": "8119958e-eaca-4702-9d8d-6871ef845291",
+      "artifact_id": "c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed",
+      "title": "Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)",
+      "query_rows": 80,
+      "fields": "8 field totals + 8×8 cells = top-8 fields only",
+      "parent_run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+      "prior_artifact_ids": [
+        "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+      ]
+    },
+    "new_artifact_is_distinct": true,
+    "followup_query_sql": "WITH field_totals AS (SELECT wc.concept_name AS field, COUNT(DISTINCT wc.work_id) AS sampled_work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id GROUP BY wc.concept_name ORDER BY sampled_work_count DESC, field ASC LIMIT 8), top_fields AS (SELECT field, sampled_work_count AS total_sampled_works, ROW_NUMBER() OVER (ORDER BY sampled_work_count DESC, field ASC) AS rank FROM field_totals), matrix AS (SELECT wc.concept_name AS field, w.publication_year, COUNT(DISTINCT wc.work_id) AS sampled_work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id JOIN top_fields tf ON tf.field = wc.concept_name WHERE w.publication_year BETWEEN 2015 AND 2022 GROUP BY wc.concept_name, w.publication_year), year_totals AS (SELECT publication_year, SUM(sampled_work_count) AS sampled_work_count FROM matrix GROUP BY publication_year) SELECT 'field_total' AS row_type, tf.rank, tf.field, NULL AS publication_year, tf.total_sampled_works AS sampled_work_count FROM top_fields tf UNION ALL SELECT 'matrix_cell' AS row_type, tf.rank, m.field, m.publication_year, m.sampled_work_count FROM matrix m JOIN top_fields tf ON tf.field = m.field UNION ALL SELECT 'year_total' AS row_type, NULL AS rank, NULL AS field, y.publication_year, y.sampled_work_count FROM year_totals y ORDER BY row_type, rank NULLS LAST, field NULLS LAST, publication_year NULLS LAST"
+  }
+}

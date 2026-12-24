@@ -1,0 +1,65 @@
+{
+  "results" : [
+    {
+      "name" : "send_heatmap",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_heatmap",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"8c4e853a-d648-4f9f-8afd-3bf0b9782f66\",\"status\":\"PASS\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_heatmap",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"8c4e853a-d648-4f9f-8afd-3bf0b9782f66\",\"status\":\"PASS\",\"viz\":[{\"artifact\":\"4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9\",\"title\":\"ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)\"}],\"lineage\":null,\"error\":null,\"stageArtifact\":\"4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9\",\"header\":\"ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)\",\"iframe\":\"\/artifacts\/4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9?view=fit\"}"
+    },
+    {
+      "bytes" : 693938,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev004\/heatmap.png"
+    },
+    {
+      "name" : "open_heatmap_card_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "4d5464f4-1aac-4999-a8a8-ea1cb2e6a2b9"
+    },
+    {
+      "name" : "click_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "Continuing from run 8c4e853a · ECNU Research Fields by Publication Year (Sampled Works, 2015–2022)\n    ×"
+    },
+    {
+      "name" : "send_followup",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "sent"
+    },
+    {
+      "name" : "done_followup",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "{\"run\":\"8119958e-eaca-4702-9d8d-6871ef845291\",\"status\":\"PASS\",\"viz\":1}"
+    },
+    {
+      "name" : "detail_followup",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"run\":\"8119958e-eaca-4702-9d8d-6871ef845291\",\"status\":\"PASS\",\"viz\":[{\"artifact\":\"c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed\",\"title\":\"Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)\"}],\"lineage\":\"continued from run 8c4e853a · prior artifact 4d5464f4\",\"error\":null,\"stageArtifact\":\"c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed\",\"header\":\"Top 8 Research Fields by Sampled Works, 2015–2022 (ECNU stratified sample)\",\"iframe\":\"\/artifacts\/c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed?view=fit\"}"
+    },
+    {
+      "bytes" : 699995,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/rev004\/heatmap_followup.png"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=8ec12a2d-008e-431c-a991-6079a955243a&run=8119958e-eaca-4702-9d8d-6871ef845291&artifact=c0eea4cf-b33b-4eeb-9a44-55c6693cf7ed"
+}

@@ -58,9 +58,14 @@ let jsProbe = """
   const txt = el => (el ? (el.textContent || '').trim().slice(0, 300) : '');
   const visible = el => !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity || 1) > 0;
   const interactive = q('button,select,input,[role=button],.chip,[onclick],[onmouseover],[onmousemove],[onchange]');
-  const marks = q('svg rect.bar, svg rect.hit, svg .bar rect, svg circle, svg path.bar, .bar, .node, .mark')
-    .filter(e => !e.matches('.domain, .axis, .grid') && !e.closest('.axis, .grid'));
-  const tooltips = q('[id*=tooltip], [class*=tooltip], .tip, [role=tooltip]');
+  const marks = q('svg rect.bar, svg rect.hit, svg rect.cell, svg .bar rect, svg circle, svg path.bar, svg path.link, svg .node, .bar, .node, .mark, .cell')
+    .filter(e => !e.matches('.domain, .axis, .grid, .axis *, .grid *') && !e.closest('.axis, .grid'));
+  const tooltips = q('[id*=tooltip], [class*=tooltip], .tip, [role=tooltip]')
+    .concat(q('#sciflow-visual div, #sciflow-visual span').filter(e => {
+      const st = e.getAttribute('style') || '';
+      const cs = getComputedStyle(e);
+      return st.split(' ').join('').toLowerCase().indexOf('position:absolute') >= 0 && cs.pointerEvents === 'none';
+    }));
   const before = {
     title: document.title || '',
     root_present: !!document.getElementById('sciflow-visual'),
@@ -78,7 +83,7 @@ let jsProbe = """
   const state_before = q('.chip.on,.dim,.selected,.active').map(e => e.tagName.toLowerCase() + '.' + (e.getAttribute('class') || '')).join('|');
   const tip_opacity_before = tooltips.map(t => Number(getComputedStyle(t).opacity || 1));
   // Dispatch genuine DOM mouse events on the first data mark (or interactive control)
-  const hoverTarget = q('svg rect.hit').find(visible) || marks.find(visible) || interactive.find(visible);
+  const hoverTarget = q('svg rect.hit, svg rect.cell').find(visible) || marks.find(visible) || interactive.find(visible);
   if (hoverTarget) {
     const r = hoverTarget.getBoundingClientRect();
     hover_target = hoverTarget.tagName.toLowerCase() + (hoverTarget.id ? '#' + hoverTarget.id : '') + (hoverTarget.getAttribute('class') ? '.' + hoverTarget.getAttribute('class').split(' ').join('.') : '');
