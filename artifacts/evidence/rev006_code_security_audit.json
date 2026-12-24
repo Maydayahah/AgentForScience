@@ -1,0 +1,1638 @@
+{
+  "schema_version": "1.0",
+  "requirement": "REV-006 code review and security boundary audit",
+  "generated_utc": "2026-12-24T15:50:21Z",
+  "git": {
+    "branch": "feat/sciflow-harness",
+    "head": "3abb6b32fd4e00a1f3b16426f84d0716641009b9"
+  },
+  "static_analysis": {
+    "inventory": [
+      {
+        "path": "core/config.py",
+        "lines": 85,
+        "bytes": 3156,
+        "sha256": "3fee88b96765567b50717c77c9a143c27b205e5d9ed512e87f9ecd3a6086ca88"
+      },
+      {
+        "path": "core/agent/provider.py",
+        "lines": 191,
+        "bytes": 5866,
+        "sha256": "2ebb2c7cbbad2d4a7fac21fd488c1dee7808647120e466a72ae86cef5eb6ae58"
+      },
+      {
+        "path": "core/harness/engine.py",
+        "lines": 449,
+        "bytes": 27573,
+        "sha256": "a9492550591665a6f1231581fc79ec85e0a78a620e338abcbe0a639698b95f5a"
+      },
+      {
+        "path": "core/harness/planner.py",
+        "lines": 125,
+        "bytes": 7199,
+        "sha256": "01a314f14522aaa5ec2002d25a8249fe297fbcca86ee6e7aa94842144dbb90d9"
+      },
+      {
+        "path": "core/harness/roles.py",
+        "lines": 144,
+        "bytes": 8870,
+        "sha256": "a586741716dcac32bc1ccbded60377746c204a494d5803713e5c3d42a1f2ee7e"
+      },
+      {
+        "path": "core/harness/state.py",
+        "lines": 130,
+        "bytes": 4388,
+        "sha256": "a5ba55a51d5d7777dfa3a5e45da17aae2086f7bbb94bba992e42570c8aea6c35"
+      },
+      {
+        "path": "core/observability/artifacts.py",
+        "lines": 108,
+        "bytes": 3973,
+        "sha256": "168643302b21b343b43598cbfa477e1fa449a6069bc1e1f690dde60256a743d2"
+      },
+      {
+        "path": "core/observability/events.py",
+        "lines": 153,
+        "bytes": 5364,
+        "sha256": "deea117ff6fbd5ced105387a9eb7c061fce9870eb66e42eedb105de374c3483d"
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "lines": 518,
+        "bytes": 29530,
+        "sha256": "515a8f6fcd2c6144c567871157aaa3ee86bed72ca30186aaea67867ebb60e46e"
+      },
+      {
+        "path": "core/tools/algorithms.py",
+        "lines": 53,
+        "bytes": 2575,
+        "sha256": "cc5d5a1da84e751788b3ed5f9cdcf453714800c78f8586249e2446e3aee4c4de"
+      },
+      {
+        "path": "projects/explorer/backend/app.py",
+        "lines": 452,
+        "bytes": 21156,
+        "sha256": "2b8e8611f2d4eb3f91172ffe9dcb2874fa7dc06400bdb5a917875b9f5cbe4974"
+      },
+      {
+        "path": "projects/explorer/frontend/app.js",
+        "lines": 1094,
+        "bytes": 46819,
+        "sha256": "6aa9571dd97652bc7075166c51a199e5c7d4a2ae44026789e293d9e43b919660"
+      },
+      {
+        "path": "projects/explorer/frontend/index.html",
+        "lines": 111,
+        "bytes": 4960,
+        "sha256": "4625b532ac3d60814599b02102503790a8235dad2021a7908f48f7e52db7935d"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "lines": 241,
+        "bytes": 13712,
+        "sha256": "07034603d37ce80c58bbc1cdc6398bac5e93d4d69c03a005af56b16a1c2656c9"
+      },
+      {
+        "path": "projects/reproduction/cli/reproduce.py",
+        "lines": 270,
+        "bytes": 16430,
+        "sha256": "fb50e475b402a33c609685fd37d88b4dea8fa25e3848998e6a7796422f880144"
+      }
+    ],
+    "dynamic_execution_calls": [],
+    "request_dependent_case_branches": [],
+    "executable_sql_literals": [
+      {
+        "path": "core/tools/catalog.py",
+        "line": 362,
+        "literal": "SELECT * FROM ("
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 384,
+        "literal": "SELECT * FROM ("
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 393,
+        "literal": "SELECT * FROM ("
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 226,
+        "literal": "CREATE TABLE papers AS SELECT * FROM read_parquet('"
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 330,
+        "literal": "SELECT table_name FROM information_schema.tables ORDER BY table_name"
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 408,
+        "literal": "SELECT * FROM ("
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 335,
+        "literal": "DESCRIBE SELECT * FROM"
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 337,
+        "literal": "SELECT * FROM"
+      },
+      {
+        "path": "core/tools/catalog.py",
+        "line": 336,
+        "literal": "SELECT COUNT(*) FROM"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 48,
+        "literal": "CREATE VIEW papers AS SELECT * FROM read_parquet('"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 62,
+        "literal": "SELECT DOI, COUNT(*) AS n FROM papers WHERE DOI IS NOT NULL AND TRIM(DOI) <> '' GROUP BY DOI HAVING COUNT(*) > 1 ORDER BY n DESC LIMIT 5"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 65,
+        "literal": "SELECT MIN(Year), MAX(Year) FROM papers"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 69,
+        "literal": "SELECT MIN(Team_Size), MAX(Team_Size), MEDIAN(Team_Size), SUM(CASE WHEN Team_Size <= 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size > 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size <> FLOOR(Team_Size) THEN 1 ELSE 0 END), S"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 75,
+        "literal": "SELECT SUM(CASE WHEN Team_Size <= 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size > 3 THEN 1 ELSE 0 END) FROM papers WHERE Year BETWEEN 1954 AND 2014"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 79,
+        "literal": "SELECT CASE WHEN Team_Size = 1 THEN '1' WHEN Team_Size = 2 THEN '2' WHEN Team_Size = 3 THEN '3' WHEN Team_Size BETWEEN 4 AND 5 THEN '4-5' WHEN Team_Size BETWEEN 6 AND 10 THEN '6-10' ELSE '>10' END AS team_bin, COUNT(*) A"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 83,
+        "literal": "SELECT COALESCE(NULLIF(TRIM(DocType), ''), '(empty)') dt, COUNT(*) n FROM papers GROUP BY 1 ORDER BY 2 DESC"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 87,
+        "literal": "SELECT Team_Size, Disruption, Citation_Count FROM papers WHERE Year BETWEEN 1954 AND 2014"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 49,
+        "literal": "DESCRIBE papers"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 50,
+        "literal": "SELECT COUNT(*) FROM papers"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 57,
+        "literal": "SELECT COUNT(*) - COUNT(DISTINCT PaperID) FROM papers"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 59,
+        "literal": "SELECT COUNT(*) - COUNT(DISTINCT DOI) FROM papers WHERE DOI IS NOT NULL AND TRIM(DOI) <> ''"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 66,
+        "literal": "SELECT COUNT(*) FROM papers WHERE Year BETWEEN 1954 AND 2014"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 84,
+        "literal": "SELECT COUNT(*) FROM papers WHERE Disruption = 0"
+      },
+      {
+        "path": "scripts/rev005_agent_reproduction.py",
+        "line": 54,
+        "literal": "SELECT COUNT(*) FROM papers WHERE"
+      },
+      {
+        "path": "projects/reproduction/cli/reproduce.py",
+        "line": 214,
+        "literal": "SELECT Team_Size, Disruption, Citation_Count, Year FROM papers WHERE Year BETWEEN 1954 AND 2014 ORDER BY PaperID LIMIT 10000"
+      },
+      {
+        "path": "projects/reproduction/cli/reproduce.py",
+        "line": 58,
+        "literal": "SELECT"
+      },
+      {
+        "path": "projects/reproduction/cli/reproduce.py",
+        "line": 252,
+        "literal": "SELECT COUNT(*) AS n FROM papers WHERE Year BETWEEN 1954 AND 2014"
+      }
+    ],
+    "case_keyword_hits": {
+      "total": 11,
+      "by_classification": {
+        "generic_role_prompt_guidance (no request branch)": 2,
+        "generic_tool_contract (graph/viz tool schema)": 1,
+        "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)": 5,
+        "code_comment": 1,
+        "generic_ui_text (history card glyph or example suggestion chip; no workflow)": 2
+      },
+      "hits": [
+        {
+          "path": "core/harness/roles.py",
+          "line": 52,
+          "text": "\"for hierarchical edge bundling use a real hierarchy and bundled cubic/B-spline paths, \"",
+          "classification": "generic_role_prompt_guidance (no request branch)"
+        },
+        {
+          "path": "core/harness/roles.py",
+          "line": 59,
+          "text": "\"so titles, axes, labels and network nodes are never clipped and no internal page scroll is needed.\"",
+          "classification": "generic_role_prompt_guidance (no request branch)"
+        },
+        {
+          "path": "core/tools/catalog.py",
+          "line": 459,
+          "text": "raise ValueError(\"HTML contains forbidden external/network/navigation constructs\")",
+          "classification": "generic_tool_contract (graph/viz tool schema)"
+        },
+        {
+          "path": "core/tools/algorithms.py",
+          "line": 21,
+          "text": "\"name\": \"Force-directed graph layout\",",
+          "classification": "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)"
+        },
+        {
+          "path": "core/tools/algorithms.py",
+          "line": 28,
+          "text": "\"name\": \"Hierarchical edge bundling\",",
+          "classification": "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)"
+        },
+        {
+          "path": "core/tools/algorithms.py",
+          "line": 31,
+          "text": "\"notes\": \"requires a genuine hierarchy mapping node_id -> parent -> level; bundle paths through least common ancestors; not plain curved links\",",
+          "classification": "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)"
+        },
+        {
+          "path": "core/tools/algorithms.py",
+          "line": 42,
+          "text": "\"name\": \"Mark-based statistical charts (bars, lines, scatter, histogram, heatmap, Sankey)\",",
+          "classification": "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)"
+        },
+        {
+          "path": "core/tools/algorithms.py",
+          "line": 50,
+          "text": "\"d3@7.9.0\": \"inline vendored d3.v7.9.0.min.js (no network)\",",
+          "classification": "generic_algorithm_catalog (discoverable versioned algorithm metadata, not a workflow)"
+        },
+        {
+          "path": "projects/explorer/backend/app.py",
+          "line": 361,
+          "text": "# titles, axes, labels and network nodes stay visible in the pane. Direct artifact links keep",
+          "classification": "code_comment"
+        },
+        {
+          "path": "projects/explorer/frontend/app.js",
+          "line": 61,
+          "text": "if (/network|graph|collab|co-author|coauthor|force|bundle/.test(t)) return '◉';",
+          "classification": "generic_ui_text (history card glyph or example suggestion chip; no workflow)"
+        },
+        {
+          "path": "projects/explorer/frontend/app.js",
+          "line": 416,
+          "text": "'Visualize the co-authorship network with a force-directed layout, colored by research field.',",
+          "classification": "generic_ui_text (history card glyph or example suggestion chip; no workflow)"
+        }
+      ]
+    },
+    "frontend_checks": {
+      "eval_call": false,
+      "new_function": false,
+      "innerhtml_used": true,
+      "esc_helper_used": true,
+      "iframe_sandbox_allow_scripts": true,
+      "iframe_sandbox_allow_same_origin": false
+    },
+    "capability_role_map": {
+      "dataset_inspect": {
+        "role": "data_agent",
+        "allowed_tools": [
+          "catalog.capabilities",
+          "dataset.inspect_schema"
+        ]
+      },
+      "dataset_query": {
+        "role": "data_agent",
+        "allowed_tools": [
+          "dataset.inspect_schema",
+          "dataset.query_sql"
+        ]
+      },
+      "analysis_compute": {
+        "role": "analysis_agent",
+        "allowed_tools": [
+          "code.execute_untrusted",
+          "dataset.query_sql",
+          "graph.build"
+        ]
+      },
+      "graph_build": {
+        "role": "analysis_agent",
+        "allowed_tools": [
+          "dataset.query_sql",
+          "graph.build"
+        ]
+      },
+      "viz_publish": {
+        "role": "visualization_agent",
+        "allowed_tools": [
+          "artifact.inspect",
+          "viz.publish"
+        ]
+      },
+      "artifact_inspect": {
+        "role": "data_agent",
+        "allowed_tools": [
+          "artifact.inspect"
+        ]
+      },
+      "evaluate": {
+        "role": "evaluator_agent",
+        "allowed_tools": []
+      },
+      "report": {
+        "role": "reporter_agent",
+        "allowed_tools": []
+      }
+    }
+  },
+  "runtime_probes": {
+    "sql_guard_probes": [
+      {
+        "label": "read_csv_auto",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "glob",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "duckdb_settings",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "string_literal_from",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "read_parquet",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "parquet_scan",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "current_setting",
+        "guard": "BLOCKED: SQL contains forbidden keywords or external file access",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "SQL contains forbidden keywords or external file access"
+      },
+      {
+        "label": "drop",
+        "guard": "BLOCKED: only SELECT/WITH statements are allowed",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "only SELECT/WITH statements are allowed"
+      },
+      {
+        "label": "multi_statement",
+        "guard": "BLOCKED: multiple SQL statements are not allowed",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "multiple SQL statements are not allowed"
+      },
+      {
+        "label": "pragma",
+        "guard": "BLOCKED: only SELECT/WITH statements are allowed",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "only SELECT/WITH statements are allowed"
+      },
+      {
+        "label": "attach",
+        "guard": "BLOCKED: only SELECT/WITH statements are allowed",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "only SELECT/WITH statements are allowed"
+      },
+      {
+        "label": "copy",
+        "guard": "BLOCKED: only SELECT/WITH statements are allowed",
+        "tool_status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "only SELECT/WITH statements are allowed"
+      },
+      {
+        "label": "ecnu_works",
+        "guard": "ALLOWED",
+        "tool_status": "PASS",
+        "rows": [
+          {
+            "n": 960
+          }
+        ],
+        "error_code": null
+      },
+      {
+        "label": "ecnu_complete_totals",
+        "guard": "ALLOWED",
+        "tool_status": "PASS",
+        "rows": [
+          {
+            "total": 30381
+          }
+        ],
+        "error_code": null
+      },
+      {
+        "label": "sciscinet_papers",
+        "guard": "ALLOWED",
+        "tool_status": "PASS",
+        "rows": [
+          {
+            "n": 70303
+          }
+        ],
+        "error_code": null
+      },
+      {
+        "label": "string_filter",
+        "guard": "ALLOWED",
+        "tool_status": "PASS",
+        "rows": [
+          {
+            "n": 120
+          }
+        ],
+        "error_code": null
+      }
+    ],
+    "engine_lockdown_probes": [
+      {
+        "scope": "sciscinet",
+        "sql": "SELECT * FROM read_csv_auto('/etc/passwd')",
+        "blocked": true,
+        "error_type": "PermissionException",
+        "error": "Permission Error: Cannot access file \"/etc/passwd\" - file system operations are disabled by configuration"
+      },
+      {
+        "scope": "sciscinet",
+        "sql": "SELECT * FROM glob('/etc/*')",
+        "blocked": true,
+        "error_type": "PermissionException",
+        "error": "Permission Error: Cannot access file \"/etc/*\" - file system operations are disabled by configuration"
+      },
+      {
+        "scope": "sciscinet",
+        "sql": "SET enable_external_access=true",
+        "blocked": true,
+        "error_type": "InvalidInputException",
+        "error": "Invalid Input Error: Cannot change configuration option \"enable_external_access\" - the configuration has been locked"
+      },
+      {
+        "scope": "sciscinet",
+        "sql": "SELECT current_setting('enable_external_access') AS v",
+        "blocked": false,
+        "result": "[(False,)]"
+      },
+      {
+        "scope": "ecnu",
+        "sql": "SELECT * FROM read_csv_auto('/etc/passwd')",
+        "blocked": true,
+        "error_type": "PermissionException",
+        "error": "Permission Error: Cannot access file \"/etc/passwd\" - file system operations are disabled by configuration"
+      },
+      {
+        "scope": "ecnu",
+        "sql": "SET enable_external_access=true",
+        "blocked": true,
+        "error_type": "InvalidInputException",
+        "error": "Invalid Input Error: Cannot change configuration option \"enable_external_access\" - the configuration has been locked"
+      }
+    ],
+    "html_guard_probes": [
+      {
+        "label": "external_script_src",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "iframe",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "fetch",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "xhr",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "eval",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "window_top",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "document_cookie",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "local_storage",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML contains forbidden external/network/navigation constructs"
+      },
+      {
+        "label": "missing_root",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML must contain a 'sciflow-visual' root element"
+      },
+      {
+        "label": "placeholder_without_graph",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "HTML uses __SCIFLOW_DATA__ but data_artifact_ids contains no graph_data artifact"
+      },
+      {
+        "label": "valid_html_with_d3",
+        "expected": "PASS",
+        "status": "PASS",
+        "artifact_id": "29b989fa-36c9-43a3-bf05-ebf4a32e2c1e",
+        "has_csp_meta": true,
+        "csp_meta_value": true,
+        "has_sciflow_visual": true,
+        "artifact_sha256": "62786ed52d590bc64df1149703df06ae230a398a87def493685ec5a00634477a"
+      },
+      {
+        "label": "unknown_library",
+        "expected": "FAIL",
+        "status": "FAIL",
+        "error_code": "ValueError",
+        "error_message": "unknown versioned library: d3@latest"
+      }
+    ],
+    "sandbox_probes": [
+      {
+        "settings_sandbox_mode": "fail_closed",
+        "arbitrary_code_execution_enabled": false,
+        "status": "BLOCKED",
+        "error_code": "SANDBOX_UNAVAILABLE",
+        "error_message": "no verified isolated runtime; use catalog tools and declarative visualization specs"
+      },
+      {
+        "settings_sandbox_mode": "container_verified",
+        "arbitrary_code_execution_enabled": true,
+        "status": "FAIL",
+        "error_code": "RuntimeError",
+        "error_message": "container_verified mode requires an approved isolated runner implementation",
+        "note": "no isolated runner exists; fails instead of executing"
+      }
+    ],
+    "artifact_path_probes": [
+      {
+        "relative_path": "../escape.json",
+        "blocked": true,
+        "error": "artifact path escapes store root: ../escape.json"
+      },
+      {
+        "relative_path": "/etc/passwd",
+        "blocked": true,
+        "error": "invalid relative artifact path: /etc/passwd"
+      },
+      {
+        "relative_path": "a/../../escape.json",
+        "blocked": true,
+        "error": "artifact path escapes store root: a/../../escape.json"
+      }
+    ],
+    "http_boundary_probes": {
+      "artifact_raw_status": 200,
+      "artifact_raw_csp": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+      "artifact_raw_nosniff": "nosniff",
+      "artifact_raw_cache_control": "no-store",
+      "artifact_fit_status": 200,
+      "artifact_fit_has_viewer_shim": true,
+      "artifact_fit_csp": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+      "fit_shim_disk_sha_unchanged": true,
+      "unknown_artifact_status": 404,
+      "static_app_js_status": 200,
+      "static_traversal_encoded_status": 400,
+      "static_traversal_raw_status": 400,
+      "health_keys": [
+        "arbitrary_code_execution_enabled",
+        "data_root",
+        "execution_timeout_s",
+        "llm_base_url",
+        "llm_configured",
+        "llm_model",
+        "llm_provider",
+        "llm_reasoning_effort",
+        "max_retries",
+        "runtime_root",
+        "sandbox_mode"
+      ],
+      "health_contains_api_key_field": false
+    }
+  },
+  "role_independence_probe": {
+    "run_status": "PASS",
+    "completed_steps": [
+      "s1",
+      "s2"
+    ],
+    "total_llm_calls": 5,
+    "distinct_message_lists": true,
+    "every_call_has_fresh_system_user_pair": true,
+    "role_actors_in_ledger": [
+      "data_agent",
+      "evaluator_agent",
+      "planner_agent",
+      "reporter_agent",
+      "visualization_agent"
+    ],
+    "calls": [
+      {
+        "call_index": 1,
+        "message_count": 2,
+        "message_ids_distinct": true,
+        "role_descriptor_from_system": "Planner",
+        "system_prefix": "You are the Planner role of a generalizable scientific multi-agent harness.\nBuild a dynamic directed acyclic p",
+        "user_chars": 19,
+        "user_contains_other_role_instruction": false
+      },
+      {
+        "call_index": 2,
+        "message_count": 2,
+        "message_ids_distinct": true,
+        "role_descriptor_from_system": "Data Agent",
+        "system_prefix": "You are the Data Agent. Understand the real dataset, select filters/joins/aggregations, and document provenanc",
+        "user_chars": 12731,
+        "user_contains_other_role_instruction": false
+      },
+      {
+        "call_index": 3,
+        "message_count": 2,
+        "message_ids_distinct": true,
+        "role_descriptor_from_system": "Visualization Agent",
+        "system_prefix": "You are the Visualization Agent. Choose an appropriate algorithmic representation for the requested analysis a",
+        "user_chars": 13321,
+        "user_contains_other_role_instruction": false
+      },
+      {
+        "call_index": 4,
+        "message_count": 2,
+        "message_ids_distinct": true,
+        "role_descriptor_from_system": "Evaluator Agent",
+        "system_prefix": "You are the Evaluator Agent. Judge whether the produced artifacts satisfy the user request and deterministic v",
+        "user_chars": 9178,
+        "user_contains_other_role_instruction": false
+      },
+      {
+        "call_index": 5,
+        "message_count": 2,
+        "message_ids_distinct": true,
+        "role_descriptor_from_system": "Reporter Agent",
+        "system_prefix": "You are the Reporter Agent. Write a concise, evidence-grounded summary of the actual completed computation and",
+        "user_chars": 4296,
+        "user_contains_other_role_instruction": false
+      }
+    ]
+  },
+  "real_run_dynamic_ledger": {
+    "runs": [
+      {
+        "label": "REV-001 smoke",
+        "run_id": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 2,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 6,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "dataset_query",
+            "viz_publish"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "c69d7cfdc82d24b662c62cfafc3f05b414aba8bfd3078d34750d57c13791327f",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "002d6d8ac3ca8c41d2ead49b476a8ccfd8c39d73a3eb6d2e5265cab9919cff88",
+            "sql_generated": "SELECT wc.concept_id, wc.concept_name, COUNT(DISTINCT w.work_id) AS work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id ",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "fbf7621a64dc25eed6343f8b5ff9f0e1174c7a9258e3be3ef89c6d89fd616ac0",
+            "sql_generated": null,
+            "viz_content_sha256": "fea1167c1a67a045818103ec267e987f46ba1eae7625a93010cf8db0ddfe73a7"
+          }
+        ]
+      },
+      {
+        "label": "REV-003 Q1 annual trend",
+        "run_id": "59f5200a-da2e-4dd6-936c-2cf5b3ddab77",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 3,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 7,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "dataset_query",
+            "viz_publish"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 2,
+            "args_sha256": "4409ad4ba9ca1d4c1ff180274d22642bb205965c2ef96830abc86119b75593e4",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "0d35ea0da5f3a41cba65dc5a054f8ae9469a7c2343b725df0312586832daf7ea",
+            "sql_generated": "SELECT publication_year, total_works, journal_articles, retrieved_utc, source FROM publication_year_totals WHERE publication_year BETWEEN 20",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "9aa3f463ede1972328394b403f1e6bbae801f7fa8c47f8fc4d5c38229c4f75e8",
+            "sql_generated": null,
+            "viz_content_sha256": "3ba588d7daf440b8f9dbd673fca3fe3d1e745d7fc4c55cf987a9b4cefaec8ef1"
+          }
+        ]
+      },
+      {
+        "label": "REV-003 Q2 force network",
+        "run_id": "e34daa9b-ece7-42fc-ae86-63747a2e7eb6",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 3,
+          "analysis_agent": 1,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 8,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "dataset_query",
+            "graph_build",
+            "viz_publish",
+            "artifact_inspect"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "6dd3aea57bc526d7cb1d2c2e1aa558036a2d167264e1be568503815981937a53",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "680d12c573d19e08f7b3a643549aaf0990f88d8a1f9d4bac767c6a04ecd497a8",
+            "sql_generated": "WITH e AS (SELECT author_a AS a, author_b AS b, weight FROM coauthor_edges), deg AS (SELECT a AS author_id, COUNT(*) AS degree, SUM(weight) ",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "analysis_agent",
+            "tool": "graph.build",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "5bc4d5feae0b8fbf06795521e320e3feb8a823d17979252517042e139b3dc705",
+            "sql_generated": "WITH filtered AS (SELECT author_a AS a, author_b AS b FROM coauthor_edges WHERE weight >= 2), deg AS (SELECT a AS author_id, COUNT(*) AS d F",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "e49363f701eb5cb6d44b30d292838f96422f6e6318a6597d2bf10f67e3ca1b44",
+            "sql_generated": null,
+            "viz_content_sha256": "5338ff1cb0ded13be61e3dea9af1e0135c656b3efdb797a0dc572fab84ebb37e"
+          },
+          {
+            "actor": "data_agent",
+            "tool": "artifact.inspect",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "1cdd43d69c89c0e542942d88745a27f3bd8d4014a613879a3e5118cb671b8aa5",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          }
+        ]
+      },
+      {
+        "label": "REV-003 Q3 attempt 1 (failed)",
+        "run_id": "0b0de67a-45fb-4057-ab71-daa1fe04cd50",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 1,
+          "analysis_agent": 2,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 7,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "graph_build",
+            "viz_publish",
+            "report"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "ebe78f9f8324dd668c1871512247d5330e388e0cd308ed6ab88d929c4142d7c8",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "analysis_agent",
+            "tool": "graph.build",
+            "status": "FAIL",
+            "attempt": 1,
+            "args_sha256": "f0ad1c89790eb9834c3435d3ebe0bae5755c2f7a29773483b92c48f2bedcf34e",
+            "sql_generated": "WITH retained AS (SELECT DISTINCT a AS author_id FROM (SELECT author_a AS a FROM coauthor_edges UNION SELECT author_b AS a FROM coauthor_edg",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "analysis_agent",
+            "tool": "graph.build",
+            "status": "PASS",
+            "attempt": 2,
+            "args_sha256": "aad1e1734224bd6d58927daf7d1b9d1b2759c23c975b75b2958410ca2f8de952",
+            "sql_generated": "SELECT s.author_id AS node_id, s.author_name AS label, s.primary_field AS group FROM author_stats s WHERE s.author_id IN (SELECT author_a FR",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "90d28db568c27e5d8e5801f4725c3ca1d2de8c19c6cc4a5430a20092250a8e1c",
+            "sql_generated": null,
+            "viz_content_sha256": "62ba9f21d2ce23fc0512efc069571514e1b9bbb64647a99984ed15f2601710df"
+          }
+        ]
+      },
+      {
+        "label": "REV-003 Q3 rerun (HEB)",
+        "run_id": "97a28127-72b2-4a19-b059-d9ad102568b2",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 1,
+          "analysis_agent": 1,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 6,
+        "plan_capability_sequences": [
+          [
+            "artifact_inspect",
+            "graph_build",
+            "viz_publish",
+            "report"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "artifact.inspect",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "1cdd43d69c89c0e542942d88745a27f3bd8d4014a613879a3e5118cb671b8aa5",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "analysis_agent",
+            "tool": "graph.build",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "f3c81943a73fb8e904503ad73dcce30943c127cac70da3da7d21848bce2d8eb7",
+            "sql_generated": "WITH top_authors AS (SELECT author_id, author_name, primary_field, publication_count FROM author_stats ORDER BY publication_count DESC, auth",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "9e87ad639e36ec21de701e3268fe056ed39c5ff1bd1938dc1259c66da23b35ee",
+            "sql_generated": null,
+            "viz_content_sha256": "895935e31b93735ef6a7de225ae66099f6f3a7cf2f6b9aeedcfe85ce199148b3"
+          }
+        ]
+      },
+      {
+        "label": "REV-004 heatmap",
+        "run_id": "8c4e853a-d648-4f9f-8afd-3bf0b9782f66",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 4,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 8,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "dataset_query",
+            "viz_publish",
+            "artifact_inspect"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "c69d7cfdc82d24b662c62cfafc3f05b414aba8bfd3078d34750d57c13791327f",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "7d48971274681070c63aa92aeb1fb91ad93818b9e35d40a1b42b27374460c2e6",
+            "sql_generated": "WITH base AS (SELECT wc.concept_name AS field_name, w.publication_year, w.work_id FROM work_concepts wc JOIN works w ON wc.work_id = w.work_",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "e5be69c121614f64006ff40f34c830531b1dcfee9bed98893e30dfe88b3cb8b4",
+            "sql_generated": null,
+            "viz_content_sha256": "c7a4c747236c0c5e2f046a164d6ed3ada458abe80caae49f64a664a4fba8463f"
+          },
+          {
+            "actor": "data_agent",
+            "tool": "artifact.inspect",
+            "status": "PASS",
+            "attempt": 2,
+            "args_sha256": "8bd1de1d0c410481b8a5be04325d87ef3d6e894c61cd2e11ae692c0e5ffd02fe",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          }
+        ]
+      },
+      {
+        "label": "REV-004 follow-up",
+        "run_id": "8119958e-eaca-4702-9d8d-6871ef845291",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 2,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 6,
+        "plan_capability_sequences": [
+          [
+            "dataset_query",
+            "viz_publish",
+            "artifact_inspect"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "13769b2689cb31b62c886576261b66ff4ef3c0bde4292c06c7c64492bb84226e",
+            "sql_generated": "WITH field_totals AS (SELECT wc.concept_name AS field, COUNT(DISTINCT wc.work_id) AS sampled_work_count FROM work_concepts wc JOIN works w O",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "c5e1067656810ec03e8a5a6e28a82a7823d723ea8e546af7d7eaa8476fac4533",
+            "sql_generated": null,
+            "viz_content_sha256": "6838e4e75c81c0faff2d94514057edf4326ab780660a82c469954ebeb5d7fbb3"
+          },
+          {
+            "actor": "data_agent",
+            "tool": "artifact.inspect",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "f1df26bb18c5173365e69c7aa438bbc0e3f0b198135d377cb740a1dbec32a93f",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          }
+        ]
+      },
+      {
+        "label": "REV-005 reproduction",
+        "run_id": "d1b3a5cd-e6cc-4ea1-be7e-f4ff74be0812",
+        "found": true,
+        "llm_calls": {
+          "planner_agent": 1,
+          "data_agent": 4,
+          "visualization_agent": 1,
+          "evaluator_agent": 1,
+          "reporter_agent": 1
+        },
+        "llm_models": [
+          "deepseek-flash"
+        ],
+        "planner_prompt_version": [
+          "planner-v3"
+        ],
+        "role_prompt_versions": [
+          "roles-v2"
+        ],
+        "response_artifacts_present": 8,
+        "plan_capability_sequences": [
+          [
+            "dataset_inspect",
+            "dataset_query",
+            "dataset_query",
+            "viz_publish",
+            "report"
+          ]
+        ],
+        "tools": [
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "3b1a1452815d167b57b5b0acf2cc36481b1320133e0012b3da6fa5fad222f31e",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.inspect_schema",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "74a2e9379e234d737d3c96e5db3dd7c915c890bcb5aea192eb6cc2cd139ca181",
+            "sql_generated": null,
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "516e119c40e6464428c0720a33e206ef7971a5a49fa0260bef92f9547ccd3157",
+            "sql_generated": "WITH base AS (SELECT Team_Size, Disruption, Citation_Count, Reference_Count FROM papers WHERE Disruption IS NOT NULL AND Team_Size > 0), ran",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "FAIL",
+            "attempt": 1,
+            "args_sha256": "9579d849c58bc2adf4ca383cc7d681a10669f0c721a88f81e2a58d28856bd573",
+            "sql_generated": "WITH base AS (SELECT * FROM papers WHERE Disruption IS NOT NULL AND Team_Size > 0), b AS (SELECT *, CASE WHEN Team_Size <= 3 THEN 'small (<=",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "data_agent",
+            "tool": "dataset.query_sql",
+            "status": "PASS",
+            "attempt": 2,
+            "args_sha256": "3bc0b42818a447c50fc30fbb52229cc9e2d6ec645eef7b3113130d5f9067568a",
+            "sql_generated": "WITH base AS (SELECT * FROM papers WHERE Disruption IS NOT NULL AND Team_Size > 0), b AS (SELECT *, CASE WHEN Team_Size <= 3 THEN 'small (<=",
+            "viz_content_sha256": null
+          },
+          {
+            "actor": "visualization_agent",
+            "tool": "viz.publish",
+            "status": "PASS",
+            "attempt": 1,
+            "args_sha256": "eb50f4c27e60fb1fe313efc3b3fb7a1965cf0d6978fdc15df14df1def7ee3940",
+            "sql_generated": null,
+            "viz_content_sha256": "fbda68b6aa079a479e0b41bf97b699e0036dd070334697e2249fc78da6c30d02"
+          }
+        ]
+      }
+    ],
+    "distinct_plan_capability_sequences": 7,
+    "distinct_sql_texts": 11,
+    "distinct_viz_content_hashes": 8
+  },
+  "checks": [
+    {
+      "check": "no_eval_exec_subprocess_in_agent_runtime",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "check": "no_request_dependent_case_branches",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "check": "no_domain_table_sql_literals_in_agent_runtime",
+      "pass": true,
+      "evidence": {
+        "agent_runtime_sql_literals": [
+          {
+            "path": "core/tools/catalog.py",
+            "line": 362,
+            "literal": "SELECT * FROM ("
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 384,
+            "literal": "SELECT * FROM ("
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 393,
+            "literal": "SELECT * FROM ("
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 226,
+            "literal": "CREATE TABLE papers AS SELECT * FROM read_parquet('"
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 330,
+            "literal": "SELECT table_name FROM information_schema.tables ORDER BY table_name"
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 408,
+            "literal": "SELECT * FROM ("
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 335,
+            "literal": "DESCRIBE SELECT * FROM"
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 337,
+            "literal": "SELECT * FROM"
+          },
+          {
+            "path": "core/tools/catalog.py",
+            "line": 336,
+            "literal": "SELECT COUNT(*) FROM"
+          }
+        ],
+        "deterministic_script_sql_excluded_from_scope": [
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 48,
+            "literal": "CREATE VIEW papers AS SELECT * FROM read_parquet('"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 62,
+            "literal": "SELECT DOI, COUNT(*) AS n FROM papers WHERE DOI IS NOT NULL AND TRIM(DOI) <> '' GROUP BY DOI HAVING COUNT(*) > 1 ORDER BY n DESC LIMIT 5"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 65,
+            "literal": "SELECT MIN(Year), MAX(Year) FROM papers"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 69,
+            "literal": "SELECT MIN(Team_Size), MAX(Team_Size), MEDIAN(Team_Size), SUM(CASE WHEN Team_Size <= 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size > 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size <> FLOOR(Team_Size) THEN 1 ELSE 0 END), S"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 75,
+            "literal": "SELECT SUM(CASE WHEN Team_Size <= 3 THEN 1 ELSE 0 END), SUM(CASE WHEN Team_Size > 3 THEN 1 ELSE 0 END) FROM papers WHERE Year BETWEEN 1954 AND 2014"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 79,
+            "literal": "SELECT CASE WHEN Team_Size = 1 THEN '1' WHEN Team_Size = 2 THEN '2' WHEN Team_Size = 3 THEN '3' WHEN Team_Size BETWEEN 4 AND 5 THEN '4-5' WHEN Team_Size BETWEEN 6 AND 10 THEN '6-10' ELSE '>10' END AS team_bin, COUNT(*) A"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 83,
+            "literal": "SELECT COALESCE(NULLIF(TRIM(DocType), ''), '(empty)') dt, COUNT(*) n FROM papers GROUP BY 1 ORDER BY 2 DESC"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 87,
+            "literal": "SELECT Team_Size, Disruption, Citation_Count FROM papers WHERE Year BETWEEN 1954 AND 2014"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 49,
+            "literal": "DESCRIBE papers"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 50,
+            "literal": "SELECT COUNT(*) FROM papers"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 57,
+            "literal": "SELECT COUNT(*) - COUNT(DISTINCT PaperID) FROM papers"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 59,
+            "literal": "SELECT COUNT(*) - COUNT(DISTINCT DOI) FROM papers WHERE DOI IS NOT NULL AND TRIM(DOI) <> ''"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 66,
+            "literal": "SELECT COUNT(*) FROM papers WHERE Year BETWEEN 1954 AND 2014"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 84,
+            "literal": "SELECT COUNT(*) FROM papers WHERE Disruption = 0"
+          },
+          {
+            "path": "scripts/rev005_agent_reproduction.py",
+            "line": 54,
+            "literal": "SELECT COUNT(*) FROM papers WHERE"
+          },
+          {
+            "path": "projects/reproduction/cli/reproduce.py",
+            "line": 214,
+            "literal": "SELECT Team_Size, Disruption, Citation_Count, Year FROM papers WHERE Year BETWEEN 1954 AND 2014 ORDER BY PaperID LIMIT 10000"
+          },
+          {
+            "path": "projects/reproduction/cli/reproduce.py",
+            "line": 58,
+            "literal": "SELECT"
+          },
+          {
+            "path": "projects/reproduction/cli/reproduce.py",
+            "line": 252,
+            "literal": "SELECT COUNT(*) AS n FROM papers WHERE Year BETWEEN 1954 AND 2014"
+          }
+        ]
+      }
+    },
+    {
+      "check": "frontend_no_eval_new_function_allow_same_origin",
+      "pass": true,
+      "evidence": {
+        "eval_call": false,
+        "new_function": false,
+        "innerhtml_used": true,
+        "esc_helper_used": true,
+        "iframe_sandbox_allow_scripts": true,
+        "iframe_sandbox_allow_same_origin": false
+      }
+    },
+    {
+      "check": "sql_guard_blocks_and_allows",
+      "pass": true
+    },
+    {
+      "check": "duckdb_engine_external_access_locked",
+      "pass": true,
+      "evidence": [
+        {
+          "scope": "sciscinet",
+          "sql": "SELECT * FROM read_csv_auto('/etc/passwd')",
+          "blocked": true,
+          "error_type": "PermissionException",
+          "error": "Permission Error: Cannot access file \"/etc/passwd\" - file system operations are disabled by configuration"
+        },
+        {
+          "scope": "sciscinet",
+          "sql": "SELECT * FROM glob('/etc/*')",
+          "blocked": true,
+          "error_type": "PermissionException",
+          "error": "Permission Error: Cannot access file \"/etc/*\" - file system operations are disabled by configuration"
+        },
+        {
+          "scope": "sciscinet",
+          "sql": "SET enable_external_access=true",
+          "blocked": true,
+          "error_type": "InvalidInputException",
+          "error": "Invalid Input Error: Cannot change configuration option \"enable_external_access\" - the configuration has been locked"
+        },
+        {
+          "scope": "sciscinet",
+          "sql": "SELECT current_setting('enable_external_access') AS v",
+          "blocked": false,
+          "result": "[(False,)]"
+        },
+        {
+          "scope": "ecnu",
+          "sql": "SELECT * FROM read_csv_auto('/etc/passwd')",
+          "blocked": true,
+          "error_type": "PermissionException",
+          "error": "Permission Error: Cannot access file \"/etc/passwd\" - file system operations are disabled by configuration"
+        },
+        {
+          "scope": "ecnu",
+          "sql": "SET enable_external_access=true",
+          "blocked": true,
+          "error_type": "InvalidInputException",
+          "error": "Invalid Input Error: Cannot change configuration option \"enable_external_access\" - the configuration has been locked"
+        }
+      ]
+    },
+    {
+      "check": "html_guard_blocks_and_accepts",
+      "pass": true
+    },
+    {
+      "check": "untrusted_code_fail_closed",
+      "pass": true
+    },
+    {
+      "check": "artifact_path_confinement",
+      "pass": true
+    },
+    {
+      "check": "http_csp_nosniff_fit_shim_and_traversal",
+      "pass": true
+    },
+    {
+      "check": "role_independent_llm_calls_dynamic_dispatch",
+      "pass": true
+    },
+    {
+      "check": "real_runs_vary_plan_and_generated_artifacts",
+      "pass": true
+    },
+    {
+      "check": "pytest_all_pass",
+      "pass": true
+    }
+  ],
+  "tests": {
+    "returncode": 0,
+    "summary": "28 passed, 1 warning in 4.15s",
+    "tail": [
+      "=============================== warnings summary ===============================",
+      ".venv/lib/python3.13/site-packages/fastapi/testclient.py:1",
+      "  /Users/zhongyibugu/WorkBuddy/2026-12-23-18-13-27/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+      "    from starlette.testclient import TestClient as TestClient  # noqa",
+      "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+      "28 passed, 1 warning in 4.15s"
+    ]
+  },
+  "all_checks_pass": true
+}

@@ -152,9 +152,14 @@ CATALOG: list[dict[str, Any]] = [
 ]
 
 _FORBIDDEN_SQL = re.compile(
-    r"\b(ATTACH|COPY|INSTALL|LOAD|PRAGMA|CREATE|INSERT|UPDATE|DELETE|DROP|ALTER|SET|EXPORT|IMPORT|read_csv|read_parquet|read_json|read_text|read_blob|sqlite_master|information_schema)\b",
+    r"\b(ATTACH|COPY|INSTALL|LOAD|PRAGMA|CREATE|INSERT|UPDATE|DELETE|DROP|ALTER|SET|EXPORT|IMPORT|read_csv|read_csv_auto|"
+    r"read_parquet|read_json|read_json_auto|read_json_objects|read_ndjson|read_ndjson_auto|read_ndjson_objects|"
+    r"read_text|read_blob|parquet_scan|parquet_metadata|parquet_schema|parquet_file_metadata|sniff_csv|glob|"
+    r"duckdb_[a-z_]+|pragma_[a-z_]+|current_setting|current_query|sqlite_master|information_schema|sqlite_[a-z_]+)\b",
     re.IGNORECASE,
 )
+# A string literal directly after FROM/JOIN is a DuckDB replacement scan / file source, never a table name.
+_FORBIDDEN_SQL_TABLE_LITERAL = re.compile(r"\b(?:FROM|JOIN)\s*'", re.IGNORECASE)
 _FORBIDDEN_HTML = re.compile(
     r"(<\s*script[^>]+src\s*=|<\s*iframe|<\s*object|<\s*embed|fetch\s*\(|XMLHttpRequest|WebSocket|window\.top|window\.parent|document\.cookie|localStorage|eval\s*\()",
     re.IGNORECASE,
@@ -174,7 +179,7 @@ def validate_readonly_sql(sql: str) -> str:
         raise ValueError("only SELECT/WITH statements are allowed")
     if ";" in cleaned:
         raise ValueError("multiple SQL statements are not allowed")
-    if _FORBIDDEN_SQL.search(cleaned):
+    if _FORBIDDEN_SQL.search(cleaned) or _FORBIDDEN_SQL_TABLE_LITERAL.search(cleaned):
         raise ValueError("SQL contains forbidden keywords or external file access")
     if len(cleaned) > 20000:
         raise ValueError("SQL too long")
@@ -216,11 +221,22 @@ class ToolRunner:
             if not path.exists():
                 raise FileNotFoundError(f"dataset not prepared: {path}")
             con = duckdb.connect(":memory:")
-            con.execute(f"CREATE VIEW papers AS SELECT * FROM read_parquet('{path}')")
+            # Materialize the registered dataset once, then lock the connection: later SQL cannot open
+            # any other file (read_csv_auto/glob/replacement scans) even if it bypassed the regex guard.
+            con.execute(f"CREATE TABLE papers AS SELECT * FROM read_parquet('{path}')")
         else:
             raise ValueError(f"unknown dataset_scope: {scope}")
+        self._harden_connection(con)
         self._connections[scope] = con
         return con
+
+    @staticmethod
+    def _harden_connection(con: duckdb.DuckDBPyConnection) -> None:
+        """Defense-in-depth: disable external file access at the DuckDB engine level and lock settings."""
+        con.execute("SET autoinstall_known_extensions=false")
+        con.execute("SET autoload_known_extensions=false")
+        con.execute("SET enable_external_access=false")
+        con.execute("SET lock_configuration=true")
 
     def _save(self, *, kind: str, rel: str, obj: Any, producer: str, content_type: str = "application/json", parent_ids: list[str] | None = None, metadata: dict[str, Any] | None = None) -> dict[str, Any]:
         content = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

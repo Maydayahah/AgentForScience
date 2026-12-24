@@ -80,6 +80,39 @@ def test_sql_and_html_safety_guards(tmp_path):
     assert runner.execute(tool="catalog.capabilities", args={}, run_id="r1", stage_id="P02", actor="tester").status == "PASS"
 
 
+def test_readonly_sql_and_connection_block_external_file_access(tmp_path):
+    """REV-006: SQL regex guard plus DuckDB engine lockdown (fail-closed)."""
+    for bad in [
+        "SELECT * FROM read_csv_auto('/etc/passwd')",
+        "SELECT * FROM glob('/etc/*')",
+        "SELECT * FROM duckdb_settings()",
+        "SELECT * FROM parquet_scan('/etc/passwd')",
+        "SELECT * FROM '/etc/passwd'",
+        "SELECT current_setting('home_directory')",
+    ]:
+        with pytest.raises(ValueError):
+            validate_readonly_sql(bad)
+
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    port = runner.execute(
+        tool="dataset.query_sql",
+        args={"dataset_scope": "sciscinet", "sql": "SELECT COUNT(*) AS n FROM papers"},
+        run_id="r1", stage_id="P02", actor="tester",
+    )
+    assert port.status == "PASS" and port.data["rows"] == [{"n": 70303}]
+    # Even bypassing the regex guard, the hardened connection refuses filesystem access and locked settings.
+    con = runner._connection("sciscinet")
+    with pytest.raises(Exception, match="Permission Error|disabled by configuration"):
+        con.execute("SELECT * FROM read_csv_auto('/etc/passwd')").fetchall()
+    with pytest.raises(Exception, match="Cannot change configuration option|locked"):
+        con.execute("SET enable_external_access=true")
+    ecnu = runner._connection("ecnu")
+    with pytest.raises(Exception, match="Permission Error|disabled by configuration"):
+        ecnu.execute("SELECT * FROM glob('/etc/*')").fetchall()
+
 def test_dynamic_mock_harness_real_sql_and_visualization(tmp_path):
     plan = {
         "goal": "describe annual publication counts",
