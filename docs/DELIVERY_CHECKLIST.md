@@ -1,27 +1,54 @@
 # Delivery Checklist (verified status, no fabricated links)
 
+Audited 2026-12-25 against the current workspace; agent verification only. All human review gates remain `HUMAN_REVIEW_PENDING` (see `docs/REVIEW.md`).
+
 | Item | Status | Actual path / note |
 |---|---|---|
-| Project 1 local repo | READY (local only) | this workspace, branch `feat/sciflow-harness` |
-| Project 2 local repo + README | READY (local only) | `projects/reproduction/`, shares `core/`; independent repo split pending user remote authorization |
-| GitHub repo URLs | NOT_CREATED | no remote configured, no push performed (requires explicit user authorization) |
-| Design Option A figures | READY | `docs/design/project1_architecture.{svg,png,pdf}`, `project2_reproduction.{svg,png,pdf}` |
-| Project 2 report | READY | `projects/reproduction/output/report.docx` (189 KB), figures in `output/figures/` |
-| Project 1 live local URL | RUNNING (local) | `http://127.0.0.1:8765` (uvicorn process on localhost only) |
-| Demo videos (≤5 min each) | NOT_RUN / PENDING_USER_RECORDING | scripts in `docs/DEMO.md`; no recording capability available; no video links fabricated |
-| Real LLM end-to-end runs | BLOCKED | `SCIFLOW_LLM_API_KEY` missing; no simulated result claimed as real |
-| Isolated arbitrary code execution | BLOCKED | no container/OS sandbox; fail-closed ADR-002 |
-| Human review gates R0–R3 | HUMAN_REVIEW_PENDING | `docs/REVIEW.md`; Agent self-tests never count as approval |
-| Submission email / external publication | NOT_SENT | requires explicit user final review and authorization |
+| Project 1 repository | READY (local only) | This workspace, branch `feat/sciflow-harness`; harness/backend/frontend under `core/`, `projects/explorer/`; setup in `README.md` and `projects/explorer/README.md`. No GitHub remote. |
+| Project 2 repository + README | READY (local only) | Shares `core/`; code under `projects/reproduction/` (CLI, prompts, output), entry scripts in `scripts/` and `datasets/scripts/`; README in `projects/reproduction/README.md`. Independent GitHub repo split pending user authorization. |
+| Root / dataset documentation | READY | `README.md`, `projects/explorer/README.md`, `projects/reproduction/README.md`, `datasets/README.md`, `docs/DATA_PROVENANCE.md`. |
+| GitHub repository URLs | NOT_CREATED | No remote configured, no push performed (requires explicit user authorization). |
+| Design Test Option A figures | READY (local only) | `docs/design/project1_architecture.{svg,png,pdf}`, `docs/design/project2_reproduction.{svg,png,pdf}`; refreshed for final verified state (real LLM runs, UI workspace, sandbox boundary). Editable source is `.svg`. |
+| Project 1 interactive Web UI | READY (local) | `http://127.0.0.1:8765` (uvicorn loopback only; unauthenticated, do not expose). Chat workspace, live trace, saved history gallery, `Continue from this result`, Evidence/Trace tabs, refresh restore. Verified in real WKWebView: `artifacts/evidence/ux/final/final_ui_verification_evidence.json` + 6 screenshots. Limitation: text-only follow-up `e81c7f66…` is `PARTIAL`. |
+| Project 1 three visualization capabilities | PASS (agent verification) | Bar chart Q1 `59f5200a…` / viz `1600dbe7…`; force network Q2 `e34daa9b…` / viz `0bb1d412…`; hierarchical edge bundling Q3 `3b669759…` / viz `324a72da…`; held-out heatmap `8c4e853a…` + follow-up `8119958e…` PASS. Real WebKit `interaction_pass=true`. Evidence `docs/REV003_THREE_VIZ.md`, `docs/REV004_GENERALITY_FOLLOWUP.md`, `artifacts/evidence/rev003/`, `artifacts/evidence/rev004/`. |
+| Code / security boundary audit | PASS (agent audit, 13/13 checks) | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json`. SQL read-only guard + DuckDB lockdown, CSP + `sandbox="allow-scripts"` iframe, provenance guard. `code.execute_untrusted` remains fail-closed `SANDBOX_UNAVAILABLE`. |
+| Project 2 Agent-driven reproduction | PASS (agent verification) / replication verdict PARTIAL | Final real-LLM run `7a184de3-2126-4995-965d-b978c7f94790` PASS, evaluator `pass`, viz `c046cc25-ea4a-4797-8526-8a56c9f4494f`; independent recomputation `artifacts/evidence/rev005_report_query_consistency.json` → `overall_pass=true` (104/104 inline numbers, 9/9 claims). Report: `docs/REV005_SCISCINET_AGENT_REPRODUCTION.md`; consolidated report: `docs/PAPER_REPRODUCTION.md`. Partial independent replication limits in both. |
+| Project 2 Word report + figures | READY (deterministic baseline, distinct from Agent run) | `projects/reproduction/output/report.docx` (193,973 B, 2 embedded figures `output/figures/fig1_team_size_disruption_citations.png`, `fig2_window_sensitivity.png`) produced by fixed-SQL `projects/reproduction/cli/reproduce.py`; its recorded P08 harness status `PARTIAL` belongs to old run `ed3f6cc3…`, not the final Agent PASS. Final Agent-driven report is Markdown + JSON, **not** exported to a separate Word/PDF. |
+| Tests | PASS | `.venv/bin/python -m pytest tests -q` → `34 passed` (unit tests use a labeled mock provider; not empirical results). |
+| Demo videos (≤5 min each) | NOT_RUN / PENDING_USER_RECORDING | Scripts in `docs/DEMO.md`; no recording capability used; no video links fabricated. |
+| Real LLM end-to-end runs | PASS (real DeepSeek `deepseek-flash`) | No longer blocked: runs recorded in `docs/REAL_LLM_EVIDENCE.md` and `artifacts/evidence/`. `.env` key never committed or logged. |
+| Isolated arbitrary code execution | BLOCKED (fail-closed by design) | `BLOCKER-SANDBOX`: no verified OS/container sandbox; `code.execute_untrusted` returns `SANDBOX_UNAVAILABLE` (ADR-002). SQL/HTML guardrails are defense-in-depth, not a formal sandbox. |
+| Human review gates R0–R4 and REV-* | HUMAN_REVIEW_PENDING | `docs/REVIEW.md`; agent self-checks never count as approval. |
+| Submission email / external publication / remote links | NOT_SENT / NOT_CREATED | Requires explicit user final review and authorization. |
+
+## Known limitations (not hidden)
+
+1. Text-only follow-up run `e81c7f66…` ends `PARTIAL` (harness evaluates before Reporter; plan `report` steps skipped); visualization follow-up `9b8b03f9…` PASS.
+2. `BLOCKER-SANDBOX`: arbitrary generated code execution unavailable/fail-closed; no container isolation.
+3. Local backend is loopback-only, no authentication/CSRF; artifact hashes are local, not signed.
+4. Scientific scope: SciSciNet byte-range sample is deterministic and not uniform random; `Disruption` is precomputed, not recomputed; 70,303 rows (49,303 in 1954–2014), partial replication, correlational only.
+5. No Word/PDF export of the final Agent-driven reproduction report (Markdown + evidence JSON + `report.docx` deterministic baseline exist).
+6. No remote repositories, hosted Design Test links, demo videos, or submission email; human review pending.
 
 ## Reproducible verification commands
 
 ```bash
-.venv/bin/python -m pytest tests
+.venv/bin/python -m pytest tests -q
+.venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765
+curl -s http://127.0.0.1:8765/health
+.venv/bin/python scripts/rev005_report_consistency.py --out artifacts/evidence/rev005_report_query_consistency.json
+.venv/bin/python scripts/rev006_code_security_audit.py
+git status --short && git log --oneline -12
+cat docs/FINAL_DELIVERY_CHECK.md docs/DEMO.md docs/PAPER_REPRODUCTION.md
+```
+
+Optional data preparation (already run; downloads need network and are cached under `datasets/`):
+
+```bash
 .venv/bin/python datasets/scripts/fetch_openalex_ecnu.py --per-year 120
+.venv/bin/python datasets/scripts/fetch_openalex_annual_totals.py
 .venv/bin/python datasets/scripts/build_graph_views.py
 .venv/bin/python datasets/scripts/fetch_sciscinet_subset.py --chunks 24 --chunk-bytes 1048576
 .venv/bin/python projects/reproduction/cli/reproduce.py
 .venv/bin/python scripts/make_design_figures.py
-.venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765
 ```

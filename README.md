@@ -1,12 +1,24 @@
-# SciFlow
+# SciFlow — Generalizable Scientific Multi-Agent Harness
 
-Generalizable scientific multi-agent harness implementing WHALES Lab Round 1 Coding/Design Test:
+SciFlow implements the WHALES Lab Round 1 Coding / Design Test with **one shared Python core** and two independently runnable projects:
 
-- **Project 1** — interactive web application where a natural-language analytical question is dynamically planned by role-specific LLM agents and executed through bounded tools on real OpenAlex data, producing interactive visualizations with full traceability.
-- **Project 2** — partial independent replication of Wu, Wang & Evans (Nature 2019) on real SciSciNet v1 precomputed metrics using the same shared core, producing a Word report, figures and reproducible scripts.
-- **Design Option A** — one paper-style architecture/workflow figure per project (`docs/design/`).
+- **Project 1 (`projects/explorer/`)** — an interactive conversational web application where a user's natural-language analytical question is planned dynamically by role-specific LLM agents, executed through bounded tools on real OpenAlex data, and returned as an interactive, traceable visualization with follow-up support.
+- **Project 2 (`projects/reproduction/`)** — an Agent-driven partial independent replication of Wu, Wang & Evans (Nature 2019, *"Large teams develop and small teams disrupt science and technology"*) on real SciSciNet v1 precomputed-metric data using the **same shared harness**, plus a deterministic secondary-analysis Word report and figures.
+- **Design Test Option A** — one paper-style architecture/workflow figure per project (`docs/design/`).
 
-> **Current verified status:** R3 dual-project candidate + R4 real-LLM/WebKit evidence available locally. Real DeepSeek (`deepseek-flash`) end-to-end runs and real WebKit chart interaction evidence are now verified (`docs/REAL_LLM_EVIDENCE.md`). An isolated code-execution runtime is still **missing in this environment**, so arbitrary generated Python execution remains `BLOCKED` (fail-closed), never silently run on the host. Human review gates R0–R4 remain `HUMAN_REVIEW_PENDING`, and no external submission/publishing has been performed. See `docs/DELIVERY_CHECKLIST.md`.
+## Verified status (agent verification — human review pending)
+
+| Area | Status | Evidence |
+|---|---|---|
+| Real LLM end-to-end | **PASS** — real DeepSeek `deepseek-flash`; no mock in reported runs | `docs/REV001_REAL_LLM_VERIFICATION.md`, `docs/REAL_LLM_EVIDENCE.md` |
+| Project 1 chat / history / multi-turn / refresh | **PASS with one limitation** — real WebKit `WKWebView`; saved history opens with zero LLM calls; visualization follow-up `9b8b03f9…` PASS; text-only follow-up `e81c7f66…` ends `PARTIAL` (documented) | `docs/UX_WORKSPACE_REFACTOR.md`, `artifacts/evidence/ux/final/final_ui_verification_evidence.json` |
+| Project 1 three required chart classes + held-out | **PASS** — bar/line statistical chart, force-directed network, hierarchical edge bundling, plus held-out heatmap; all real Agent runs, real WebKit interaction | `docs/REV003_THREE_VIZ.md`, `docs/REV004_GENERALITY_FOLLOWUP.md` |
+| Project 2 Agent-driven reproduction | **PASS (partial independent replication)** — final run `7a184de3-2126-4995-965d-b978c7f94790` evaluator `pass`; independent pandas/scipy recomputation `overall_pass=true`; 104/104 inline viz numbers traceable; WebKit interaction PASS | `docs/REV005_SCISCINET_AGENT_REPRODUCTION.md`, `artifacts/evidence/rev005_report_query_consistency.json` |
+| Code / security audit | **PASS (13/13 checks)** — no hardcoded case workflows, read-only SQL guard + DuckDB connection lockdown, CSP + sandboxed iframe, fail-closed untrusted code | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json` |
+| Unit / integration tests | **PASS** — `.venv/bin/python -m pytest tests` → `34 passed` | `tests/unit/test_harness.py`, `docs/TEST_MATRIX.md` |
+| Original Coding/Design Test checklist | **audited item by item** | `docs/FINAL_DELIVERY_CHECK.md`, `docs/DELIVERY_CHECKLIST.md` |
+
+Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. No remote repository, demo video, hosted link, or submission email has been created or sent.
 
 ## Quick start
 
@@ -14,53 +26,73 @@ Generalizable scientific multi-agent harness implementing WHALES Lab Round 1 Cod
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 
-# Real data (small, documented subsets; raw/derived files are gitignored)
+# Real data: small documented subsets (raw/derived files are gitignored; see datasets/README.md)
 .venv/bin/python datasets/scripts/fetch_openalex_ecnu.py --per-year 120
+.venv/bin/python datasets/scripts/fetch_openalex_annual_totals.py
 .venv/bin/python datasets/scripts/build_graph_views.py
 .venv/bin/python datasets/scripts/fetch_sciscinet_subset.py --chunks 24 --chunk-bytes 1048576
 
-# Configure a real OpenAI-compatible LLM (required for real LLM plans)
-cp .env.example .env    # set SCIFLOW_LLM_API_KEY
+# Configure a real OpenAI-compatible LLM (required for real Agent runs; never commit .env)
+cp .env.example .env    # set SCIFLOW_LLM_API_KEY (+ optional base URL / model)
 
-# Project 1 web app
+# Project 1 web application -> http://127.0.0.1:8765
 .venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765
 
-# Project 2 reproduction report
+# Project 2 (baseline deterministic secondary analysis + optional LLM harness plan)
 .venv/bin/python projects/reproduction/cli/reproduce.py
-```
 
-## Tests and evidence replay
+# Project 2 Agent-driven reproduction + independent verification (uses real LLM)
+.venv/bin/python scripts/rev005_agent_reproduction.py
+.venv/bin/python scripts/rev005_report_consistency.py --out artifacts/evidence/rev005_report_query_consistency.json
 
-```bash
+# Tests and artifact replay
 .venv/bin/python -m pytest tests
 .venv/bin/python scripts/replay_evidence.py <viz_artifact_id>
 ```
 
+If `SCIFLOW_LLM_API_KEY` is missing, the app reports `BLOCKED_LLM_CREDENTIALS` honestly and does not fabricate an LLM result.
+
 ## Repository layout
 
 ```text
-core/agent/          LLM provider abstraction (OpenAI-compatible, fail-closed blocked, mock for tests)
-core/harness/        typed state, dynamic DAG planner, role agents, scheduler, revision, replay
-core/tools/          generic versioned tool catalog, SQL/graph/viz guards, local d3@7.9.0
+core/agent/          LLM provider abstraction (OpenAI-compatible, fail-closed blocked, mock for unit tests)
+core/harness/        typed state, dynamic DAG planner, role agents, scheduler, validators, revision, replay
+core/tools/          generic versioned tool catalog: read-only SQL, graph.build, viz.publish, provenance guards
 core/observability/  redacted append-only JSONL events + atomic SHA256 artifact manifests
-projects/explorer/   FastAPI backend and minimal static interactive frontend (Project 1)
-projects/reproduction/ paper question, CLI, DOCX report and figures (Project 2)
-datasets/scripts/    reproducible real-data fetch/normalize/graph-view scripts
-docs/                PROGRESS, REVIEW, DECISIONS, TEST_MATRIX, DATA_PROVENANCE,
-                     PAPER_REPRODUCTION, DEMO, DELIVERY_CHECKLIST, design/
-artifacts/evidence/  small curated sanitized manifests
-.sciflow/runtime/    ignored full logs, raw data, artifacts
+projects/explorer/   FastAPI backend + static conversational frontend (Project 1)
+projects/reproduction/  paper question, deterministic CLI report, figures, Word report (Project 2)
+datasets/            fetch/sample scripts, metadata scope notes, real derived data (gitignored)
+scripts/             reproduction, consistency, security audit, WebKit scenario evidence, design figures
+docs/                progress, review, decisions, test matrix, provenance, reproduction, UX, design figures
+artifacts/evidence/  curated sanitized evidence (manifests, summaries, screenshots, interaction JSON)
+.sciflow/runtime/    ignored full logs, raw data, artifact store
 ```
 
 ## Documentation index
 
-- `docs/PROGRESS.md` — T0/deadline, stage results, elapsed/remaining
-- `docs/REVIEW.md` — R0–R3 immutable commits and human review state
-- `docs/DECISIONS.md` — ADR-001..005 (architecture, fail-closed sandbox, LLM blocker, safe computation)
-- `docs/TEST_MATRIX.md` — PASS/FAIL/PARTIAL/BLOCKED/NOT_RUN with exact commands
-- `docs/DATA_PROVENANCE.md` — real sources, filters, sampling, hashes, bias
-- `docs/PAPER_REPRODUCTION.md` — methods, matched/different definitions, results, limits
-- `docs/DEMO.md` — ≤5-minute walkthrough scripts (videos pending user recording)
-- `docs/DELIVERY_CHECKLIST.md` — actual delivery state and remaining manual actions
+- `docs/FINAL_DELIVERY_CHECK.md` — original Coding / Design Test requirements audited item by item with gaps
+- `docs/DELIVERY_CHECKLIST.md` — delivery status (repos, figures, reports, videos, links)
+- `docs/PROGRESS.md` — full stage history P00–P16 and Final Delivery
+- `docs/REVIEW.md` — R0–R4 snapshots, REV-001..REV-006 corrections, human review state
+- `docs/TEST_MATRIX.md` — every verified check with exact command + evidence
+- `docs/DATA_PROVENANCE.md` — real data sources, filters, sampling, hashes, bias
+- `docs/PAPER_REPRODUCTION.md` — Project 2 methods, results, comparison, limitations
+- `docs/REV005_SCISCINET_AGENT_REPRODUCTION.md` — final Agent-driven reproduction report + rejected-run history
+- `docs/REV003_THREE_VIZ.md` — three required visualization classes (bar, force network, HEB)
+- `docs/REV004_GENERALITY_FOLLOWUP.md` — held-out heatmap and follow-up generality
+- `docs/UX_WORKSPACE_REFACTOR.md` — conversational workspace acceptance A–F + Final Delivery UI verification
+- `docs/REV006_CODE_SECURITY_AUDIT.md` — code review and security boundaries
+- `docs/DEMO.md` — ≤5-minute demo scripts per project (videos not recorded)
+- `projects/explorer/README.md` — Project 1 run instructions and design
+- `projects/reproduction/README.md` — Project 2 run instructions and results
+- `datasets/README.md` — dataset scripts and scope metadata
 
-Governance: `AGENTS.md` and `SCIFLOW_DEVELOPMENT_PLAN.md`.
+## Known limitations
+
+- **Remote submission pending:** GitHub repositories, hosted figure/report links, demo videos and the email to Yifang are not created/sent (require explicit user review and authorization).
+- **Demo videos:** not recorded (`NOT_RUN`); second-by-second scripts are in `docs/DEMO.md`.
+- **`BLOCKER-SANDBOX`:** no verified OS/container isolation; arbitrary generated Python (`code.execute_untrusted`) is fail-closed `SANDBOX_UNAVAILABLE`. SQL is validated read-only with DuckDB external access locked; HTML/SVG/JS renders inside a CSP-hardened `sandbox="allow-scripts"` iframe. These are defense-in-depth, not a formal sandbox.
+- **Text-only follow-ups:** visualization follow-ups PASS; a text-only follow-up (`e81c7f66…`) is `PARTIAL` because the evaluator runs before the Reporter and plan `report` steps are skipped.
+- **Scientific scope:** SciSciNet byte-range sample is deterministic, not a uniform random sample; `Disruption` is precomputed, not recomputed; results are descriptive/correlational (partial replication), not causal.
+- **Local backend:** loopback-only, no authentication/CSRF; artifact hashes are local manifests, not signatures.
+- **Human review:** R0–R4 and REV-* remain `HUMAN_REVIEW_PENDING`.

@@ -1,14 +1,23 @@
 # Real LLM End-to-End & Chart Interaction Evidence
 
-> Generated from live runs on 2026-12-23. No simulated LLM outputs. Human review gates remain HUMAN_REVIEW_PENDING.
+> Started from live runs on 2026-12-23 (P08/P11) and updated 2026-12-25 for the Final Delivery state. No simulated LLM outputs are reported as real; unit tests use a separately labeled mock provider. Human review gates remain `HUMAN_REVIEW_PENDING`.
 
 ## Configuration (secret-free summary)
 
 - `.env` (gitignored, never committed): `SCIFLOW_LLM_BASE_URL=https://api.deepseek.com/v1`, `SCIFLOW_LLM_MODEL=deepseek-flash` (simplest available model; `deepseek-chat` alias resolves to it), `SCIFLOW_LLM_REASONING_EFFORT=none`, `SCIFLOW_MAX_RETRIES=3`, `SCIFLOW_SANDBOX_MODE=fail_closed`.
 - `GET /health` exposes only `redacted_summary()`; no API key appears in event logs, run states, evidence JSON, or Git history.
-- Engineering fixes required by real provider behavior: `reasoning_effort` passthrough (reasoning tokens otherwise exhausted `max_tokens` before content), balanced-brace `parse_json_object` (tolerates trailing text/fences), `SCIFLOW_MAX_RETRIES` config, higher viz token budget.
+- Engineering fixes required by real provider behavior: `reasoning_effort` passthrough (reasoning tokens otherwise exhausted `max_tokens` before content), balanced-brace `parse_json_object` (tolerates trailing text/fences), `SCIFLOW_MAX_RETRIES` config, higher viz token budget; later `planner-v6` / `roles-v9` prompt updates and in-loop `BAD_ROLE_OUTPUT` revision.
 
-## Project 1 — two real LLM runs via live API
+## Final verified real-LLM evidence (authoritative for delivery)
+
+| Scope | Run(s) | Status / evidence |
+|---|---|---|
+| Project 1 three required visualizations + held-out | Q1 `59f5200a…` bar/line chart; Q2 `e34daa9b…` force network (150 nodes/449 edges); Q3 `3b669759…` hierarchical edge bundling (exact reuse 150/449 + 158 hierarchy links); heatmap `8c4e853a…` + follow-up `8119958e…` | All PASS (evaluator pass); real WebKit `interaction_pass=true`; `docs/REV003_THREE_VIZ.md`, `docs/REV004_GENERALITY_FOLLOWUP.md` |
+| Project 1 chat UI, history, multi-turn, refresh | base `7a184de3…`; visualization follow-up `9b8b03f9…` PASS (new viz `ae20e1d7…`); text-only follow-up `e81c7f66…` PARTIAL (documented) | `docs/UX_WORKSPACE_REFACTOR.md` §6, `artifacts/evidence/ux/final/final_ui_verification_evidence.json` |
+| Project 2 Agent-driven reproduction | final `7a184de3-2126-4995-965d-b978c7f94790` PASS / evaluator pass; viz `c046cc25…`; independent recomputation `overall_pass=true` | `docs/REV005_SCISCINET_AGENT_REPRODUCTION.md`, `artifacts/evidence/rev005_agent_reproduction_evidence.json`, `rev005_report_query_consistency.json`, `rev005_repro_viz_v4_interaction.json/.png` |
+| Security / code audit | 8 real runs analyzed (7 distinct capability sequences / 11 distinct SQL / 8 distinct viz hashes) | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json` |
+
+## Historical record — P11 real-LLM smoke & browser interaction (2026-12-23)
 
 | Item | Run 1 (base) | Run 2 (follow-up, lineage) |
 |---|---|---|
@@ -18,41 +27,31 @@
 | real LLM calls | 6 started / 6 finished | 7 started / 7 finished |
 | models | deepseek-flash | deepseek-flash |
 | completed steps | s1_inspect, s2_aggregate, s3_publish_viz | s1_inspect, s2_query, s3_viz, s4_verify |
-| viz artifact | `3c11cbc1-4759-4377-b1a2-68ac00a9c855` (SHA256 `4fddf462f9cf4d50…`, 302045 B) | `961dd2d0-3202-44c9-89ec-4b91be0fb38a` (SHA256 `e88919593962493e…`, 289407 B) |
+| viz artifact | `3c11cbc1-4759-4377-b1a2-68ac00a9c855` (302,045 B) | `961dd2d0-3202-44c9-89ec-4b91be0fb38a` (289,407 B) |
 
-- Full trace: `artifacts/evidence/real_llm_e2e_evidence.json` (every event, usage record, evaluator decision, artifact manifest).
-- Run 1 evaluator uncertainty recorded honestly: `Annual counts are uniformly 120 for every year 2015-2022, which is suspicious for a real dataset and may indicate a capped/sampled query or a synthetic fixture; the query_result preview does not show a 'top' section, so top-concept ranking appears to be derived from the matrix section. Semantic correctness of the underlying data could not be independently verified from the artifacts alone.` (annual counts are uniformly 120 by design of the stratified 120/year sample).
+- Full trace: `artifacts/evidence/real_llm_e2e_evidence.json`.
+- Run 1 evaluator uncertainty is recorded honestly: annual counts are uniformly 120 per year because of the stratified 120/year sample, and the evaluator flagged that the underlying data semantics could not be verified from artifacts alone. REV-002 added `publication_year_totals` with complete annual counts (30,381 works; 23,884 journal articles) and runtime dataset-scope notes.
+- Historical real-browser interaction (script `scripts/verify_visual_interaction.swift`): run 1 chart `interaction_pass=true` (hover `g.bar`, tooltip `2015 Publications: 120`, chip filter click, screenshot `artifacts/evidence/webkit/run1_chart.png`), run 2 chart `interaction_pass=true` (hover `rect.hit`, tooltip with avg/median/total citations, chip click, screenshot `run2_chart.png`; 0 external URLs).
 
-## Real browser chart interaction evidence (macOS WebKit / WKWebView)
+## Historical record — P08 Project 2 dynamic LLM path (2026-12-23)
 
-Script: `scripts/verify_visual_interaction.swift`. Loads the actual CSP-protected artifact HTML in a real WebKit engine, dispatches genuine DOM mouse/click events, captures tooltip text, before/after class-state diff, and a WKWebView snapshot PNG.
-
-| Evidence | Run 1 chart | Run 2 chart |
-|---|---|---|
-| interaction_pass | `true` | `true` |
-| external URLs | 0 | 0 |
-| hover target | `dispatch:mouseover:g.bar` | `dispatch:mouseover:rect.hit` |
-| tooltip text captured | `2015Publications: 120` | `2015Avg citations: 46.28Median: 20.0Total citations: 5,554Works: 120` |
-| filter click target | `dispatch:click:span.chip.off` | `dispatch:click:div.chip` |
-| state_before → state_after changed | `true` | `true` |
-| screenshot | `artifacts/evidence/webkit/run1_chart.png` (399361 B) | `artifacts/evidence/webkit/run2_chart.png` (237953 B) |
-
-## Project 2 — dynamic LLM path on shared harness
-
-- `projects/reproduction/cli/reproduce.py` with credentials configured executed Harness run `ed3f6cc3-765e-46d0-a657-8bb7a2e203b5` (`deepseek-flash`), status `PARTIAL`: all 4 plan steps completed with no unrecovered error; evaluator conservatively returned `revise` (share-definition mismatch / viz internals not verified by the evaluator). The separately labeled deterministic secondary analysis (70,303 real SciSciNet rows) remains the authoritative report in `projects/reproduction/output/report.docx`.
+- `projects/reproduction/cli/reproduce.py` with credentials configured executed Harness run `ed3f6cc3-765e-46d0-a657-8bb7a2e203b5` (`deepseek-flash`), status `PARTIAL`: all 4 plan steps completed with no unrecovered error, but the evaluator conservatively returned `revise` (share-definition mismatch / viz internals not verified).
+- That P08 run predates the Final Delivery generic harness fixes; the **final Agent-driven reproduction run is `7a184de3-2126-4995-965d-b978c7f94790` PASS** (see table above and `docs/REV005_SCISCINET_AGENT_REPRODUCTION.md`). `projects/reproduction/output/report.docx` remains the separately labeled deterministic baseline report.
 
 ## Reproduction commands
 
 ```bash
 .venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765
 .venv/bin/python scripts/real_llm_e2e.py
+.venv/bin/python scripts/rev005_agent_reproduction.py
+.venv/bin/python scripts/rev005_report_consistency.py --out artifacts/evidence/rev005_report_query_consistency.json
 swift scripts/verify_visual_interaction.swift <viz.html> <chart.png> <interaction.json> <run_id>
 .venv/bin/python projects/reproduction/cli/reproduce.py
 ```
 
 ## Still unresolved
 
-- BLOCKER-SANDBOX: no container/OS isolation; `code.execute_untrusted` remains fail-closed (ADR-002).
-- Demo videos ≤5 min each: NOT_RUN (no screen recording performed); only `docs/DEMO.md` scripts.
-- Remote repositories, email, and application submission: NOT_RUN / NOT AUTHORIZED pending human review.
-- R0–R3 human review gates: HUMAN_REVIEW_PENDING (Agent verification is not human approval).
+- `BLOCKER-SANDBOX`: no container/OS isolation; `code.execute_untrusted` remains fail-closed `SANDBOX_UNAVAILABLE` (ADR-002).
+- Demo videos ≤5 min each: `NOT_RUN` (no screen recording performed); scripts in `docs/DEMO.md`.
+- Remote repositories, demo video links, hosted Design Test links, email and application submission: `NOT_RUN / NOT AUTHORIZED` pending human review.
+- R0–R4 and REV-* human review gates: `HUMAN_REVIEW_PENDING` (Agent verification is not human approval).
