@@ -124,3 +124,25 @@ swift scripts/verify_visual_interaction.swift <artifact.html> <out.png> <out.jso
 # key evidence
 cat artifacts/evidence/ux/acceptance_evidence.json
 ```
+
+## 6. Final Delivery verification (agent verification — human state unchanged)
+
+Re-ran the Web UI checks on the final code (`dfe29d2`, backend restarted with current `planner-v6` / `roles-v9` code on 127.0.0.1:8765) using real WebKit `WKWebView` (`scripts/wk_scenario.swift`, 1440×900), real DeepSeek `deepseek-flash`, and the final SciSciNet session `rev005-6aa173b7` (base run `7a184de3…`, artifact `c046cc25…`). Evidence: `artifacts/evidence/ux/final/final_ui_verification_evidence.json`, scenario JSON/results and screenshots under `artifacts/evidence/ux/final/`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| A. Chat workspace restore from URL (`?session=…&run=…&artifact=…`): session selector 23 options, 1/1 messages, 4,126-char report, PASS/hash-verified header, iframe `/artifacts/c046cc25…?view=fit` 874×500 `sandbox="allow-scripts"`, history `37 saved · 1 in this conversation` | PASS | `final_A_chat_restore.png`, `scenario_1_results.json` |
+| B. Saved history artifact opened from gallery (cross-session `f6dcde8d…` in `b8a302ca…`, then back to `c046cc25…`): session select/URL/messages/viz updated, active card tracked; event ledger unchanged `llm.call_started` 302→302, `run.submitted` 30→30, `tool.execution_started` 238→238; session run counts unchanged (rev005 1, b8a 6) → no LLM call | PASS | `final_B_history_artifact.png`, `scenario_1_results.json` |
+| C. Refresh recovery (fresh WKWebView on synced URL): identical session/run/artifact, 1/1 messages, 4,126 report chars, PASS hash-verified iframe 874×500, history state; clicking `Reload chart` recreated the iframe with no LLM call | PASS | `final_C_after_refresh.png`, `scenario_2_results.json` |
+| D1. Multi-turn explicit `Continue from this result` with a text-only prompt: chip/hint `Follow-up mode…`, run `e81c7f66…` created with `parent_run_id=7a184de3…`, `prior_artifact_ids=[c046cc25…]`, lineage note shown, 4 LLM calls / 2 tools, UI live-updated to 2 agent messages, chip cleared; evaluator `revise` → **PARTIAL** | PARTIAL (honest) | `final_D_multiturn.png`, `scenario_3_results.json` |
+| D2. Multi-turn `Continue from this result` with a visualization follow-up: run `9b8b03f9…` **PASS** / evaluator `pass`, `parent_run_id=7a184de3…`, prior `c046cc25…`, plan `dataset_query`→`viz_publish`, 5 LLM calls / 3 tools (`planner-v6`, `roles-v9`), new viz `ae20e1d7…` (287,711 B, hash verified) rendered in stage (iframe 874×500), lineage note shown, 3 messages, history `38 saved · 2 in this conversation` | PASS | `final_E_multiturn_viz.png`, `scenario_4_results.json` |
+| D3. Refresh after multi-turn (fresh WKWebView on synced URL): 3 runs restored PASS/PARTIAL/PASS, 3 user + 3 agent messages, both lineage notes, latest run `9b8b03f9…` selected with `ae20e1d7…` iframe rendered, `hash verified` | PASS | `final_F_after_multiturn_refresh.png`, `scenario_5_results.json` |
+
+**Honest limitation (not fixed in Final Delivery):** the text-only follow-up D1 ends `PARTIAL` (`evaluator revise`). The planner emitted `artifact_inspect` + a `report` step; the harness skips plan `report` steps in the execution loop and only runs its own Reporter after evaluation, so the pre-report evaluator had no new report/extract artifact to assess even though the chat UI displays the reporter summary. The UI labels that run `PARTIAL` with no visualization and preserves all earlier history. Visualization follow-ups (D2) work end-to-end. Other limits: refresh was verified by loading the synced URL in a fresh WKWebView (equivalent to reload); the sandboxed iframe is probed via element attributes and verified visually from snapshots; base artifact interaction was separately verified in `rev005_repro_viz_v4_interaction.json`; local backend remains unauthenticated loopback; `BLOCKER-SANDBOX` unchanged.
+
+```bash
+.venv/bin/python -m uvicorn projects.explorer.backend.app:app --host 127.0.0.1 --port 8765
+swift scripts/wk_scenario.swift "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f" \
+  artifacts/evidence/ux/final/scenario_1_restore_history.json artifacts/evidence/ux/final/scenario_1_results.json 1440 900
+cat artifacts/evidence/ux/final/final_ui_verification_evidence.json
+```

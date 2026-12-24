@@ -1,0 +1,63 @@
+[
+ {
+  "op": "waitFor",
+  "name": "D_ready",
+  "timeout": 40,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && document.querySelectorAll('#messages .msg-agent').length>=1;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.2
+ },
+ {
+  "op": "eval",
+  "name": "D_click_continue",
+  "js": "(function(){var b=document.getElementById('viz-continue'); if(!b||b.hidden) return JSON.stringify({clicked:false, hidden: !b||b.hidden}); b.click(); var chip=document.getElementById('continue-chip'); return JSON.stringify({clicked:true, chipHidden: chip.hidden, chipText: (chip.textContent||'').trim(), hint: document.getElementById('composer-hint').textContent});})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 0.6
+ },
+ {
+  "op": "eval",
+  "name": "D_fill_and_send",
+  "js": "(function(){var input=document.getElementById('composer-input'); input.value=\"Using the same saved SciSciNet result you just produced, state in 2-3 sentences the main conclusion about how team size relates to disruption and citations. Use exact numbers from the prior result and do not create a new visualization.\"; input.dispatchEvent(new Event('input',{bubbles:true})); window.__mt={count:0,status:null,lastRunId:null,parent:null,prior:null,vizCount:0,error:null,polls:0}; var poll=function(){ fetch('/sessions/rev005-6aa173b7',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ window.__mt.count=d.runs.length; var last=d.runs[d.runs.length-1]; window.__mt.lastRunId=last.run_id; window.__mt.status=last.status; window.__mt.parent=last.parent_run_id; window.__mt.prior=last.prior_artifact_ids; window.__mt.vizCount=(last.visualizations||[]).length; window.__mt.polls++; }).catch(function(e){window.__mt.error=String(e);}); }; window.__mtTimer=setInterval(poll,1500); poll(); var beforeCount=document.querySelectorAll('#messages .msg-agent').length; document.getElementById('composer-send').click(); var hint=document.getElementById('composer-hint').textContent; var chipHidden=document.getElementById('continue-chip').hidden; return JSON.stringify({beforeAgentMsgs: beforeCount, hintAfterClick: hint, chipCleared: chipHidden, dataset: document.getElementById('dataset').value});})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 2.0
+ },
+ {
+  "op": "eval",
+  "name": "D_after_send_probe",
+  "js": "JSON.stringify({poll: window.__mt, agentMsgs: document.querySelectorAll('#messages .msg-agent').length, progressLines: document.querySelectorAll('#messages .progress-line').length, sendDisabled: document.getElementById('composer-send').disabled, hint: document.getElementById('composer-hint').textContent})"
+ },
+ {
+  "op": "waitFor",
+  "name": "D_followup_finished",
+  "timeout": 420,
+  "interval": 2.0,
+  "js": "(function(){return !!(window.__mt && window.__mt.count>=2 && window.__mt.status && window.__mt.status!=='RUNNING');})()"
+ },
+ {
+  "op": "waitFor",
+  "name": "D_ui_updated",
+  "timeout": 40,
+  "interval": 0.8,
+  "js": "(function(){return document.querySelectorAll('#messages .msg-agent').length>=2 && document.body.dataset.runId===window.__mt.lastRunId;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 2.5
+ },
+ {
+  "op": "eval",
+  "name": "D_probe",
+  "js": "(function(){var agents=document.querySelectorAll('#messages .msg-agent'); var last=agents[agents.length-1]; var rep=last?last.querySelector('.msg-report'):null; var frame=document.querySelector('#viz-frame iframe#viz-iframe'); return JSON.stringify({href: location.href, body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId}, poll: window.__mt, agentMsgs: agents.length, userMsgs: document.querySelectorAll('#messages .msg-user').length, lastAgentRun: last?last.dataset.run:null, lastAgentStatus: last&&last.querySelector('.status-pill')?last.querySelector('.status-pill').textContent:null, lastAgentHead: last?last.querySelector('.msg-head').textContent.trim().slice(0,240):null, lastReportHead: rep?rep.textContent.trim().slice(0,600):null, lastLineageNote: last&&last.querySelector('.lineage-note')?last.querySelector('.lineage-note').textContent.trim():null, lastActions: last?Array.from(last.querySelectorAll('.msg-actions .link-btn')).map(function(b){return b.textContent.trim();}):[], stage: {title: document.getElementById('viz-title').textContent, kicker: document.getElementById('viz-kicker').textContent, badge: document.getElementById('viz-status-badge').textContent, meta: document.getElementById('viz-meta').textContent, iframeSrc: frame?frame.getAttribute('src'):null, stageStateText: (document.querySelector('#viz-frame .stage-state')||{}).textContent?document.querySelector('#viz-frame .stage-state').textContent.trim().slice(0,300):null}, historyCount: document.getElementById('history-count').textContent, chipHidden: document.getElementById('continue-chip').hidden, hint: document.getElementById('composer-hint').textContent, sendDisabled: document.getElementById('composer-send').disabled});})()"
+ },
+ {
+  "op": "snapshot",
+  "path": "artifacts/evidence/ux/final/final_D_multiturn.png"
+ }
+]

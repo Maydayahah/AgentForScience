@@ -1,0 +1,68 @@
+[
+ {
+  "op": "waitFor",
+  "name": "initial_restore_ready",
+  "timeout": 40,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && document.querySelectorAll('#messages .msg-agent').length>=1 && (document.getElementById('viz-title').textContent||'').indexOf('Team Size')>=0;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.5
+ },
+ {
+  "op": "eval",
+  "name": "A_probe",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelect: {value: document.getElementById('session-select').value, options: document.getElementById('session-select').options.length},\n  health: document.getElementById('health').textContent,\n  llmBadge: document.getElementById('llm-badge').textContent,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  reportHead: ((document.querySelector('#messages .msg-report')||{}).textContent||'').trim().slice(0,260),\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    kicker: document.getElementById('viz-kicker').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('src') : null,\n    iframeSandbox: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('sandbox') : null,\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})(),\n    stageBox: (function(){var r=document.getElementById('viz-frame').getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, cards: document.querySelectorAll('#viz-history .gallery-card').length, active: (document.querySelector('#viz-history .gallery-card.active')||{}).dataset ? document.querySelector('#viz-history .gallery-card.active').dataset.artifact : null, note: document.getElementById('history-note').textContent},\n  continueChipHidden: document.getElementById('continue-chip').hidden,\n  resources: performance.getEntriesByType('resource').map(function(e){return e.name.replace(location.origin,'');}).filter(function(u){return u.indexOf('/artifacts/')>=0 || u.indexOf('/runs')>=0 || u.indexOf('/sessions')>=0;})\n})"
+ },
+ {
+  "op": "snapshot",
+  "path": "artifacts/evidence/ux/final/final_A_chat_restore.png"
+ },
+ {
+  "op": "eval",
+  "name": "B_click_other_saved_artifact",
+  "js": "(function(){var card=document.querySelector('#viz-history .gallery-card[data-artifact=\"f6dcde8d-e3ff-4313-8116-48ec2d5dc9da\"]'); if(!card) return JSON.stringify({clicked:false}); card.click(); return JSON.stringify({clicked:true, beforeTitle: document.getElementById('viz-title').textContent});})()"
+ },
+ {
+  "op": "waitFor",
+  "name": "B_other_loaded",
+  "timeout": 20,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && f.getAttribute('src').indexOf('f6dcde8d')>=0 && document.getElementById('viz-title').textContent.indexOf('East China Normal')>=0;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.5
+ },
+ {
+  "op": "eval",
+  "name": "B_probe_other",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelect: {value: document.getElementById('session-select').value, options: document.getElementById('session-select').options.length},\n  health: document.getElementById('health').textContent,\n  llmBadge: document.getElementById('llm-badge').textContent,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  reportHead: ((document.querySelector('#messages .msg-report')||{}).textContent||'').trim().slice(0,260),\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    kicker: document.getElementById('viz-kicker').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('src') : null,\n    iframeSandbox: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('sandbox') : null,\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})(),\n    stageBox: (function(){var r=document.getElementById('viz-frame').getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, cards: document.querySelectorAll('#viz-history .gallery-card').length, active: (document.querySelector('#viz-history .gallery-card.active')||{}).dataset ? document.querySelector('#viz-history .gallery-card.active').dataset.artifact : null, note: document.getElementById('history-note').textContent},\n  continueChipHidden: document.getElementById('continue-chip').hidden,\n  resources: performance.getEntriesByType('resource').map(function(e){return e.name.replace(location.origin,'');}).filter(function(u){return u.indexOf('/artifacts/')>=0 || u.indexOf('/runs')>=0 || u.indexOf('/sessions')>=0;})\n})"
+ },
+ {
+  "op": "snapshot",
+  "path": "artifacts/evidence/ux/final/final_B_history_artifact.png"
+ },
+ {
+  "op": "eval",
+  "name": "B_back_click",
+  "js": "(function(){var card=document.querySelector('#viz-history .gallery-card[data-artifact=\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"]'); if(!card) return JSON.stringify({clicked:false}); card.click(); return JSON.stringify({clicked:true});})()"
+ },
+ {
+  "op": "waitFor",
+  "name": "B_back_loaded",
+  "timeout": 20,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && f.getAttribute('src').indexOf('c046cc25')>=0 && document.getElementById('viz-title').textContent.indexOf('Team Size')>=0;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.5
+ },
+ {
+  "op": "eval",
+  "name": "B_probe_back",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelect: {value: document.getElementById('session-select').value, options: document.getElementById('session-select').options.length},\n  health: document.getElementById('health').textContent,\n  llmBadge: document.getElementById('llm-badge').textContent,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  reportHead: ((document.querySelector('#messages .msg-report')||{}).textContent||'').trim().slice(0,260),\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    kicker: document.getElementById('viz-kicker').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('src') : null,\n    iframeSandbox: (document.querySelector('#viz-frame iframe#viz-iframe')||{}).getAttribute ? document.querySelector('#viz-frame iframe#viz-iframe').getAttribute('sandbox') : null,\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})(),\n    stageBox: (function(){var r=document.getElementById('viz-frame').getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, cards: document.querySelectorAll('#viz-history .gallery-card').length, active: (document.querySelector('#viz-history .gallery-card.active')||{}).dataset ? document.querySelector('#viz-history .gallery-card.active').dataset.artifact : null, note: document.getElementById('history-note').textContent},\n  continueChipHidden: document.getElementById('continue-chip').hidden,\n  resources: performance.getEntriesByType('resource').map(function(e){return e.name.replace(location.origin,'');}).filter(function(u){return u.indexOf('/artifacts/')>=0 || u.indexOf('/runs')>=0 || u.indexOf('/sessions')>=0;})\n})"
+ }
+]

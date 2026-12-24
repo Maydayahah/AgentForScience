@@ -1,0 +1,22 @@
+[
+ {
+  "op": "waitFor",
+  "name": "F_ready",
+  "timeout": 40,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && document.querySelectorAll('#messages .msg-agent').length>=3 && document.getElementById('viz-title').textContent.indexOf('Small')>=0;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.5
+ },
+ {
+  "op": "eval",
+  "name": "F_probe_after_refresh",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelectValue: document.getElementById('session-select').value,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  agentRuns: Array.from(document.querySelectorAll('#messages .msg-agent')).map(function(m){var p=m.querySelector('.status-pill'); return {run: m.dataset.run, status: p?p.textContent:null};}),\n  lineageNotes: Array.from(document.querySelectorAll('#messages .lineage-note')).map(function(n){return n.textContent.trim();}),\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{getAttribute:function(){return null;}}).getAttribute('src'),\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, active: (document.querySelector('#viz-history .gallery-card.active')||{dataset:{}}).dataset.artifact || null},\n  continueChipHidden: document.getElementById('continue-chip').hidden\n})"
+ },
+ {
+  "op": "snapshot",
+  "path": "artifacts/evidence/ux/final/final_F_after_multiturn_refresh.png"
+ }
+]

@@ -1,0 +1,41 @@
+{
+  "results" : [
+    {
+      "name" : "refresh_restore_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "C_refresh_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"artifact\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"},\"sessionSelectValue\":\"rev005-6aa173b7\",\"messages\":{\"user\":1,\"agent\":1},\"reportChars\":4126,\"viz\":{\"title\":\"Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)\",\"badge\":\"PASS\",\"meta\":\"run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified\",\"iframeSrc\":\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"iframeBox\":{\"w\":874,\"h\":500}},\"history\":{\"count\":\"37 saved · 1 in this conversation\",\"active\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"}}"
+    },
+    {
+      "bytes" : 915426,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_C_after_refresh.png"
+    },
+    {
+      "name" : "C_click_reload_stage",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true}"
+    },
+    {
+      "name" : "C_reload_iframe_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "C_after_stage_reload_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"artifact\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"},\"sessionSelectValue\":\"rev005-6aa173b7\",\"messages\":{\"user\":1,\"agent\":1},\"reportChars\":4126,\"viz\":{\"title\":\"Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)\",\"badge\":\"PASS\",\"meta\":\"run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified\",\"iframeSrc\":\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"iframeBox\":{\"w\":874,\"h\":500}},\"history\":{\"count\":\"37 saved · 1 in this conversation\",\"active\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"}}"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f"
+}

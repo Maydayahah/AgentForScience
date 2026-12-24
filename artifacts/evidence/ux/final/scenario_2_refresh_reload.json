@@ -1,0 +1,43 @@
+[
+ {
+  "op": "waitFor",
+  "name": "refresh_restore_ready",
+  "timeout": 40,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && document.querySelectorAll('#messages .msg-agent').length>=1 && (document.getElementById('viz-title').textContent||'').indexOf('Team Size')>=0;})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 1.5
+ },
+ {
+  "op": "eval",
+  "name": "C_refresh_probe",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelectValue: document.getElementById('session-select').value,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  reportChars: ((document.querySelector('#messages .msg-report')||{}).textContent||'').trim().length,\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{getAttribute:function(){return null;}}).getAttribute('src'),\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, active: (document.querySelector('#viz-history .gallery-card.active')||{dataset:{}}).dataset.artifact || null}\n})"
+ },
+ {
+  "op": "snapshot",
+  "path": "artifacts/evidence/ux/final/final_C_after_refresh.png"
+ },
+ {
+  "op": "eval",
+  "name": "C_click_reload_stage",
+  "js": "(function(){var b=document.getElementById('viz-reload'); if(!b) return JSON.stringify({clicked:false}); b.click(); return JSON.stringify({clicked:true});})()"
+ },
+ {
+  "op": "wait",
+  "seconds": 2.0
+ },
+ {
+  "op": "waitFor",
+  "name": "C_reload_iframe_ready",
+  "timeout": 15,
+  "interval": 0.4,
+  "js": "(function(){var f=document.querySelector('#viz-frame iframe#viz-iframe'); return !!f && f.getAttribute('src').indexOf('c046cc25')>=0;})()"
+ },
+ {
+  "op": "eval",
+  "name": "C_after_stage_reload_probe",
+  "js": "JSON.stringify({\n  href: location.href,\n  body: {session: document.body.dataset.sessionId, run: document.body.dataset.runId, artifact: document.body.dataset.artifactId},\n  sessionSelectValue: document.getElementById('session-select').value,\n  messages: {user: document.querySelectorAll('#messages .msg-user').length, agent: document.querySelectorAll('#messages .msg-agent').length},\n  reportChars: ((document.querySelector('#messages .msg-report')||{}).textContent||'').trim().length,\n  viz: {\n    title: document.getElementById('viz-title').textContent,\n    badge: document.getElementById('viz-status-badge').textContent,\n    meta: document.getElementById('viz-meta').textContent,\n    iframeSrc: (document.querySelector('#viz-frame iframe#viz-iframe')||{getAttribute:function(){return null;}}).getAttribute('src'),\n    iframeBox: (function(){var el=document.querySelector('#viz-frame iframe#viz-iframe'); if(!el) return null; var r=el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)};})()\n  },\n  history: {count: document.getElementById('history-count').textContent, active: (document.querySelector('#viz-history .gallery-card.active')||{dataset:{}}).dataset.artifact || null}\n})"
+ }
+]

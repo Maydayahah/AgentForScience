@@ -59,6 +59,17 @@
 - F: interaction verification `pass` for all three chart types; no horizontal overflow at 1440/1280/960; `pytest tests` 25 passed (API + security suite included).
 - Honest limits: run 1 PARTIAL = evaluator `revise` (uncertainty), run 5 was an honest proxy PASS, run 6 still records `MISSING_ROWS` (new `CAPABILITY_TOOL_MISMATCH` added afterwards); fit shim scales very tall charts small; follow-up data-parent attribution (`83c39aa1`) vs current-run query (`805e696c`) not auto-verified; `BLOCKER-SANDBOX` unchanged.
 
+### REV-UX Final Delivery verification summary (agent verification — human state unchanged)
+
+- Deliverables: `artifacts/evidence/ux/final/final_ui_verification_evidence.json`, 5 scenario/result pairs and 6 WebKit screenshots (`final_A_chat_restore.png`, `final_B_history_artifact.png`, `final_C_after_refresh.png`, `final_D_multiturn.png`, `final_E_multiturn_viz.png`, `final_F_after_multiturn_refresh.png`); doc `docs/UX_WORKSPACE_REFACTOR.md` §6; test matrix `T-FINAL-UI-01..06`.
+- Environment: backend restarted on 127.0.0.1:8765 with final code (`dfe29d2`, `planner-v6`/`roles-v9`), real DeepSeek `deepseek-flash`, real WebKit WKWebView 1440×900, session `rev005-6aa173b7`.
+- A/C: URL restore and refresh restore identical state for run `7a184de3…` + artifact `c046cc25…` (1/1 messages, 4,126-char report, PASS, hash verified, iframe `/artifacts/c046cc25…?view=fit` 874×500 `sandbox=allow-scripts`, history 37 saved · 1 in conversation); `Reload chart` re-created iframe with no LLM call.
+- B: opening saved history artifacts (cross-session `f6dcde8d…` in `b8a302ca…`, then back) updated session/URL/messages/stage/gallery with **zero** LLM/run/tool delta (`llm.call_started` 302→302, `run.submitted` 30→30, `tool.execution_started` 238→238; session run counts unchanged).
+- D1: explicit `Continue from this result` text-only follow-up `e81c7f66…` recorded `parent_run_id=7a184de3…`, `prior_artifact_ids=[c046cc25…]`, lineage note and live UI update, but ended **PARTIAL** (evaluator `revise`): planner emitted `artifact_inspect` + `report`; harness skips plan `report` steps and evaluates before the Reporter, so the evaluator saw no new deliverable artifact. Honest limitation, not patched in Final Delivery.
+- D2: visualization follow-up `9b8b03f9…` **PASS** / evaluator `pass`: plan `dataset_query`→`viz_publish`, 5 LLM calls / 3 tools, `parent_run_id=7a184de3…`, prior `c046cc25…`, new viz `ae20e1d7…` (287,711 B, hash verified) rendered in stage (874×500), lineage note shown, history `38 saved · 2 in this conversation`.
+- D3: refresh after multi-turn restored 3 runs (PASS/PARTIAL/PASS), 3 user + 3 agent messages, both lineage notes, latest run `9b8b03f9…` selected with `ae20e1d7…` rendered.
+- Ledger delta across all checks: +9 LLM calls, +2 run.submitted, +5 tool executions — exclusively from the two explicitly submitted follow-ups. Limits: text-only follow-up PARTIAL; refresh verified via fresh WKWebView load of synced URL; iframe probed via attributes + visual snapshots; local backend unauthenticated loopback; `BLOCKER-SANDBOX` unchanged. Human state remains `HUMAN_REVIEW_PENDING`.
+
 ## P00 baseline review (non-gate)
 
 - Commit: `aa8446c8040d02ca5e0cf60fab5117aea9c117cf` (`feat/sciflow-harness`, local only)

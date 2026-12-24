@@ -1,0 +1,612 @@
+{
+ "schema_version": "1.0",
+ "generated_utc": "2026-12-24T16:45:19Z",
+ "phase": "Final Delivery item 4 — Web UI verification (chat workspace, saved history artifacts, multi-turn, refresh recovery)",
+ "base_commit": "dfe29d2",
+ "browser": "macOS WebKit WKWebView via scripts/wk_scenario.swift (1440x900), real backend 127.0.0.1:8765, real DeepSeek deepseek-flash",
+ "backend": {
+  "restarted_with_latest_code": true,
+  "health": {
+   "status": "ok",
+   "sandbox_mode": "fail_closed",
+   "arbitrary_code_execution_enabled": false,
+   "browser_render_check": true,
+   "llm_model": "deepseek-flash"
+  },
+  "note": "The pre-existing uvicorn process was started before the REV-005 fixes and loaded stale in-memory state; it was stopped and restarted on 127.0.0.1:8765 with current code. Restart restore loaded session rev005-6aa173b7 and run 7a184de3 from persisted state."
+ },
+ "session_id": "rev005-6aa173b7",
+ "base_run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+ "base_artifact_id": "c046cc25-ea4a-4797-8526-8a56c9f4494f",
+ "checks": {
+  "A_chat_restore_from_url": {
+   "status": "PASS",
+   "probe": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "7a184de3-2126-4995-965d-b978c7f94790",
+     "artifact": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    },
+    "sessionSelect": {
+     "value": "rev005-6aa173b7",
+     "options": 23
+    },
+    "health": "LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓",
+    "llmBadge": "Real LLM active",
+    "messages": {
+     "user": 1,
+     "agent": 1
+    },
+    "reportHead": "Completed Analysis Summary — Partial Replication of Wu, Wang & Evans (2019)What was actually doneA partial independent replication / secondary analysis of precomputed disruption metrics was executed on a real SciSciNet v1 sample. The pipeline produced: a resea",
+    "viz": {
+     "title": "Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)",
+     "kicker": "Latest result",
+     "meta": "run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified",
+     "badge": "PASS",
+     "iframeSrc": "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "iframeSandbox": "allow-scripts",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     },
+     "stageBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "history": {
+     "count": "37 saved · 1 in this conversation",
+     "cards": 37,
+     "active": "c046cc25-ea4a-4797-8526-8a56c9f4494f",
+     "note": "Click any item to load its saved interactive artifact (no LLM call)."
+    },
+    "continueChipHidden": true,
+    "resources": [
+     "/sessions",
+     "/sessions/rev005-6aa173b7",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/events",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/artifacts",
+     "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit"
+    ]
+   },
+   "snapshot": "artifacts/evidence/ux/final/final_A_chat_restore.png"
+  },
+  "B_saved_history_artifact_no_llm": {
+   "status": "PASS",
+   "clicked": {
+    "clicked": true,
+    "beforeTitle": "Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)"
+   },
+   "other_probe": {
+    "href": "http://127.0.0.1:8765/?session=b8a302ca-9485-4b60-a67e-1b018573cf66&run=219aa288-67b9-4e7f-a752-fff15504e521&artifact=f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+    "body": {
+     "session": "b8a302ca-9485-4b60-a67e-1b018573cf66",
+     "run": "219aa288-67b9-4e7f-a752-fff15504e521",
+     "artifact": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da"
+    },
+    "sessionSelect": {
+     "value": "b8a302ca-9485-4b60-a67e-1b018573cf66",
+     "options": 23
+    },
+    "health": "LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓",
+    "llmBadge": "Real LLM active",
+    "messages": {
+     "user": 6,
+     "agent": 6
+    },
+    "reportHead": "Summary of Completed AnalysisWhat was requestedAn interactive bar chart of annual publication counts for East China Normal University (ECNU), 2015–2022, with the exact count labelled on each year.What was actually producedPipeline artifacts (in order):Request ",
+    "viz": {
+     "title": "East China Normal University — Annual Publications (2015-2022)",
+     "kicker": "Saved history result · not the latest run",
+     "meta": "run 219aa288-67b9-4e7f-a752-fff15504e521 · artifact f6dcde8d-e3ff-4313-8116-48ec2d5dc9da · 12月24日 17:37 · evaluator revise · hash verified",
+     "badge": "PARTIAL",
+     "iframeSrc": "/artifacts/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit",
+     "iframeSandbox": "allow-scripts",
+     "iframeBox": {
+      "w": 874,
+      "h": 484
+     },
+     "stageBox": {
+      "w": 874,
+      "h": 484
+     }
+    },
+    "history": {
+     "count": "37 saved · 5 in this conversation",
+     "cards": 37,
+     "active": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+     "note": "Click any item to load its saved interactive artifact (no LLM call)."
+    },
+    "continueChipHidden": true,
+    "resources": [
+     "/sessions",
+     "/sessions/rev005-6aa173b7",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/events",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/artifacts",
+     "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "/sessions/b8a302ca-9485-4b60-a67e-1b018573cf66",
+     "/runs/219aa288-67b9-4e7f-a752-fff15504e521/artifacts",
+     "/runs/219aa288-67b9-4e7f-a752-fff15504e521/events",
+     "/artifacts/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit"
+    ]
+   },
+   "back_probe": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "7a184de3-2126-4995-965d-b978c7f94790",
+     "artifact": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    },
+    "sessionSelect": {
+     "value": "rev005-6aa173b7",
+     "options": 23
+    },
+    "health": "LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓",
+    "llmBadge": "Real LLM active",
+    "messages": {
+     "user": 1,
+     "agent": 1
+    },
+    "reportHead": "Completed Analysis Summary — Partial Replication of Wu, Wang & Evans (2019)What was actually doneA partial independent replication / secondary analysis of precomputed disruption metrics was executed on a real SciSciNet v1 sample. The pipeline produced: a resea",
+    "viz": {
+     "title": "Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)",
+     "kicker": "Latest result",
+     "meta": "run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified",
+     "badge": "PASS",
+     "iframeSrc": "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "iframeSandbox": "allow-scripts",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     },
+     "stageBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "history": {
+     "count": "37 saved · 1 in this conversation",
+     "cards": 37,
+     "active": "c046cc25-ea4a-4797-8526-8a56c9f4494f",
+     "note": "Click any item to load its saved interactive artifact (no LLM call)."
+    },
+    "continueChipHidden": true,
+    "resources": [
+     "/sessions",
+     "/sessions/rev005-6aa173b7",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/events",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/artifacts",
+     "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "/sessions/b8a302ca-9485-4b60-a67e-1b018573cf66",
+     "/runs/219aa288-67b9-4e7f-a752-fff15504e521/artifacts",
+     "/runs/219aa288-67b9-4e7f-a752-fff15504e521/events",
+     "/artifacts/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit",
+     "/sessions/rev005-6aa173b7",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/artifacts",
+     "/runs/7a184de3-2126-4995-965d-b978c7f94790/events",
+     "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit"
+    ]
+   },
+   "event_ledger_unchanged": true,
+   "event_counts_before": {
+    "llm.call_started": 302,
+    "run.submitted": 30,
+    "tool.execution_started": 238
+   },
+   "event_counts_after_scenario_1": {
+    "llm.call_started": 302,
+    "run.submitted": 30,
+    "tool.execution_started": 238
+   },
+   "session_run_counts": {
+    "rev005-6aa173b7": 1,
+    "b8a302ca-9485-4b60-a67e-1b018573cf66": 6
+   },
+   "snapshot": "artifacts/evidence/ux/final/final_B_history_artifact.png"
+  },
+  "C_refresh_restore_and_stage_reload": {
+   "status": "PASS",
+   "probe_after_refresh": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "7a184de3-2126-4995-965d-b978c7f94790",
+     "artifact": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    },
+    "sessionSelectValue": "rev005-6aa173b7",
+    "messages": {
+     "user": 1,
+     "agent": 1
+    },
+    "reportChars": 4126,
+    "viz": {
+     "title": "Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)",
+     "badge": "PASS",
+     "meta": "run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified",
+     "iframeSrc": "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "history": {
+     "count": "37 saved · 1 in this conversation",
+     "active": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    }
+   },
+   "stage_reload_clicked": {
+    "clicked": true
+   },
+   "probe_after_stage_reload": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "7a184de3-2126-4995-965d-b978c7f94790",
+     "artifact": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    },
+    "sessionSelectValue": "rev005-6aa173b7",
+    "messages": {
+     "user": 1,
+     "agent": 1
+    },
+    "reportChars": 4126,
+    "viz": {
+     "title": "Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)",
+     "badge": "PASS",
+     "meta": "run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified",
+     "iframeSrc": "/artifacts/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "history": {
+     "count": "37 saved · 1 in this conversation",
+     "active": "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    }
+   },
+   "event_counts_after_scenario_2": {
+    "llm.call_started": 302,
+    "run.submitted": 30,
+    "tool.execution_started": 238
+   },
+   "snapshot": "artifacts/evidence/ux/final/final_C_after_refresh.png"
+  },
+  "D1_multi_turn_text_only_followup": {
+   "status": "PARTIAL",
+   "honest_outcome": "Run mechanics PASS (parent_run_id, prior_artifact_ids, lineage note, live UI update); follow-up answered with no new artifact and was marked PARTIAL because the evaluator evaluated before the reporter and found no deliverable report/inspection artifact.",
+   "click_continue": {
+    "clicked": true,
+    "chipHidden": false,
+    "chipText": "Continuing from run 7a184de3 · Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (p\n    ×",
+    "hint": "Follow-up mode: next message records parent_run_id and prior_artifact_ids from this result."
+   },
+   "after_send": {
+    "poll": {
+     "count": 2,
+     "status": "RUNNING",
+     "lastRunId": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+     "parent": "7a184de3-2126-4995-965d-b978c7f94790",
+     "prior": [
+      "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+     ],
+     "vizCount": 0,
+     "error": null,
+     "polls": 2
+    },
+    "agentMsgs": 2,
+    "progressLines": 4,
+    "sendDisabled": false,
+    "hint": "New independent request · Enter to send, Shift+Enter for a new line"
+   },
+   "probe": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+     "artifact": ""
+    },
+    "poll": {
+     "count": 2,
+     "status": "PARTIAL",
+     "lastRunId": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+     "parent": "7a184de3-2126-4995-965d-b978c7f94790",
+     "prior": [
+      "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+     ],
+     "vizCount": 0,
+     "error": null,
+     "polls": 9
+    },
+    "agentMsgs": 2,
+    "userMsgs": 2,
+    "lastAgentStatus": "PARTIAL",
+    "lastAgentHead": "Analysis\n        PARTIAL\n        run e81c7f66 · 12月25日 00:41 · evaluator revise",
+    "lastReportHead": "Summary of Completed WorkWhat was actually produced. The only substantive artifact in this run is the interactive visualization c046cc25-ea4a-4797-8526-8a56c9f4494f (HTML standalone, D3 v7.9.0, ~300 KB), built from three upstream result tables referenced in its metadata: e63b6494 (main analysis), 033dfd47 (robustness), and 944df7a3 (coverage counts). Those three result tables are not present in the artifact list provided to me, so I cannot independently verify their contents; the visualization's own metadata reports that 2 inline data arrays and 104 inline numbers were checked against them.Dat",
+    "lastLineageNote": "continued from run 7a184de3 · prior artifact c046cc25",
+    "lastActions": [
+     "View trace & evidence"
+    ],
+    "stage": {
+     "title": "This request did not complete cleanly",
+     "kicker": "Latest result",
+     "badge": "PARTIAL",
+     "meta": "run e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2 · 12月25日 00:41 · sciscinet",
+     "iframeSrc": null,
+     "stageStateText": "PARTIAL\n      This request only partially completed\n      \n      \n      No visualization artifact was produced for this run. Saved results in the history list below are unchanged and keep their original run status."
+    },
+    "historyCount": "37 saved · 1 in this conversation",
+    "chipHidden": true,
+    "hint": "New independent request · Enter to send, Shift+Enter for a new line",
+    "sendDisabled": false
+   },
+   "run_id": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+   "parent_run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+   "prior_artifact_ids": [
+    "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+   ],
+   "evaluator_decision": "revise",
+   "evaluator_uncertainty": "No report artifact or inspection extract is present in the artifacts list; only the request, schema, plan, and the pre-existing visualization c046cc25 are available, so the user's requested 2-3 sentence conclusion has not yet been delivered.",
+   "root_cause": "Planner produced artifact_inspect + report steps; the harness executes report only as its own post-evaluation Reporter and skips plan report steps in the step loop, so the evaluator (running before the reporter) had no new deliverable artifact for a text-only follow-up.",
+   "llm_calls": 4,
+   "tool_calls": 2,
+   "snapshot": "artifacts/evidence/ux/final/final_D_multiturn.png"
+  },
+  "D2_multi_turn_visualization_followup": {
+   "status": "PASS",
+   "click_continue": {
+    "clicked": true,
+    "chipHidden": false,
+    "chipText": "Continuing from run 7a184de3 · Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (p\n    ×",
+    "hint": "Follow-up mode: next message records parent_run_id and prior_artifact_ids from this result."
+   },
+   "after_send": {
+    "poll": {
+     "count": 3,
+     "status": "RUNNING",
+     "lastRunId": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+     "parent": "7a184de3-2126-4995-965d-b978c7f94790",
+     "prior": [
+      "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+     ],
+     "vizCount": 0,
+     "vizIds": [],
+     "error": null,
+     "polls": 2
+    },
+    "agentMsgs": 3,
+    "hint": "New independent request · Enter to send, Shift+Enter for a new line",
+    "dataset": "sciscinet"
+   },
+   "probe": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+     "artifact": "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+    },
+    "poll": {
+     "count": 3,
+     "status": "PASS",
+     "lastRunId": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+     "parent": "7a184de3-2126-4995-965d-b978c7f94790",
+     "prior": [
+      "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+     ],
+     "vizCount": 1,
+     "vizIds": [
+      "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+     ],
+     "error": null,
+     "polls": 14
+    },
+    "agentMsgs": 3,
+    "userMsgs": 3,
+    "lastAgentStatus": "PASS",
+    "lastAgentHead": "Analysis\n        PASS\n        run 9b8b03f9 · 12月25日 00:43 · evaluator pass",
+    "lastReportHead": "Completed analysis summaryWhat was done. A follow-up to a saved SciSciNet result: the team-size comparison was re-run on the same filtered papers table and rendered as an interactive bar chart.Sample and filter. The papers table is a deterministic byte-range sample of the 17.6 GB SciSciNet v1 SciSciNet_Papers.tsv (24 ranges × 1 MiB, complete lines only), keeping rows where Disruption, Team_Size > 0, Year and Citation_Count are all present: 70,303 rows, years 1876–2022. It is not a uniform random sample of all papers.Result table (complete, 2 rows; preview_complete = true). Grouping by team size (small = ≤3, large = >3):| team_group | n_papers | mean_disruption | mean_citation_count ||---|---",
+    "lastLineageNote": "continued from run 7a184de3 · prior artifact c046cc25",
+    "stage": {
+     "title": "Small (<=3) vs Large (>3) Teams — Mean Disruption & Mean Citation_Count (SciSciNet v1 byte-range sample)",
+     "kicker": "Latest result",
+     "badge": "PASS",
+     "meta": "run 9b8b03f9-3296-473f-92b3-9a01ff623374 · artifact ae20e1d7-85ef-43a1-b90d-a6cd38f34f17 · 12月25日 00:43 · evaluator pass · hash verified",
+     "iframeSrc": "/artifacts/ae20e1d7-85ef-43a1-b90d-a6cd38f34f17?view=fit",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "historyCount": "38 saved · 2 in this conversation",
+    "chipHidden": true,
+    "sendDisabled": false
+   },
+   "run_id": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+   "parent_run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+   "prior_artifact_ids": [
+    "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+   ],
+   "evaluator_decision": "pass",
+   "completed_steps": [
+    "s1_verify_prior_numbers",
+    "s2_publish_bar_chart"
+   ],
+   "llm_calls": 5,
+   "tool_calls": 3,
+   "prompt_versions": [
+    "planner-v6",
+    "roles-v9"
+   ],
+   "visualization": {
+    "artifact_id": "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17",
+    "title": "Small (<=3) vs Large (>3) Teams — Mean Disruption & Mean Citation_Count (SciSciNet v1 byte-range sample)",
+    "size_bytes": 287711,
+    "hash_verified": true
+   },
+   "snapshot": "artifacts/evidence/ux/final/final_E_multiturn_viz.png"
+  },
+  "D3_refresh_after_multi_turn": {
+   "status": "PASS",
+   "probe": {
+    "href": "http://127.0.0.1:8765/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17",
+    "body": {
+     "session": "rev005-6aa173b7",
+     "run": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+     "artifact": "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+    },
+    "sessionSelectValue": "rev005-6aa173b7",
+    "messages": {
+     "user": 3,
+     "agent": 3
+    },
+    "agentRuns": [
+     {
+      "run": "7a184de3-2126-4995-965d-b978c7f94790",
+      "status": "PASS"
+     },
+     {
+      "run": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+      "status": "PARTIAL"
+     },
+     {
+      "run": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+      "status": "PASS"
+     }
+    ],
+    "lineageNotes": [
+     "continued from run 7a184de3 · prior artifact c046cc25",
+     "continued from run 7a184de3 · prior artifact c046cc25"
+    ],
+    "viz": {
+     "title": "Small (<=3) vs Large (>3) Teams — Mean Disruption & Mean Citation_Count (SciSciNet v1 byte-range sample)",
+     "badge": "PASS",
+     "meta": "run 9b8b03f9-3296-473f-92b3-9a01ff623374 · artifact ae20e1d7-85ef-43a1-b90d-a6cd38f34f17 · 12月25日 00:43 · evaluator pass · hash verified",
+     "iframeSrc": "/artifacts/ae20e1d7-85ef-43a1-b90d-a6cd38f34f17?view=fit",
+     "iframeBox": {
+      "w": 874,
+      "h": 500
+     }
+    },
+    "history": {
+     "count": "38 saved · 2 in this conversation",
+     "active": "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+    },
+    "continueChipHidden": true
+   },
+   "snapshot": "artifacts/evidence/ux/final/final_F_after_multiturn_refresh.png"
+  }
+ },
+ "session_after": {
+  "runs": [
+   {
+    "run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+    "status": "PASS",
+    "evaluator": "pass",
+    "parent_run_id": null,
+    "visualizations": [
+     "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    ]
+   },
+   {
+    "run_id": "e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2",
+    "status": "PARTIAL",
+    "evaluator": "revise",
+    "parent_run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+    "prior_artifact_ids": [
+     "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    ],
+    "visualizations": []
+   },
+   {
+    "run_id": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+    "status": "PASS",
+    "evaluator": "pass",
+    "parent_run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+    "prior_artifact_ids": [
+     "c046cc25-ea4a-4797-8526-8a56c9f4494f"
+    ],
+    "visualizations": [
+     "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+    ]
+   }
+  ],
+  "visualizations": [
+   {
+    "artifact_id": "c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+    "hash_verified": true,
+    "size_bytes": 300429
+   },
+   {
+    "artifact_id": "ae20e1d7-85ef-43a1-b90d-a6cd38f34f17",
+    "run_id": "9b8b03f9-3296-473f-92b3-9a01ff623374",
+    "hash_verified": true,
+    "size_bytes": 287711
+   }
+  ],
+  "gallery_total": 38
+ },
+ "event_ledger_delta": {
+  "before": {
+   "llm.call_started": 302,
+   "run.submitted": 30,
+   "tool.execution_started": 238
+  },
+  "after": {
+   "llm.call_started": 311,
+   "run.submitted": 32,
+   "tool.execution_started": 243
+  },
+  "delta": {
+   "llm.call_started": 9,
+   "run.submitted": 2,
+   "tool.execution_started": 5
+  },
+  "explanation": "Only the two explicitly submitted follow-ups called the LLM (D1: 4 calls / 2 tools; D2: 5 calls / 3 tools). Session restore, saved-history clicks, page refresh and stage reload produced zero LLM calls, runs or tool executions."
+ },
+ "limitations": [
+  "Text-only follow-up (D1, run e81c7f66) is PARTIAL / evaluator revise: plans with a text answer as a 'report' capability step are skipped in the step loop (report is only produced post-evaluation), so the pre-report evaluator finds no new deliverable artifact. Chat mechanics and UI state are correct and the UI truthfully labels the run PARTIAL with no visualization; this is a harness design limitation for non-visualization follow-ups, not patched in Final Delivery.",
+  "Refresh recovery is verified by loading the synced URL in a fresh WKWebView instance (equivalent to a browser reload of the same URL); tabs/sub-panels and report collapse state are re-derived from server state, not persisted.",
+  "The in-app iframe is sandboxed without allow-same-origin, so page probes read the iframe element (src/sandbox/geometry/load state) while rendered pixels were confirmed from full-page WebKit snapshots; interactive tooltip regression for the base artifact was verified separately (rev005_repro_viz_v4_interaction.json).",
+  "Local backend remains unauthenticated loopback only; BLOCKER-SANDBOX unchanged."
+ ],
+ "scenario_files": [
+  "scenario_1_restore_history.json",
+  "scenario_1_results.json",
+  "scenario_2_refresh_reload.json",
+  "scenario_2_results.json",
+  "scenario_3_multiturn.json",
+  "scenario_3_results.json",
+  "scenario_4_multiturn_viz.json",
+  "scenario_4_results.json",
+  "scenario_5_refresh_after_multiturn.json",
+  "scenario_5_results.json"
+ ],
+ "snapshots": [
+  {
+   "path": "artifacts/evidence/ux/final/final_A_chat_restore.png",
+   "bytes": 915426
+  },
+  {
+   "path": "artifacts/evidence/ux/final/final_B_history_artifact.png",
+   "bytes": 622076
+  },
+  {
+   "path": "artifacts/evidence/ux/final/final_C_after_refresh.png",
+   "bytes": 915426
+  },
+  {
+   "path": "artifacts/evidence/ux/final/final_D_multiturn.png",
+   "bytes": 605953
+  },
+  {
+   "path": "artifacts/evidence/ux/final/final_E_multiturn_viz.png",
+   "bytes": 740020
+  },
+  {
+   "path": "artifacts/evidence/ux/final/final_F_after_multiturn_refresh.png",
+   "bytes": 738712
+  }
+ ]
+}

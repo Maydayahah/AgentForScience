@@ -1,0 +1,53 @@
+{
+  "results" : [
+    {
+      "name" : "E_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "E_click_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true,\"chipHidden\":false,\"chipText\":\"Continuing from run 7a184de3 · Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (p\\n    ×\",\"hint\":\"Follow-up mode: next message records parent_run_id and prior_artifact_ids from this result.\"}"
+    },
+    {
+      "name" : "E_fill_and_send",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true,\"agentMsgs\":2}"
+    },
+    {
+      "name" : "E_after_send_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"poll\":{\"count\":3,\"status\":\"RUNNING\",\"lastRunId\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"parent\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"prior\":[\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"],\"vizCount\":0,\"vizIds\":[],\"error\":null,\"polls\":2},\"agentMsgs\":3,\"hint\":\"New independent request · Enter to send, Shift+Enter for a new line\",\"dataset\":\"sciscinet\"}"
+    },
+    {
+      "name" : "E_followup_finished",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "E_ui_updated",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "E_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"artifact\":\"ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\"},\"poll\":{\"count\":3,\"status\":\"PASS\",\"lastRunId\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"parent\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"prior\":[\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"],\"vizCount\":1,\"vizIds\":[\"ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\"],\"error\":null,\"polls\":14},\"agentMsgs\":3,\"userMsgs\":3,\"lastAgentRun\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"lastAgentStatus\":\"PASS\",\"lastAgentHead\":\"Analysis\\n        PASS\\n        run 9b8b03f9 · 12月25日 00:43 · evaluator pass\",\"lastReportHead\":\"Completed analysis summaryWhat was done. A follow-up to a saved SciSciNet result: the team-size comparison was re-run on the same filtered papers table and rendered as an interactive bar chart.Sample and filter. The papers table is a deterministic byte-range sample of the 17.6 GB SciSciNet v1 SciSciNet_Papers.tsv (24 ranges × 1 MiB, complete lines only), keeping rows where Disruption, Team_Size > 0, Year and Citation_Count are all present: 70,303 rows, years 1876–2022. It is not a uniform random sample of all papers.Result table (complete, 2 rows; preview_complete = true). Grouping by team size (small = ≤3, large = >3):| team_group | n_papers | mean_disruption | mean_citation_count ||---|---\",\"lastLineageNote\":\"continued from run 7a184de3 · prior artifact c046cc25\",\"stage\":{\"title\":\"Small (<=3) vs Large (>3) Teams — Mean Disruption & Mean Citation_Count (SciSciNet v1 byte-range sample)\",\"kicker\":\"Latest result\",\"badge\":\"PASS\",\"meta\":\"run 9b8b03f9-3296-473f-92b3-9a01ff623374 · artifact ae20e1d7-85ef-43a1-b90d-a6cd38f34f17 · 12月25日 00:43 · evaluator pass · hash verified\",\"iframeSrc\":\"\/artifacts\/ae20e1d7-85ef-43a1-b90d-a6cd38f34f17?view=fit\",\"iframeBox\":{\"w\":874,\"h\":500}},\"historyCount\":\"38 saved · 2 in this conversation\",\"chipHidden\":true,\"sendDisabled\":false}"
+    },
+    {
+      "bytes" : 740020,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_E_multiturn_viz.png"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+}

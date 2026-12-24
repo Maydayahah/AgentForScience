@@ -1,0 +1,53 @@
+{
+  "results" : [
+    {
+      "name" : "D_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "D_click_continue",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true,\"chipHidden\":false,\"chipText\":\"Continuing from run 7a184de3 · Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (p\\n    ×\",\"hint\":\"Follow-up mode: next message records parent_run_id and prior_artifact_ids from this result.\"}"
+    },
+    {
+      "name" : "D_fill_and_send",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"beforeAgentMsgs\":1,\"hintAfterClick\":\"Submitting request…\",\"chipCleared\":false,\"dataset\":\"sciscinet\"}"
+    },
+    {
+      "name" : "D_after_send_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"poll\":{\"count\":2,\"status\":\"RUNNING\",\"lastRunId\":\"e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"parent\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"prior\":[\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"],\"vizCount\":0,\"error\":null,\"polls\":2},\"agentMsgs\":2,\"progressLines\":4,\"sendDisabled\":false,\"hint\":\"New independent request · Enter to send, Shift+Enter for a new line\"}"
+    },
+    {
+      "name" : "D_followup_finished",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "D_ui_updated",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "D_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"artifact\":\"\"},\"poll\":{\"count\":2,\"status\":\"PARTIAL\",\"lastRunId\":\"e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"parent\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"prior\":[\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"],\"vizCount\":0,\"error\":null,\"polls\":9},\"agentMsgs\":2,\"userMsgs\":2,\"lastAgentRun\":\"e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"lastAgentStatus\":\"PARTIAL\",\"lastAgentHead\":\"Analysis\\n        PARTIAL\\n        run e81c7f66 · 12月25日 00:41 · evaluator revise\",\"lastReportHead\":\"Summary of Completed WorkWhat was actually produced. The only substantive artifact in this run is the interactive visualization c046cc25-ea4a-4797-8526-8a56c9f4494f (HTML standalone, D3 v7.9.0, ~300 KB), built from three upstream result tables referenced in its metadata: e63b6494 (main analysis), 033dfd47 (robustness), and 944df7a3 (coverage counts). Those three result tables are not present in the artifact list provided to me, so I cannot independently verify their contents; the visualization's own metadata reports that 2 inline data arrays and 104 inline numbers were checked against them.Dat\",\"lastLineageNote\":\"continued from run 7a184de3 · prior artifact c046cc25\",\"lastActions\":[\"View trace & evidence\"],\"stage\":{\"title\":\"This request did not complete cleanly\",\"kicker\":\"Latest result\",\"badge\":\"PARTIAL\",\"meta\":\"run e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2 · 12月25日 00:41 · sciscinet\",\"iframeSrc\":null,\"stageStateText\":\"PARTIAL\\n      This request only partially completed\\n      \\n      \\n      No visualization artifact was produced for this run. Saved results in the history list below are unchanged and keep their original run status.\"},\"historyCount\":\"37 saved · 1 in this conversation\",\"chipHidden\":true,\"hint\":\"New independent request · Enter to send, Shift+Enter for a new line\",\"sendDisabled\":false}"
+    },
+    {
+      "bytes" : 605953,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_D_multiturn.png"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2"
+}

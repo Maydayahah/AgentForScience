@@ -1,0 +1,65 @@
+{
+  "results" : [
+    {
+      "name" : "initial_restore_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "A_probe",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"artifact\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"},\"sessionSelect\":{\"value\":\"rev005-6aa173b7\",\"options\":23},\"health\":\"LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓\",\"llmBadge\":\"Real LLM active\",\"messages\":{\"user\":1,\"agent\":1},\"reportHead\":\"Completed Analysis Summary — Partial Replication of Wu, Wang & Evans (2019)What was actually doneA partial independent replication \/ secondary analysis of precomputed disruption metrics was executed on a real SciSciNet v1 sample. The pipeline produced: a resea\",\"viz\":{\"title\":\"Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)\",\"kicker\":\"Latest result\",\"meta\":\"run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified\",\"badge\":\"PASS\",\"iframeSrc\":\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"iframeSandbox\":\"allow-scripts\",\"iframeBox\":{\"w\":874,\"h\":500},\"stageBox\":{\"w\":874,\"h\":500}},\"history\":{\"count\":\"37 saved · 1 in this conversation\",\"cards\":37,\"active\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"note\":\"Click any item to load its saved interactive artifact (no LLM call).\"},\"continueChipHidden\":true,\"resources\":[\"\/sessions\",\"\/sessions\/rev005-6aa173b7\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/events\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/artifacts\",\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\"]}"
+    },
+    {
+      "bytes" : 915426,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_A_chat_restore.png"
+    },
+    {
+      "name" : "B_click_other_saved_artifact",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true,\"beforeTitle\":\"Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)\"}"
+    },
+    {
+      "name" : "B_other_loaded",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "B_probe_other",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=b8a302ca-9485-4b60-a67e-1b018573cf66&run=219aa288-67b9-4e7f-a752-fff15504e521&artifact=f6dcde8d-e3ff-4313-8116-48ec2d5dc9da\",\"body\":{\"session\":\"b8a302ca-9485-4b60-a67e-1b018573cf66\",\"run\":\"219aa288-67b9-4e7f-a752-fff15504e521\",\"artifact\":\"f6dcde8d-e3ff-4313-8116-48ec2d5dc9da\"},\"sessionSelect\":{\"value\":\"b8a302ca-9485-4b60-a67e-1b018573cf66\",\"options\":23},\"health\":\"LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓\",\"llmBadge\":\"Real LLM active\",\"messages\":{\"user\":6,\"agent\":6},\"reportHead\":\"Summary of Completed AnalysisWhat was requestedAn interactive bar chart of annual publication counts for East China Normal University (ECNU), 2015–2022, with the exact count labelled on each year.What was actually producedPipeline artifacts (in order):Request \",\"viz\":{\"title\":\"East China Normal University — Annual Publications (2015-2022)\",\"kicker\":\"Saved history result · not the latest run\",\"meta\":\"run 219aa288-67b9-4e7f-a752-fff15504e521 · artifact f6dcde8d-e3ff-4313-8116-48ec2d5dc9da · 12月24日 17:37 · evaluator revise · hash verified\",\"badge\":\"PARTIAL\",\"iframeSrc\":\"\/artifacts\/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit\",\"iframeSandbox\":\"allow-scripts\",\"iframeBox\":{\"w\":874,\"h\":484},\"stageBox\":{\"w\":874,\"h\":484}},\"history\":{\"count\":\"37 saved · 5 in this conversation\",\"cards\":37,\"active\":\"f6dcde8d-e3ff-4313-8116-48ec2d5dc9da\",\"note\":\"Click any item to load its saved interactive artifact (no LLM call).\"},\"continueChipHidden\":true,\"resources\":[\"\/sessions\",\"\/sessions\/rev005-6aa173b7\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/events\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/artifacts\",\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"\/sessions\/b8a302ca-9485-4b60-a67e-1b018573cf66\",\"\/runs\/219aa288-67b9-4e7f-a752-fff15504e521\/artifacts\",\"\/runs\/219aa288-67b9-4e7f-a752-fff15504e521\/events\",\"\/artifacts\/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit\"]}"
+    },
+    {
+      "bytes" : 622076,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_B_history_artifact.png"
+    },
+    {
+      "name" : "B_back_click",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"clicked\":true}"
+    },
+    {
+      "name" : "B_back_loaded",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "B_probe_back",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"artifact\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\"},\"sessionSelect\":{\"value\":\"rev005-6aa173b7\",\"options\":23},\"health\":\"LLM ready · sandbox fail_closed · ECNU ✓ · SciSciNet ✓\",\"llmBadge\":\"Real LLM active\",\"messages\":{\"user\":1,\"agent\":1},\"reportHead\":\"Completed Analysis Summary — Partial Replication of Wu, Wang & Evans (2019)What was actually doneA partial independent replication \/ secondary analysis of precomputed disruption metrics was executed on a real SciSciNet v1 sample. The pipeline produced: a resea\",\"viz\":{\"title\":\"Team Size vs Disruption & Citation — SciSciNet v1 byte-range sample (partial replication of Wu, Wang & Evans 2019)\",\"kicker\":\"Latest result\",\"meta\":\"run 7a184de3-2126-4995-965d-b978c7f94790 · artifact c046cc25-ea4a-4797-8526-8a56c9f4494f · 12月25日 00:34 · evaluator pass · hash verified\",\"badge\":\"PASS\",\"iframeSrc\":\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"iframeSandbox\":\"allow-scripts\",\"iframeBox\":{\"w\":874,\"h\":500},\"stageBox\":{\"w\":874,\"h\":500}},\"history\":{\"count\":\"37 saved · 1 in this conversation\",\"cards\":37,\"active\":\"c046cc25-ea4a-4797-8526-8a56c9f4494f\",\"note\":\"Click any item to load its saved interactive artifact (no LLM call).\"},\"continueChipHidden\":true,\"resources\":[\"\/sessions\",\"\/sessions\/rev005-6aa173b7\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/events\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/artifacts\",\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\",\"\/sessions\/b8a302ca-9485-4b60-a67e-1b018573cf66\",\"\/runs\/219aa288-67b9-4e7f-a752-fff15504e521\/artifacts\",\"\/runs\/219aa288-67b9-4e7f-a752-fff15504e521\/events\",\"\/artifacts\/f6dcde8d-e3ff-4313-8116-48ec2d5dc9da?view=fit\",\"\/sessions\/rev005-6aa173b7\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/artifacts\",\"\/runs\/7a184de3-2126-4995-965d-b978c7f94790\/events\",\"\/artifacts\/c046cc25-ea4a-4797-8526-8a56c9f4494f?view=fit\"]}"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=7a184de3-2126-4995-965d-b978c7f94790&artifact=c046cc25-ea4a-4797-8526-8a56c9f4494f"
+}

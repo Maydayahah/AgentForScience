@@ -1,0 +1,23 @@
+{
+  "results" : [
+    {
+      "name" : "F_ready",
+      "ok" : true,
+      "op" : "waitFor",
+      "value" : "1"
+    },
+    {
+      "name" : "F_probe_after_refresh",
+      "ok" : true,
+      "op" : "eval",
+      "value" : "{\"href\":\"http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\",\"body\":{\"session\":\"rev005-6aa173b7\",\"run\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"artifact\":\"ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\"},\"sessionSelectValue\":\"rev005-6aa173b7\",\"messages\":{\"user\":3,\"agent\":3},\"agentRuns\":[{\"run\":\"7a184de3-2126-4995-965d-b978c7f94790\",\"status\":\"PASS\"},{\"run\":\"e81c7f66-7037-4c22-9c3b-2dd32fc5e1b2\",\"status\":\"PARTIAL\"},{\"run\":\"9b8b03f9-3296-473f-92b3-9a01ff623374\",\"status\":\"PASS\"}],\"lineageNotes\":[\"continued from run 7a184de3 · prior artifact c046cc25\",\"continued from run 7a184de3 · prior artifact c046cc25\"],\"viz\":{\"title\":\"Small (<=3) vs Large (>3) Teams — Mean Disruption & Mean Citation_Count (SciSciNet v1 byte-range sample)\",\"badge\":\"PASS\",\"meta\":\"run 9b8b03f9-3296-473f-92b3-9a01ff623374 · artifact ae20e1d7-85ef-43a1-b90d-a6cd38f34f17 · 12月25日 00:43 · evaluator pass · hash verified\",\"iframeSrc\":\"\/artifacts\/ae20e1d7-85ef-43a1-b90d-a6cd38f34f17?view=fit\",\"iframeBox\":{\"w\":874,\"h\":500}},\"history\":{\"count\":\"38 saved · 2 in this conversation\",\"active\":\"ae20e1d7-85ef-43a1-b90d-a6cd38f34f17\"},\"continueChipHidden\":true}"
+    },
+    {
+      "bytes" : 738712,
+      "ok" : true,
+      "op" : "snapshot",
+      "path" : "artifacts\/evidence\/ux\/final\/final_F_after_multiturn_refresh.png"
+    }
+  ],
+  "url" : "http:\/\/127.0.0.1:8765\/?session=rev005-6aa173b7&run=9b8b03f9-3296-473f-92b3-9a01ff623374&artifact=ae20e1d7-85ef-43a1-b90d-a6cd38f34f17"
+}
