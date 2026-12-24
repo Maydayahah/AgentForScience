@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "Co-authorship Network — Hierarchical Edge Bundling\nECNU · field → author hierarchy · links bundled through least common ancestors (β = 0.85)\nMin link weight \n1\nReset view\nBiology\nBusiness\nChemistry\nComputer science\nEconomics\nEnvironmental science\nGeography\nGeology\nMaterials science\nMathematics\nMedic",
+    "body_text_len" : 68025,
+    "dim_or_active_count" : 0,
+    "mark_count" : 300,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+
+    ],
+    "tip_opacity_before" : [
+
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 67976,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 300,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 0
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:circle",
+    "dispatch:mousemove:circle",
+    "dispatch:mouseenter:circle",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/a028d720-db20-4790-8147-3e462d6bb12d\/viz_f1a4e464f9ae.html",
+  "interaction_pass" : true,
+  "run_id" : "a028d720-db20-4790-8147-3e462d6bb12d",
+  "screenshot_bytes" : 2810468,
+  "screenshot_path" : "artifacts\/evidence\/ux\/F_heb_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/a028d720-db20-4790-8147-3e462d6bb12d\/viz_f1a4e464f9ae.html",
+  "verified_at_utc" : "2026-12-24T09:47:36Z"
+}

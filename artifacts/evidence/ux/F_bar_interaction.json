@@ -1,0 +1,45 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "",
+    "body_text_len" : 5174,
+    "dim_or_active_count" : 0,
+    "mark_count" : 8,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+
+    ],
+    "tip_opacity_before" : [
+
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 5153,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 0,
+    "mark_count" : 8,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 0
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:rect.bar",
+    "dispatch:mousemove:rect.bar",
+    "dispatch:mouseenter:rect.bar"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/219aa288-67b9-4e7f-a752-fff15504e521\/viz_162f3b50a759.html",
+  "interaction_pass" : true,
+  "run_id" : "219aa288-67b9-4e7f-a752-fff15504e521",
+  "screenshot_bytes" : 138057,
+  "screenshot_path" : "artifacts\/evidence\/ux\/F_bar_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/219aa288-67b9-4e7f-a752-fff15504e521\/viz_162f3b50a759.html",
+  "verified_at_utc" : "2026-12-24T09:47:33Z"
+}

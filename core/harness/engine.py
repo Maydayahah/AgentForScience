@@ -152,6 +152,11 @@ class Harness:
         if result.status != "PASS":
             return result
         if step.capability == Capability.DATASET_QUERY:
+            if result.tool != "dataset.query_sql":
+                return ToolResult(
+                    status="FAIL", tool=result.tool, error_code="CAPABILITY_TOOL_MISMATCH",
+                    error_message=f"step capability dataset_query requires dataset.query_sql but agent called {result.tool}",
+                )
             rows = result.data.get("row_count")
             if rows is None:
                 return ToolResult(status="FAIL", tool=result.tool, error_code="MISSING_ROWS", error_message="query result lacks row_count")
@@ -180,10 +185,14 @@ class Harness:
             actor="harness", action="run", status="RUNNING",
             metadata={"request": request.request, "dataset_scope": request.dataset_scope, "parent_run_id": request.parent_run_id},
         )
+        # A follow-up run's explicit inputs are recorded as artifact parents (real lineage, not just a label).
+        prior_ids = list(dict.fromkeys(a for a in request.prior_artifact_ids if isinstance(a, str) and a))
         req_rec = self.store.put(
             kind="request", relative_path=f"{run_id}/request.json",
             content=request.model_dump_json(indent=2).encode("utf-8"),
             content_type="application/json", producer="harness",
+            parent_artifact_ids=prior_ids,
+            metadata={"parent_run_id": request.parent_run_id, "prior_artifact_ids": prior_ids},
         )
         state.artifact_ids.append(req_rec["artifact_id"])
 
@@ -207,7 +216,7 @@ class Harness:
             plan, plan_artifact_id = self.planner.plan(
                 request=request.request, dataset_scope=request.dataset_scope,
                 schema_summary=compact_schema, catalog=self.tools.catalog(),
-                run_id=run_id, prior_context=prior_context,
+                run_id=run_id, prior_context=prior_context, prior_artifact_ids=prior_ids,
             )
             state.plan = plan
             state.plan_version = plan.version
@@ -368,6 +377,7 @@ class Harness:
                 evidence_artifact_ids=evidence, uncertainty=uncertainty,
             )
 
+            state.status = "PASS" if state.error_code is None and decision == "pass" else ("PARTIAL" if state.completed_steps else "FAIL")
             if self.provider.name == "blocked_no_credentials":
                 state.report = "Deterministic summary: LLM credentials are not configured; no analysis was run."
             elif state.error_code is not None or state.blocked_steps:
@@ -391,7 +401,6 @@ class Harness:
                 except LLMUnavailableError:
                     state.report = "Reporter unavailable: LLM credentials missing."
 
-            state.status = "PASS" if state.error_code is None and decision == "pass" else ("PARTIAL" if state.completed_steps else "FAIL")
         except LLMUnavailableError as exc:
             state.status = "BLOCKED"
             state.error_code = "BLOCKED_LLM_CREDENTIALS"

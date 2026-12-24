@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from core.agent.provider import CredentialBlockedProvider, MockProvider, parse_json_object
 from core.config import Settings
 from core.harness.engine import Harness
-from core.harness.state import Capability, Plan, PlanStep, TaskRequest, validate_plan
+from core.harness.state import Capability, Plan, PlanStep, TaskRequest, ToolResult, validate_plan
 from core.observability.artifacts import ArtifactStore
 from core.observability.events import EventLogger
 from core.tools.catalog import ToolRunner, validate_readonly_sql
@@ -273,3 +273,16 @@ def test_viz_placeholder_injection_and_data_mismatch_rejection(tmp_path):
     )
     assert bad.status == "FAIL" and bad.error_code == "VIZ_DATA_MISMATCH"
     assert "altered label/group" in bad.error_message and "absent from graph artifact" in bad.error_message
+
+
+def test_dataset_query_step_rejects_non_query_tool(tmp_path):
+    harness = Harness(settings=_settings(tmp_path), provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.DATASET_QUERY, instructions="query the data")
+    wrong = ToolResult(status="PASS", tool="dataset.inspect_schema", artifact_id="a1", data={"schema": {}})
+    res = harness._validate_result(step, wrong, "r-test")
+    assert res.status == "FAIL" and res.error_code == "CAPABILITY_TOOL_MISMATCH"
+    assert "requires dataset.query_sql" in res.error_message and "dataset.inspect_schema" in res.error_message
+    right = ToolResult(status="PASS", tool="dataset.query_sql", artifact_id="a2", data={"row_count": 3})
+    assert harness._validate_result(step, right, "r-test").status == "PASS"
+    missing = ToolResult(status="PASS", tool="dataset.query_sql", artifact_id="a3", data={})
+    assert harness._validate_result(step, missing, "r-test").error_code == "MISSING_ROWS"

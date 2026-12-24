@@ -3,58 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SciFlow — Generalizable Scientific Agent Explorer</title>
+  <title>SciFlow · Visual Analytics Workspace</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="logo">SF</span><div><h1>SciFlow</h1><p>Generalizable scientific multi-agent harness · real data · traceable artifacts</p></div></div>
-  <div class="status" id="health">checking runtime…</div>
+  <div class="brand">
+    <span class="logo">SF</span>
+    <div>
+      <h1>SciFlow</h1>
+      <p>Conversational visual analytics workspace</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="conn" id="health">checking runtime…</span>
+    <span class="badge" id="llm-badge">LLM: checking</span>
+  </div>
 </header>
-<main class="layout">
-  <section class="panel ask">
-    <div class="panel-head"><h2>Ask a research question</h2><span class="badge" id="mode-badge">LLM: checking</span></div>
-    <div class="row">
-      <select id="dataset" aria-label="dataset">
-        <option value="ecnu">OpenAlex · ECNU (960 works, 2015–2022)</option>
+
+<main class="workspace" id="workspace">
+  <aside class="chat-pane" aria-label="Research conversation">
+    <div class="chat-toolbar">
+      <select id="session-select" aria-label="Saved conversations" title="Saved conversations"></select>
+      <button id="new-session" class="btn ghost" title="Start a new conversation">New session</button>
+      <button id="reload-sessions" class="btn ghost icon-btn" title="Reload saved conversations" aria-label="Reload saved conversations">⟳</button>
+    </div>
+    <div class="dataset-row">
+      <label for="dataset" class="lbl">Dataset</label>
+      <select id="dataset" aria-label="Dataset">
+        <option value="ecnu">OpenAlex · ECNU subset (960 works, 2015–2022)</option>
         <option value="sciscinet">SciSciNet v1 · precomputed metrics (70,303 papers)</option>
       </select>
-      <button id="new-session" class="ghost">New session</button>
     </div>
-    <div class="row">
-      <select id="history" aria-label="saved runs">
-        <option value="">Loading saved runs…</option>
-      </select>
-    </div>
-    <textarea id="question" rows="3" placeholder="Example: Show annual publication counts for East China Normal University from 2015 to 2022 and let me inspect each year."></textarea>
-    <div class="row"><button id="submit" class="primary">Run agent harness</button><span id="run-state" class="muted"></span></div>
-    <div class="followup" id="followup-box" hidden>
-      <h3>Follow-up (same session, artifact lineage)</h3>
-      <textarea id="followup" rows="2" placeholder="Ask a modification or a new analysis based on the previous run…"></textarea>
-      <button id="submit-followup" class="secondary">Send follow-up</button>
-    </div>
-    <div class="examples">
-      <h3>Example prompts (not hardcoded workflows)</h3>
-      <button class="chip" data-q="Show annual publication counts for East China Normal University from 2015 to 2022 and let me inspect the count for each year.">Annual counts</button>
-      <button class="chip" data-q="Show the co-authorship network for this dataset, arrange authors using a force-directed algorithm, encode research fields and let me click authors.">Force network</button>
-      <button class="chip" data-q="Reduce visual edge clutter by organizing the same collaboration relationships into a hierarchical edge-bundled view. Explain the hierarchy and compare with the ordinary graph.">Hierarchical edge bundling</button>
-      <button class="chip" data-q="Create a topic-by-year heatmap of the most active research fields.">Held-out heatmap</button>
-    </div>
-  </section>
 
-  <section class="panel viz">
-    <div class="panel-head"><h2>Interactive visualization</h2>
-      <div class="viz-tools"><span class="muted" id="viz-meta">No artifact yet</span><button id="viz-reload" class="ghost" title="Reload saved runs">Reload</button><a id="viz-open" class="ghost-link" href="#" target="_blank" rel="noopener" hidden>Open artifact ↗</a></div>
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="empty-chat">Loading conversation…</div>
     </div>
-    <div class="viz-frame" id="viz-frame"><div class="empty">Run a question to render a verified visualization artifact in an isolated sandboxed iframe.</div></div>
-  </section>
 
-  <section class="panel trace">
-    <div class="panel-head"><h2>Execution trace &amp; evidence</h2><span class="muted" id="run-id"></span></div>
-    <div class="tabs"><button class="tab active" data-tab="events">Events</button><button class="tab" data-tab="artifacts">Artifacts</button><button class="tab" data-tab="report">Report</button></div>
-    <div id="tab-events" class="tabbody"><div id="events" class="events"><div class="empty">No events</div></div></div>
-    <div id="tab-artifacts" class="tabbody" hidden><div id="artifacts" class="artifacts"><div class="empty">No artifacts</div></div></div>
-    <div id="tab-report" class="tabbody" hidden><pre id="report" class="report">No report</pre></div>
+    <div class="composer">
+      <div class="context-chip" id="continue-chip" hidden></div>
+      <div class="composer-box">
+        <textarea id="composer-input" rows="2" placeholder="Ask a research question about the dataset…" aria-label="Ask a research question"></textarea>
+        <button id="composer-send" class="btn primary" title="Send (Enter)">Send</button>
+      </div>
+      <div class="composer-hint" id="composer-hint">New independent request · Enter to send, Shift+Enter for a new line</div>
+    </div>
+  </aside>
+
+  <section class="viz-pane" aria-label="Visualization workspace">
+    <div class="viz-head">
+      <div class="viz-title-wrap">
+        <div class="viz-kicker" id="viz-kicker">Visualization</div>
+        <h2 id="viz-title">No visualization selected</h2>
+        <div class="viz-meta" id="viz-meta">Ask a question or pick a saved result below.</div>
+      </div>
+      <div class="viz-actions">
+        <span class="status-pill hidden" id="viz-status-badge"></span>
+        <button id="viz-continue" class="btn secondary" hidden title="Use this result as context for your next message">Continue from this result</button>
+        <button id="viz-reload" class="btn ghost" title="Reload chart at the current container size">Reload chart</button>
+        <a id="viz-open" class="btn ghost" target="_blank" rel="noopener" hidden>Open artifact ↗</a>
+        <button id="viz-expand" class="btn ghost" title="Expand or restore visualization">Expand</button>
+      </div>
+    </div>
+
+    <div class="viz-stage" id="viz-frame">
+      <div class="empty">Ask a question to generate a verified visualization, or choose one from history.</div>
+    </div>
+
+    <details class="drawer history-panel" id="history-panel" open>
+      <summary>
+        <span class="drawer-title">Visualization history</span>
+        <span class="drawer-meta" id="history-count"></span>
+      </summary>
+      <div class="drawer-body">
+        <div class="history-tools">
+          <label class="lbl" for="history-filter">Show</label>
+          <select id="history-filter" aria-label="Visualization history scope">
+            <option value="all">All saved visualizations</option>
+            <option value="session">This conversation</option>
+          </select>
+          <span class="muted" id="history-note"></span>
+        </div>
+        <div class="viz-history" id="viz-history"></div>
+      </div>
+    </details>
+
+    <details class="drawer evidence-panel" id="evidence-panel">
+      <summary>
+        <span class="drawer-title">Evidence &amp; trace</span>
+        <span class="drawer-meta" id="trace-summary">No run selected</span>
+      </summary>
+      <div class="drawer-body">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="events" role="tab">Events</button>
+          <button class="tab" data-tab="artifacts" role="tab">Artifacts</button>
+          <button class="tab" data-tab="code" role="tab">Generated Code</button>
+          <button class="tab" data-tab="report" role="tab">Report</button>
+          <button class="tab" data-tab="lineage" role="tab">Lineage</button>
+        </div>
+        <div class="trace-body" id="trace-body"><div class="empty small">Select a run to inspect its evidence.</div></div>
+      </div>
+    </details>
   </section>
 </main>
 <script src="/static/app.js"></script>

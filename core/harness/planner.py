@@ -34,6 +34,7 @@ class PlannerAgent:
         catalog: list[dict[str, Any]],
         run_id: str,
         prior_context: dict[str, Any] | None = None,
+        prior_artifact_ids: list[str] | None = None,
     ) -> tuple[Plan, str]:
         system = (
             "You are the Planner role of a generalizable scientific multi-agent harness.\n"
@@ -78,7 +79,9 @@ class PlannerAgent:
                 rec = self.store.put(
                     kind="plan", relative_path=f"{run_id}/plan_v{plan.version}.json",
                     content=plan_bytes, content_type="application/json", producer="planner_agent",
-                    metadata={"provider": resp.provider, "model": resp.model, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+                    parent_artifact_ids=list(dict.fromkeys(prior_artifact_ids or [])),
+                    metadata={"provider": resp.provider, "model": resp.model, "prompt_template_version": PROMPT_TEMPLATE_VERSION,
+                              "used_prior_artifacts": bool(prior_artifact_ids)},
                 )
                 return plan, rec["artifact_id"]
             except LLMUnavailableError:

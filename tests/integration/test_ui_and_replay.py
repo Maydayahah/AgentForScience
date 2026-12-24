@@ -58,13 +58,23 @@ def _wait(client: TestClient, run_id: str) -> dict:
 def test_static_ui_and_js_syntax():
     app = create_app(settings=_settings(Path("/tmp/sciflow-ui-test-unused")))
     client = TestClient(app)
-    for path, needle in [("/", 'id="viz-frame"'), ("/", 'id="history"'), ("/", 'id="viz-reload"'), ("/", 'id="viz-open"'), ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/app.js", "loadHistory()"), ("/static/app.js", "selectRun("), ("/static/style.css", ".viz-frame")]:
+    for path, needle in [
+        ("/", 'id="viz-frame"'), ("/", 'id="messages"'), ("/", 'id="composer-input"'),
+        ("/", 'id="session-select"'), ("/", 'id="viz-history"'), ("/", 'id="evidence-panel"'),
+        ("/", 'id="history-filter"'), ("/", 'id="continue-chip"'),
+        ("/static/app.js", 'sandbox="allow-scripts"'), ("/static/app.js", 'Continue from this result'),
+        ("/static/app.js", 'openGalleryItem('), ("/static/app.js", "loadGallery("),
+        ("/static/app.js", "selectRun("), ("/static/app.js", "renderStage("),
+        ("/static/style.css", ".viz-stage"), ("/static/style.css", ".chat-pane"), ("/static/style.css", ".gallery-card"),
+    ]:
         r = client.get(path)
         assert r.status_code == 200, (path, r.status_code)
-        assert needle in r.text
+        assert needle in r.text, (path, needle)
     js = ROOT / "projects" / "explorer" / "frontend" / "app.js"
     proc = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
+    js_text = js.read_text(encoding="utf-8")
+    assert "eval(" not in js_text and "new Function" not in js_text
 
 
 def test_followup_lineage_and_replay(tmp_path):

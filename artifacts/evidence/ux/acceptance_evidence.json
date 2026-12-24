@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-24T09:50:52.380232Z",
+  "session_id": "b8a302ca-9485-4b60-a67e-1b018573cf66",
+  "session_title": "Create an interactive bar chart of annual publication counts for East China Normal Univers",
+  "browser": "macOS WebKit WKWebView via scripts/wk_scenario.swift (1440x900 unless noted), real backend http://127.0.0.1:8765, real DeepSeek deepseek-flash LLM",
+  "runs": [
+    {
+      "order": 1,
+      "run_id": "219aa288-67b9-4e7f-a752-fff15504e521",
+      "request": "Create an interactive bar chart of annual publication counts for East China Normal University from 2015 to 2022, with the exact count labelled for each year.",
+      "status": "PARTIAL",
+      "evaluator": "revise",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "failed_steps": [],
+      "blocked_steps": {},
+      "error_code": null,
+      "error_message": null,
+      "visualizations": [
+        {
+          "artifact_id": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+          "title": "East China Normal University — Annual Publications (2015-2022)",
+          "hash_verified": true,
+          "created_utc": "2026-12-24T09:37:37.006225Z"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+      "request": "Build an interactive force-directed co-authorship network of ECNU researchers coloured by research field, showing collaboration links.",
+      "status": "PASS",
+      "evaluator": "pass",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "failed_steps": [],
+      "blocked_steps": {},
+      "error_code": null,
+      "error_message": null,
+      "visualizations": [
+        {
+          "artifact_id": "a960fecf-1daf-4822-b217-2e7f51618a5a",
+          "title": "ECNU Co-authorship Network by Research Field",
+          "hash_verified": true,
+          "created_utc": "2026-12-24T09:38:20.680960Z"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "run_id": "a028d720-db20-4790-8147-3e462d6bb12d",
+      "request": "Reorganise the co-authorship network as an interactive hierarchical edge bundling view grouped by research field.",
+      "status": "PASS",
+      "evaluator": "pass",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "failed_steps": [],
+      "blocked_steps": {},
+      "error_code": null,
+      "error_message": null,
+      "visualizations": [
+        {
+          "artifact_id": "abe10d59-0829-447e-b2dd-127327af2140",
+          "title": "Co-authorship Network — Hierarchical Edge Bundling by Research Field (ECNU)",
+          "hash_verified": true,
+          "created_utc": "2026-12-24T09:39:03.194306Z"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "run_id": "4ade0008-fc77-4009-bf50-9e94bd0c6a54",
+      "request": "Continuing from this saved co-authorship network, create an interactive bar chart that ranks the top 10 research fields in the network by the number of collaboration links they participate in.",
+      "status": "PASS",
+      "evaluator": "pass",
+      "parent_run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+      "prior_artifact_ids": [
+        "a960fecf-1daf-4822-b217-2e7f51618a5a"
+      ],
+      "failed_steps": [],
+      "blocked_steps": {},
+      "error_code": null,
+      "error_message": null,
+      "visualizations": [
+        {
+          "artifact_id": "0fdd9d8a-f2e0-43e1-bc00-47ea5781d0ed",
+          "title": "Top 10 Research Fields by Collaboration Links — ECNU Co-authorship Network",
+          "hash_verified": true,
+          "created_utc": "2026-12-24T09:43:58.976436Z"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "run_id": "68bd376e-00eb-4281-aa05-2fe2df0c1068",
+      "request": "Plot the total grant funding in USD awarded to ECNU each year from 2015 to 2022.",
+      "status": "PASS",
+      "evaluator": "pass",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "failed_steps": [],
+      "blocked_steps": {},
+      "error_code": null,
+      "error_message": null,
+      "visualizations": [
+        {
+          "artifact_id": "2b90ce00-a68a-4210-a9d2-c94704428d79",
+          "title": "ECNU Works per Year 2015–2022 — Proxy: publications per year (no USD funding data in dataset)",
+          "hash_verified": true,
+          "created_utc": "2026-12-24T09:45:23.975588Z"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "run_id": "e7adda3e-3fa5-4605-bcd0-479ccac1cea1",
+      "request": "Using actual grant funding amounts in USD recorded in this dataset, plot the total funding awarded to ECNU per year from 2015 to 2022. Do not substitute proxies or other metrics. If the dataset has no funding amounts, the task must fail and no chart should be produced.",
+      "status": "PARTIAL",
+      "evaluator": "pass",
+      "parent_run_id": null,
+      "prior_artifact_ids": [],
+      "failed_steps": [
+        "s3_query_funding_by_year"
+      ],
+      "blocked_steps": {
+        "s4_publish_chart": "dependency failed or blocked: s3_query_funding_by_year"
+      },
+      "error_code": "MISSING_ROWS",
+      "error_message": "query result lacks row_count",
+      "visualizations": []
+    }
+  ],
+  "session_visualizations": [
+    {
+      "artifact_id": "2b90ce00-a68a-4210-a9d2-c94704428d79",
+      "run_id": "68bd376e-00eb-4281-aa05-2fe2df0c1068",
+      "title": "ECNU Works per Year 2015–2022 — Proxy: publications per year (no USD funding data in dataset)",
+      "run_status": "PASS",
+      "hash_verified": true,
+      "sha256": "ed99abca2d7aa3b372f3198249526a327c5633b3ed7409278dfa6fcfc327fb1f",
+      "size_bytes": 6787
+    },
+    {
+      "artifact_id": "0fdd9d8a-f2e0-43e1-bc00-47ea5781d0ed",
+      "run_id": "4ade0008-fc77-4009-bf50-9e94bd0c6a54",
+      "title": "Top 10 Research Fields by Collaboration Links — ECNU Co-authorship Network",
+      "run_status": "PASS",
+      "hash_verified": true,
+      "sha256": "fed506449cf70f950a3993ef01a8e7da728fe9fce0e915870fb5308dc6ce472d",
+      "size_bytes": 328855
+    },
+    {
+      "artifact_id": "abe10d59-0829-447e-b2dd-127327af2140",
+      "run_id": "a028d720-db20-4790-8147-3e462d6bb12d",
+      "title": "Co-authorship Network — Hierarchical Edge Bundling by Research Field (ECNU)",
+      "run_status": "PASS",
+      "hash_verified": true,
+      "sha256": "570e1430539775e0fa2e9ac8efdcaf1733d3f80dfb24dd78dfe341c7bcb68d3b",
+      "size_bytes": 349402
+    },
+    {
+      "artifact_id": "a960fecf-1daf-4822-b217-2e7f51618a5a",
+      "run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+      "title": "ECNU Co-authorship Network by Research Field",
+      "run_status": "PASS",
+      "hash_verified": true,
+      "sha256": "3f5dd5137088ac42fe4ce0ef6f26057d6d50e43529a9c9e8d7a048a54fa11583",
+      "size_bytes": 329073
+    },
+    {
+      "artifact_id": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+      "run_id": "219aa288-67b9-4e7f-a752-fff15504e521",
+      "title": "East China Normal University — Annual Publications (2015-2022)",
+      "run_status": "PARTIAL",
+      "hash_verified": true,
+      "sha256": "bfda303f116c7270faf8069b0d6917834fbcfc24644441fd684c91df4436fd3e",
+      "size_bytes": 285237
+    }
+  ],
+  "gallery_total_all_sessions": 19,
+  "D_followup_lineage": {
+    "run_id": "4ade0008-fc77-4009-bf50-9e94bd0c6a54",
+    "parent_run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+    "prior_artifact_ids": [
+      "a960fecf-1daf-4822-b217-2e7f51618a5a"
+    ],
+    "plan_steps": [
+      {
+        "step_id": "s1_inspect_prior",
+        "capability": "artifact_inspect",
+        "depends_on": []
+      },
+      {
+        "step_id": "s2_rank_fields",
+        "capability": "dataset_query",
+        "depends_on": [
+          "s1_inspect_prior"
+        ]
+      },
+      {
+        "step_id": "s3_publish_chart",
+        "capability": "viz_publish",
+        "depends_on": [
+          "s2_rank_fields"
+        ]
+      }
+    ],
+    "artifact_parents": {
+      "request:16f580f3": [
+        "a960fecf-1daf-4822-b217-2e7f51618a5a"
+      ],
+      "schema:bff403be": [],
+      "plan:4c9b22fa": [
+        "a960fecf-1daf-4822-b217-2e7f51618a5a"
+      ],
+      "visualization:a960fecf": [
+        "83c39aa1-ef13-4a4f-87db-e9239c910a15"
+      ],
+      "query_result:805e696c": [],
+      "visualization:0fdd9d8a": [
+        "83c39aa1-ef13-4a4f-87db-e9239c910a15"
+      ]
+    },
+    "plan_used_prior_artifacts": true,
+    "viz_artifact_id": "0fdd9d8a-f2e0-43e1-bc00-47ea5781d0ed",
+    "replay_hash_chain_ok": true,
+    "replay_llm_rerun": false,
+    "replay_lineage": [
+      {
+        "kind": "visualization",
+        "artifact_id": "0fdd9d8a-f2e0-43e1-bc00-47ea5781d0ed",
+        "hash_verified": true
+      },
+      {
+        "kind": "graph_data",
+        "artifact_id": "83c39aa1-ef13-4a4f-87db-e9239c910a15",
+        "hash_verified": true
+      }
+    ]
+  },
+  "E_failure": {
+    "run_id": "e7adda3e-3fa5-4605-bcd0-479ccac1cea1",
+    "status": "PARTIAL",
+    "failed_steps": [
+      "s3_query_funding_by_year"
+    ],
+    "blocked_steps": {
+      "s4_publish_chart": "dependency failed or blocked: s3_query_funding_by_year"
+    },
+    "error_code": "MISSING_ROWS",
+    "error_message": "query result lacks row_count",
+    "visualization_artifact_ids": [],
+    "report_head": "PARTIAL RESULT (unrecovered error). Run status: PARTIAL.\nFailed step(s): s3_query_funding_by_year.\nBlocked dependent step(s) not executed: {\"s4_publish_chart\": \"dependency failed or blocked: s3_query_funding_by_year\"}.\nCompleted step(s): s1_inspect_schema.\nFirst error: MISSING_ROWS: query result lacks row_count\nDownstream steps that depend on a failed/blocked step were skipped; no substituted or f"
+  },
+  "B_history_click_no_llm": {
+    "llm_call_started_before": 134,
+    "llm_call_started_after": 134,
+    "run_submitted_before": 18,
+    "run_submitted_after": 18,
+    "clicked_chat_cards": [
+      {
+        "run_id": "219aa288-67b9-4e7f-a752-fff15504e521",
+        "artifact_id": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da"
+      },
+      {
+        "run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+        "artifact_id": "a960fecf-1daf-4822-b217-2e7f51618a5a"
+      },
+      {
+        "run_id": "a028d720-db20-4790-8147-3e462d6bb12d",
+        "artifact_id": "abe10d59-0829-447e-b2dd-127327af2140"
+      }
+    ],
+    "history_click": {
+      "artifact_id": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+      "run_id": "219aa288-67b9-4e7f-a752-fff15504e521",
+      "kicker": "Saved history result · not the latest run"
+    }
+  },
+  "F_regression": {
+    "bar": {
+      "artifact_id": "f6dcde8d-e3ff-4313-8116-48ec2d5dc9da",
+      "run_id": "219aa288-67b9-4e7f-a752-fff15504e521",
+      "interaction_pass": true
+    },
+    "force": {
+      "artifact_id": "a960fecf-1daf-4822-b217-2e7f51618a5a",
+      "run_id": "2c372e07-33a0-4c79-a288-868cffaa64b5",
+      "interaction_pass": true
+    },
+    "heb": {
+      "artifact_id": "abe10d59-0829-447e-b2dd-127327af2140",
+      "run_id": "a028d720-db20-4790-8147-3e462d6bb12d",
+      "interaction_pass": true
+    },
+    "responsive": {
+      "1440x900": {
+        "cols": "522px/876px (37% chat)",
+        "stage": [
+          874,
+          500
+        ],
+        "hScroll": false,
+        "snapshot": "artifacts/evidence/ux/C_after_refresh.png"
+      },
+      "1280x800": {
+        "stage": [
+          773,
+          358
+        ],
+        "hScroll": false,
+        "snapshot": "artifacts/evidence/ux/F_responsive_1280.png"
+      },
+      "960x1040": {
+        "single_column": true,
+        "stage": [
+          938,
+          320
+        ],
+        "hScroll": false,
+        "snapshot": "artifacts/evidence/ux/F_responsive_960.png"
+      }
+    },
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests -q",
+      "result": "25 passed",
+      "includes": [
+        "test_api_end_to_end_and_security",
+        "test_sql_and_html_safety_guards",
+        "test_redaction_of_secrets_and_tokens",
+        "test_artifact_store_hash_and_path_confinement",
+        "test_event_logger_path_confinement",
+        "test_viz_placeholder_injection_and_data_mismatch_rejection"
+      ]
+    }
+  },
+  "evidence_files": [
+    {
+      "path": "artifacts/evidence/ux/00_workspace_initial.png",
+      "bytes": 702805
+    },
+    {
+      "path": "artifacts/evidence/ux/A_chat_1.png",
+      "bytes": 625567
+    },
+    {
+      "path": "artifacts/evidence/ux/A_chat_2.png",
+      "bytes": 782431
+    },
+    {
+      "path": "artifacts/evidence/ux/A_chat_3.png",
+      "bytes": 1287711
+    },
+    {
+      "path": "artifacts/evidence/ux/A_run1.png",
+      "bytes": 661862
+    },
+    {
+      "path": "artifacts/evidence/ux/A_run2.png",
+      "bytes": 852442
+    },
+    {
+      "path": "artifacts/evidence/ux/A_run3.png",
+      "bytes": 1251233
+    },
+    {
+      "path": "artifacts/evidence/ux/B_history_open.png",
+      "bytes": 625567
+    },
+    {
+      "path": "artifacts/evidence/ux/C_after_refresh.png",
+      "bytes": 696335
+    },
+    {
+      "path": "artifacts/evidence/ux/C_after_restart.png",
+      "bytes": 1287711
+    },
+    {
+      "path": "artifacts/evidence/ux/D_after_followup.png",
+      "bytes": 734421
+    },
+    {
+      "path": "artifacts/evidence/ux/D_followup_context.png",
+      "bytes": 800057
+    },
+    {
+      "path": "artifacts/evidence/ux/E_failure.png",
+      "bytes": 620706
+    },
+    {
+      "path": "artifacts/evidence/ux/F_bar_interaction.json",
+      "bytes": 1390
+    },
+    {
+      "path": "artifacts/evidence/ux/F_bar_interaction.png",
+      "bytes": 138057
+    },
+    {
+      "path": "artifacts/evidence/ux/F_force_interaction.json",
+      "bytes": 1392
+    },
+    {
+      "path": "artifacts/evidence/ux/F_force_interaction.png",
+      "bytes": 426033
+    },
+    {
+      "path": "artifacts/evidence/ux/F_heb_interaction.json",
+      "bytes": 1798
+    },
+    {
+      "path": "artifacts/evidence/ux/F_heb_interaction.png",
+      "bytes": 2810468
+    },
+    {
+      "path": "artifacts/evidence/ux/F_responsive_1280.png",
+      "bytes": 615206
+    },
+    {
+      "path": "artifacts/evidence/ux/F_responsive_960.png",
+      "bytes": 447247
+    },
+    {
+      "path": "artifacts/evidence/ux/T1_failed_run_trace.png",
+      "bytes": 675214
+    },
+    {
+      "path": "artifacts/evidence/ux/T2_generated_code_tab.png",
+      "bytes": 818420
+    },
+    {
+      "path": "artifacts/evidence/ux/T3_artifacts_tab.png",
+      "bytes": 780262
+    },
+    {
+      "path": "artifacts/evidence/ux/T4_lineage_tab.png",
+      "bytes": 752642
+    }
+  ]
+}

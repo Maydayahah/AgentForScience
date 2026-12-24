@@ -44,7 +44,13 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "viz.publish fails with VIZ_DATA_MISMATCH and you must revise. "
         "Select layout algorithms from the catalog or implement them in self-contained JS; "
         "for hierarchical edge bundling use a real hierarchy and bundled cubic/B-spline paths, "
-        "not plain curved links."
+        "not plain curved links. "
+        "Layout: the artifact is shown inside a resizable pane, not a full browser page. Set "
+        "html,body{margin:0;height:100%;overflow:hidden}, make the #sciflow-visual root fill the "
+        "viewport (width:100%;height:100%;display:flex;flex-direction:column), measure the chart "
+        "container with clientWidth/clientHeight, give SVGs a viewBox with width/height 100% and "
+        "preserveAspectRatio='xMidYMid meet', and redraw on resize (ResizeObserver or window resize) "
+        "so titles, axes, labels and network nodes are never clipped and no internal page scroll is needed."
     ),
     "evaluator_agent": (
         "You are the Evaluator Agent. Judge whether the produced artifacts satisfy the user request "
