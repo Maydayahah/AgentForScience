@@ -39,7 +39,7 @@ curl -s http://127.0.0.1:8765/health
 .venv/bin/python scripts/rev005_report_consistency.py --out artifacts/evidence/rev005_report_query_consistency.json
 .venv/bin/python scripts/rev006_code_security_audit.py
 .venv/bin/python scripts/build_demo_videos.py --project all   # optional re-record; backend must be running on 127.0.0.1:8765
-shasum -a 256 docs/demo/project1_demo.mp4 docs/demo/project2_demo.mp4
+shasum -a 256 docs/demo/project1_demo.mp4 docs/demo/project2_demo.mp4   # local MP4s (gitignored; not present in a fresh clone until re-recorded)
 git status --short && git log --oneline -12
 cat docs/FINAL_DELIVERY_CHECK.md docs/DEMO.md docs/PAPER_REPRODUCTION.md
 ```

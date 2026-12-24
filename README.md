@@ -19,7 +19,7 @@ SciFlow implements the WHALES Lab Round 1 Coding / Design Test with **one shared
 | Original Coding/Design Test checklist | **audited item by item** | `docs/FINAL_DELIVERY_CHECK.md`, `docs/DELIVERY_CHECKLIST.md` |
 | Demo videos (≤5 min each) | **RECORDED_LOCAL** — real WKWebView renders of the live local app + local summary slides; synthetic English TTS narration; burned-in captions; 1280×720 @ 10 fps | `docs/demo/project1_demo.mp4` (3:37.7, 20.7 MB), `docs/demo/project2_demo.mp4` (3:00.4, 18.3 MB), `docs/demo/recording_manifest.json`, stills in `docs/demo/frames/` |
 
-Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. Local demo videos are committed under `docs/demo/`; no remote repository, hosted video link, or submission email has been created or sent.
+Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. Local demo videos exist under `docs/demo/` (the `.mp4` files are gitignored by repo policy; the manifest, stills, recorder scripts and docs are committed); no remote repository, hosted video link, or submission email has been created or sent.
 
 ## Quick start
 

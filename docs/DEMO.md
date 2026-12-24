@@ -1,6 +1,6 @@
 # Demo video scripts (≤5 min per project)
 
-> **Status: recorded locally — `RECORDED_LOCAL`** (2026-12-25 local / 2026-12-24T17:52Z manifest). Both demo videos were rendered from the **real running application** (local backend at `http://127.0.0.1:8765`, real WebKit pages, real DOM interaction events) plus local HTML summary slides, and are committed under `docs/demo/`:
+> **Status: recorded locally — `RECORDED_LOCAL`** (2026-12-25 local / 2026-12-24T17:52Z manifest). Both demo videos were rendered from the **real running application** (local backend at `http://127.0.0.1:8765`, real WebKit pages, real DOM interaction events) plus local HTML summary slides, and written to `docs/demo/` (the `.mp4` files are local and gitignored via `*.mp4` in `.gitignore`; the recorder scripts, manifest and extracted stills are tracked in Git):
 >
 > | Video | Duration | Size | SHA256 | Spec |
 > |---|---|---|---|---|
@@ -13,7 +13,7 @@
 >
 > **Honest limitations:** narration is synthetic TTS; frames are 10 fps WebKit snapshots rather than a 30/60 fps OS screen capture; the videos are **local files only — no upload, no hosted link, no email**; human review gates remain `HUMAN_REVIEW_PENDING`. The scripts below remain the canonical walkthrough and the recorded videos follow them; exact recorded timings are in the manifest scene table.
 >
-> **Re-record (optional):** with the backend running on 127.0.0.1:8765, run `.venv/bin/python scripts/build_demo_videos.py --project all` (macOS, Xcode CLT `swiftc`, `say`, `afconvert`; no ffmpeg required).
+> **Re-record (optional):** with the backend running on 127.0.0.1:8765, run `.venv/bin/python scripts/build_demo_videos.py --project all` (macOS, Xcode CLT `swiftc`, `say`, `afconvert`; no ffmpeg required). This regenerates the gitignored MP4s in `docs/demo/` together with the tracked manifest and stills.
 
 Before recording (local-only setup):
 
