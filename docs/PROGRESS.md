@@ -213,6 +213,7 @@
 ## P16 — R3 Review Correction (REV-001..REV-006) — IN PROGRESS
 
 - REV-002 (data semantics) — PASS: `publication_year_totals` complete OpenAlex yearly totals added beside the 120/year sample; tracked dataset notes (`datasets/metadata/`) forwarded to planner/roles/evaluator so sample counts are never reported as population totals. Code commit `21196ac30d8fe45adf87c5ba01cf4aadc89694fd`; doc `docs/REV002_DATA_SEMANTICS.md`; tests 26 passed.
+- REV-001 (real LLM verification) — PASS: fresh live `deepseek-flash` run `rev001-29b11fdb…` with independent planner/data/visualization/evaluator/reporter calls (6 calls, 5 roles), dynamic plan, real SQL + viz tools, 6 hash-verified artifacts, evaluator `pass`, zero secret leaks; planner now also persists its redacted response artifact. Code commit `1497efcac08eb2a6a7fc5b94f6c2f6813f11bf50`; doc `docs/REV001_REAL_LLM_VERIFICATION.md`; tests 26 passed.
 
 ## Review gates
 
