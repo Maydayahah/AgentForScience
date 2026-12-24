@@ -67,15 +67,15 @@
   <!-- Row 3: tools and data -->
   <rect x="30" y="292" width="430" height="96" class="accent"/>
   <text x="245" y="314" class="tb">Bounded Generic Tool Catalog (v1.0)</text>
-  <text x="245" y="336" class="t">dataset.inspect_schema · dataset.query_sql (read-only SELECT/WITH)</text>
-  <text x="245" y="356" class="t">graph.build · viz.publish · artifact.inspect · catalog.algorithms</text>
+  <text x="245" y="336" class="t">dataset.inspect_schema · dataset.query_sql (read-only SQL)</text>
+  <text x="245" y="356" class="t">graph.build (reuse) · viz.publish · artifact.inspect · catalog.algorithms</text>
   <text x="245" y="376" class="ts">versioned local library: d3@7.9.0 inline · no external network · CSP</text>
 
   <rect x="490" y="292" width="210" height="96" class="data"/>
   <text x="595" y="314" class="tb">Real Scientific Data</text>
   <text x="595" y="336" class="t">OpenAlex ECNU DuckDB</text>
-  <text x="595" y="356" class="ts">960 works · 4,360 authors</text>
-  <text x="595" y="376" class="ts">18,392 coauthor edges</text>
+  <text x="595" y="356" class="ts">960 works + complete annual totals</text>
+  <text x="595" y="376" class="ts">4,360 authors · 18,392 edges</text>
 
   <rect x="730" y="292" width="200" height="96" class="data"/>
   <text x="830" y="314" class="tb">Artifact Store</text>
@@ -90,13 +90,13 @@
   <!-- Row 4: UI + revision + blocked -->
   <rect x="30" y="428" width="360" height="80" class="accent"/>
   <text x="210" y="452" class="tb">Interactive Web UI (FastAPI + static HTML/JS)</text>
-  <text x="210" y="474" class="t">chat · real event trace · artifact links · follow-up lineage</text>
-  <text x="210" y="494" class="ts">visualizations in sandboxed iframe (allow-scripts, no same-origin)</text>
+  <text x="210" y="474" class="t">conversational UI · live trace · history gallery</text>
+  <text x="210" y="494" class="ts">Continue-from-result lineage · sandboxed iframe</text>
 
   <rect x="410" y="428" width="250" height="80" class="box"/>
   <text x="535" y="452" class="tb">Deterministic Validation</text>
-  <text x="535" y="474" class="ts">row counts · graph schema · hash · CSP</text>
-  <text x="535" y="494" class="ts">evaluator feedback → generic revision</text>
+  <text x="535" y="474" class="ts">row counts · graph schema · data provenance</text>
+  <text x="535" y="494" class="ts">hash · CSP · source/truncation guard · revision</text>
 
   <rect x="680" y="428" width="250" height="80" class="blocked"/>
   <text x="805" y="452" class="tb">Fail-closed Boundaries</text>

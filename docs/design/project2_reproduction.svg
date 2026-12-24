@@ -50,21 +50,21 @@
   <!-- Middle row -->
   <rect x="30" y="206" width="280" height="94" class="box"/>
   <text x="170" y="230" class="tb">Dynamic LLM Plan (shared harness)</text>
-  <text x="170" y="252" class="ts">when credentials configured, Planner + Data +</text>
-  <text x="170" y="270" class="ts">Analysis + Visualization roles execute via tools</text>
-  <text x="170" y="288" class="ts">no cached final numbers injected into prompts</text>
+  <text x="170" y="252" class="ts">real DeepSeek run 7a184de3 (PASS)</text>
+  <text x="170" y="270" class="ts">planner-v6 → data SQL → viz → evaluator</text>
+  <text x="170" y="288" class="ts">no cached numbers; bounded revision loop</text>
 
   <rect x="340" y="206" width="280" height="94" class="data"/>
   <text x="480" y="230" class="tb">Deterministic Secondary Analysis</text>
-  <text x="480" y="252" class="ts">read-only SQL binning (m=1,2,3,4–5,6–10,&gt;10)</text>
-  <text x="480" y="270" class="ts">Spearman · Welch t · Kruskal–Wallis · windows</text>
-  <text x="480" y="288" class="ts">clearly labeled separate from LLM agency</text>
+  <text x="480" y="252" class="ts">fixed-SQL baseline, labelled separate</text>
+  <text x="480" y="270" class="ts">SQL binning · Spearman · Welch · K–W</text>
+  <text x="480" y="288" class="ts">report.docx + 2 figures</text>
 
   <rect x="650" y="206" width="280" height="94" class="accent"/>
   <text x="790" y="230" class="tb">Outputs</text>
-  <text x="790" y="252" class="ts">2 real-data figures · result tables</text>
-  <text x="790" y="270" class="ts">report.docx · evidence manifest</text>
-  <text x="790" y="288" class="ts">reproducible CLI + scripts</text>
+  <text x="790" y="252" class="ts">Agent viz c046cc25 (interactive)</text>
+  <text x="790" y="270" class="ts">Agent report + report.docx · figures</text>
+  <text x="790" y="288" class="ts">scripts · manifests · replay</text>
 
   <line x1="403" y1="166" x2="170" y2="206" class="flow"/>
   <line x1="656" y1="166" x2="480" y2="206" class="flow"/>
@@ -74,21 +74,21 @@
   <!-- Bottom row -->
   <rect x="30" y="340" width="380" height="90" class="box"/>
   <text x="220" y="364" class="tb">Independent Validation vs Nature 2019</text>
-  <text x="220" y="386" class="ts">median disruption ↓ (0 → −0.00114); median citations ↑ (7 → 32)</text>
-  <text x="220" y="404" class="ts">Spearman(log2 m, D) = −0.1296 (p≈1e−38); citations ρ=+0.2183</text>
-  <text x="220" y="420" class="ts">directional agreement; sample/window/metric definitions differ</text>
+  <text x="220" y="386" class="ts">Agent final: ρ(D) −0.120 · ρ(cit) +0.144 (n=70,303)</text>
+  <text x="220" y="404" class="ts">small−large mean D +0.00482 · citations −4.22</text>
+  <text x="220" y="420" class="ts">independent pandas/scipy PASS; WebKit interaction PASS</text>
 
   <rect x="430" y="340" width="240" height="90" class="blocked"/>
   <text x="550" y="364" class="tb">Explicit Limitations</text>
   <text x="550" y="386" class="tr">precomputed D, not recomputed</text>
   <text x="550" y="404" class="tr">byte-range sample, not 65M WOS</text>
-  <text x="550" y="420" class="tr">no author/topic fixed effects</text>
+  <text x="550" y="420" class="tr">non-random; no author/topic controls</text>
 
-  <rect x="690" y="340" width="240" height="90" class="blocked"/>
-  <text x="810" y="364" class="tb">Current Blocker</text>
-  <text x="810" y="386" class="tr">LLM credentials unavailable</text>
-  <text x="810" y="404" class="tr">dynamic LLM plan: BLOCKED</text>
-  <text x="810" y="420" class="ts">deterministic analysis proceeds</text>
+  <rect x="690" y="340" width="240" height="90" class="accent"/>
+  <text x="810" y="364" class="tb">Verification &amp; Boundaries</text>
+  <text x="810" y="386" class="ts">104/104 viz numbers traceable · 9/9 claims</text>
+  <text x="810" y="404" class="ts">WebKit render + interaction PASS</text>
+  <text x="810" y="420" class="ts">code.execute_untrusted fail-closed BLOCKED</text>
 
   <line x1="790" y1="300" x2="220" y2="340" class="flow"/>
   <path d="M480,340 C480,320 550,320 550,340" class="rev"/>

@@ -77,11 +77,11 @@ def project1():
     arrow(ax, 0.625, 0.71, 0.12, 0.67)
 
     box(ax, 0.03, 0.35, 0.45, 0.15, "Bounded Generic Tool Catalog (v1.0)",
-        "dataset.inspect_schema · dataset.query_sql (read-only SELECT/WITH)\n"
-        "graph.build · viz.publish · artifact.inspect · catalog.algorithms\n"
-        "versioned inline d3@7.9.0 · no network · CSP", BLUE, BLUE_E, fs=9)
+        "dataset.inspect_schema · dataset.query_sql (read-only SQL)\n"
+        "graph.build (reuse) · viz.publish · artifact.inspect · catalog.algorithms\n"
+        "versioned inline d3@7.9.0 · no network · CSP", BLUE, BLUE_E, fs=8.8, sub_fs=6.8)
     box(ax, 0.51, 0.35, 0.22, 0.15, "Real Scientific Data",
-        "OpenAlex ECNU DuckDB\n960 works · 4,360 authors\n18,392 coauthor edges", GREEN, GREEN_E, fs=8.8)
+        "OpenAlex ECNU DuckDB\n960 works + complete annual totals\n4,360 authors · 18,392 edges", GREEN, GREEN_E, fs=8.8)
     box(ax, 0.76, 0.35, 0.21, 0.15, "Artifact Store",
         "atomic writes · SHA256\nplan · SQL · graph · viz\nreplay (no LLM rerun)", GREEN, GREEN_E, fs=8.8)
     arrow(ax, 0.21, 0.57, 0.21, 0.50)
@@ -89,9 +89,9 @@ def project1():
     arrow(ax, 0.73, 0.425, 0.76, 0.425)
 
     box(ax, 0.03, 0.10, 0.37, 0.15, "Interactive Web UI (FastAPI + static HTML/JS)",
-        "chat · real event trace · artifact links · follow-up lineage\nsandboxed iframe (allow-scripts, no same-origin)", BLUE, BLUE_E, fs=8.8)
+        "conversational UI · live trace · history gallery\nContinue-from-result lineage · sandboxed iframe", BLUE, BLUE_E, fs=8.6, sub_fs=6.7)
     box(ax, 0.43, 0.10, 0.26, 0.15, "Deterministic Validation",
-        "row counts · graph schema\nhash · CSP · revision loop", GRAY, GRAY_E, fs=8.8)
+        "row counts · graph schema · data provenance\nhash · CSP · source/truncation guard · revision", GRAY, GRAY_E, fs=8.8, sub_fs=6.7)
     box(ax, 0.72, 0.10, 0.25, 0.15, "Fail-closed Boundaries",
         "arbitrary generated Python: BLOCKED\nno verified isolated container runtime", RED, RED_E, fs=8.8, color=RED_E)
     arrow(ax, 0.865, 0.35, 0.865, 0.25)
@@ -124,22 +124,22 @@ def project2():
     arrow(ax, 0.685, 0.73, 0.50, 0.62)
 
     box(ax, 0.03, 0.43, 0.29, 0.16, "Dynamic LLM Plan (shared harness)",
-        "when credentials configured:\nPlanner + Data + Analysis + Viz roles\nexecute real tools; no cached answers", GRAY, GRAY_E, fs=8.8)
+        "real DeepSeek run 7a184de3 (PASS)\nplanner-v6 → data SQL → viz → evaluator\nno cached numbers; bounded revision loop", GRAY, GRAY_E, fs=8.8)
     box(ax, 0.355, 0.43, 0.29, 0.16, "Deterministic Secondary Analysis",
-        "SQL binning (m=1,2,3,4–5,6–10,>10)\nSpearman · Welch t · Kruskal–Wallis\nclearly labeled separate from LLM agency", GREEN, GREEN_E, fs=8.8)
+        "fixed-SQL baseline, labelled separate\nSQL binning · Spearman · Welch · K–W\nreport.docx + 2 figures", GREEN, GREEN_E, fs=8.8)
     box(ax, 0.68, 0.43, 0.29, 0.16, "Outputs",
-        "2 real-data figures · result tables\nreport.docx · evidence manifest\nreproducible CLI + scripts", BLUE, BLUE_E, fs=8.8)
+        "Agent viz c046cc25 (interactive)\nAgent report + report.docx · figures\nscripts · manifests · replay", BLUE, BLUE_E, fs=8.8)
     arrow(ax, 0.32, 0.51, 0.355, 0.51)
     arrow(ax, 0.645, 0.51, 0.68, 0.51)
 
     box(ax, 0.03, 0.14, 0.39, 0.17, "Independent Validation vs Nature 2019",
-        "median D ↓ (0 → −0.0011); median citations ↑ (7 → 32)\n"
-        "Spearman(log2 m, D) = −0.1296 (p≈1e−38); cit. ρ = +0.2183\n"
-        "directional agreement; definitions/sample differ", GRAY, GRAY_E, fs=8.6, sub_fs=6.8)
+        "Agent final: ρ(D) −0.120 · ρ(cit) +0.144 (n=70,303)\n"
+        "small−large mean D +0.00482 · citations −4.22\n"
+        "independent pandas/scipy PASS; WebKit interaction PASS", GRAY, GRAY_E, fs=8.6, sub_fs=6.8)
     box(ax, 0.45, 0.14, 0.25, 0.17, "Explicit Limitations",
-        "precomputed D, not recomputed\nbyte-range sample, not 65M WOS\nno author/topic fixed effects", RED, RED_E, fs=8.6, color=RED_E)
-    box(ax, 0.73, 0.14, 0.24, 0.17, "Current Blocker",
-        "LLM credentials unavailable\ndynamic LLM plan: BLOCKED\ndeterministic analysis proceeds", RED, RED_E, fs=8.6, color=RED_E)
+        "precomputed D, not recomputed\nbyte-range sample, not 65M WOS\nnon-random; no author/topic controls", RED, RED_E, fs=8.6, color=RED_E)
+    box(ax, 0.73, 0.14, 0.24, 0.17, "Verification & Boundaries",
+        "104/104 viz numbers traceable · 9/9 claims\nWebKit render + interaction PASS\ncode.execute_untrusted fail-closed BLOCKED", BLUE, BLUE_E, fs=8.6, sub_fs=6.8)
     arrow(ax, 0.68, 0.43, 0.42, 0.31)
 
     fig.savefig(OUT / "project2_reproduction.png", dpi=180, bbox_inches="tight", facecolor="#ffffff")
