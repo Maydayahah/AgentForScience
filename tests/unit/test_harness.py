@@ -286,3 +286,36 @@ def test_dataset_query_step_rejects_non_query_tool(tmp_path):
     assert harness._validate_result(step, right, "r-test").status == "PASS"
     missing = ToolResult(status="PASS", tool="dataset.query_sql", artifact_id="a3", data={})
     assert harness._validate_result(step, missing, "r-test").error_code == "MISSING_ROWS"
+
+
+def test_dataset_scope_notes_guidance_reaches_planner_and_roles(tmp_path):
+    plan = {"goal": "annual publication trend", "steps": [
+        {"step_id": "s1", "capability": "dataset_query", "instructions": "annual publication trend using complete totals"}]}
+    action = {
+        "tool": "dataset.query_sql",
+        "args": {"dataset_scope": "ecnu", "sql": "SELECT publication_year, total_works FROM publication_year_totals ORDER BY publication_year"},
+        "rationale": "complete totals table documented in the dataset notes",
+    }
+    evaluation = {"decision": "pass", "criteria": {}, "evidence_artifact_ids": [], "revision_instructions": "", "uncertainty": ""}
+    provider = MockProvider([json.dumps(plan), json.dumps(action), json.dumps(evaluation), "ok"])
+    harness = Harness(settings=_settings(tmp_path), provider=provider)
+    state = harness.run(TaskRequest(session_id="sess-notes", request="Show the real annual publication trend"))
+    assert state.status == "PASS", state.error_message
+
+    schema_res = harness.tools.execute(tool="dataset.inspect_schema", args={"dataset_scope": "ecnu"}, run_id="r-notes", stage_id="P02", actor="tester")
+    assert schema_res.status == "PASS"
+    assert "STRATIFIED SAMPLE" in schema_res.data["dataset_notes"]
+    assert schema_res.data["schema"]["publication_year_totals"]["notes"]["complete"] is True
+    assert schema_res.data["schema"]["works"]["notes"]["complete"] is False
+
+    planner_prompt = "\n".join(m.content for m in provider.calls[0])
+    assert "STRATIFIED SAMPLE" in planner_prompt and "publication_year_totals" in planner_prompt
+    data_prompt = "\n".join(m.content for m in provider.calls[1])
+    assert "STRATIFIED SAMPLE" in data_prompt and "complete" in data_prompt
+    evaluator_prompt = "\n".join(m.content for m in provider.calls[2])
+    assert "publication_year_totals" in evaluator_prompt and "sample" in evaluator_prompt.lower()
+
+    query_rec = next(r for r in harness.store.records() if r["kind"] == "query_result")
+    qdata = json.loads((harness.store.root / query_rec["relative_path"]).read_text(encoding="utf-8"))
+    assert qdata["row_count"] == 8
+    assert sum(row["total_works"] for row in qdata["rows"]) == 30381

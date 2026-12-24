@@ -234,6 +234,18 @@ class ToolRunner:
             metadata=metadata or {},
         )
 
+    def dataset_metadata(self, scope: str) -> dict[str, Any]:
+        """Tracked dataset provenance/scope notes: dataset_notes + per-table notes/caveats/complete flag."""
+        meta_dir = self.settings.data_root.parent / "metadata"
+        for cand in (meta_dir / f"{scope}.json", meta_dir / f"{scope}_dataset_notes.json"):
+            if cand.exists():
+                try:
+                    obj = json.loads(cand.read_text(encoding="utf-8"))
+                    return obj if isinstance(obj, dict) else {}
+                except Exception:  # noqa: BLE001 - metadata must never break queries
+                    return {}
+        return {}
+
     @staticmethod
     def _audit_args(tool: str, args: dict[str, Any]) -> dict[str, Any]:
         """Redacted, size-bounded tool arguments for the event ledger (SQL is kept verbatim)."""
@@ -298,6 +310,7 @@ class ToolRunner:
         if tool == "dataset.inspect_schema":
             scope = args.get("dataset_scope", "ecnu")
             con = self._connection(scope)
+            notes = self.dataset_metadata(scope)
             tables = con.execute("SELECT table_name FROM information_schema.tables ORDER BY table_name").fetchall()
             schema: dict[str, Any] = {}
             for (table,) in tables:
@@ -311,8 +324,20 @@ class ToolRunner:
                     "columns": [{"name": c[0], "type": c[1]} for c in cols],
                     "sample": [list(r) for r in sample],
                 }
-            rec = self._save(kind="schema", rel=f"{run_id}/schema_{scope}_{rec_nonce(scope, sorted(schema.keys()))}.json", obj=schema, producer=actor)
-            return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"inspected {len(schema)} tables", data={"schema": schema})
+                meta = (notes.get("tables") or {}).get(table)
+                if isinstance(meta, dict) and meta:
+                    schema[table]["notes"] = meta
+            dataset_notes = str(notes.get("scope_notes", "") or "")
+            rec = self._save(
+                kind="schema", rel=f"{run_id}/schema_{scope}_{rec_nonce(scope, sorted(schema.keys()))}.json",
+                obj=schema, producer=actor,
+                metadata={"dataset_scope": scope, "dataset_notes": dataset_notes[:2000]},
+            )
+            return ToolResult(
+                status="PASS", tool=tool, artifact_id=rec["artifact_id"],
+                summary=f"inspected {len(schema)} tables",
+                data={"schema": schema, "dataset_notes": dataset_notes},
+            )
 
         if tool == "dataset.query_sql":
             scope = args.get("dataset_scope", "ecnu")

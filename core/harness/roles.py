@@ -11,21 +11,27 @@ from typing import Any
 from core.agent.provider import LLMMessage, LLMProvider, LLMUnavailableError, parse_json_object
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "roles-v1"
+PROMPT_TEMPLATE_VERSION = "roles-v2"
 
 ROLE_INSTRUCTIONS: dict[str, str] = {
     "data_agent": (
         "You are the Data Agent. Understand the real dataset, select filters/joins/aggregations, "
         "and document provenance. Return ONLY JSON: {\"tool\": \"dataset.inspect_schema\" or "
         "\"dataset.query_sql\", \"args\": {...}, \"rationale\": string}. "
-        "Use only the declared tool catalog; never invent data."
+        "Use only the declared tool catalog; never invent data. "
+        "Read dataset_notes and every table's notes[].complete/notes[].caveats before choosing a table: "
+        "when a table is marked as a sample (complete=false), its row counts describe the sample only and must "
+        "never be presented as population totals; for population-level totals/trends use the table whose notes "
+        "mark it complete=true (for example a totals/aggregate table). State the chosen table and filters in rationale."
     ),
     "analysis_agent": (
         "You are the Analysis Agent. Compute the analysis required by the step using real data only. "
         "Return ONLY JSON: {\"tool\": \"dataset.query_sql\" or \"graph.build\", \"args\": {...}, "
         "\"rationale\": string}. SQL must be a single read-only SELECT/WITH statement. "
         "For graph.build, provide node_sql(node_id,label,group), edge_sql(source,target,weight), "
-        "and optional hierarchy_sql(node_id,parent,level)."
+        "and optional hierarchy_sql(node_id,parent,level). "
+        "Respect dataset_notes: use sample tables only for within-sample analyses (networks, field composition) "
+        "and complete/totals tables for population-level statistics; never relabel sample counts as totals."
     ),
     "visualization_agent": (
         "You are the Visualization Agent. Choose an appropriate algorithmic representation for the "
@@ -57,12 +63,16 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "and deterministic validation results. Return ONLY JSON: {\"decision\": \"pass\"|\"revise\"|"
         "\"uncertain\", \"criteria\": {name: bool}, \"evidence_artifact_ids\": [string], "
         "\"revision_instructions\": string, \"uncertainty\": string}. "
-        "Do not claim semantic success when data or artifacts are missing."
+        "Do not claim semantic success when data or artifacts are missing. Use dataset_notes and schema notes: "
+        "if a result or chart presents counts from a table documented as a sample (complete=false) as if they were "
+        "population totals, return decision 'revise' and explain. Also state uncertainty honestly when artifacts are "
+        "too large to inspect fully."
     ),
     "reporter_agent": (
         "You are the Reporter Agent. Write a concise, evidence-grounded summary of the actual "
         "completed computation and artifacts. State sample sizes, filters, limitations and any "
-        "failed or blocked steps honestly. Plain text or Markdown, no fabricated numbers."
+        "failed or blocked steps honestly, and follow dataset_notes caveats (e.g. sampled vs complete totals). "
+        "Plain text or Markdown, no fabricated numbers."
     ),
 }
 

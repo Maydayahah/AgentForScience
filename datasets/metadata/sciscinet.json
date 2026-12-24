@@ -1,0 +1,19 @@
+{
+  "dataset_scope": "sciscinet",
+  "dataset_name": "SciSciNet v1 precomputed metrics byte-range sample",
+  "scope_notes": "`papers` is a deterministic byte-range sample of the 17.6 GB SciSciNet v1 SciSciNet_Papers.tsv (24 ranges x 1 MiB, complete lines only, rows kept when Disruption, Team_Size>0, Year and Citation_Count are present; 70,303 rows, years 1876-2022). It is NOT a uniform random sample of all papers. `Disruption` is the precomputed Wu et al. disruption score shipped by SciSciNet v1 (computed on the full citation graph), not recomputed here. Results are a partial independent replication, not an exact numerical reproduction, and correlational - no causal claims.",
+  "tables": {
+    "papers": {
+      "complete": false,
+      "description": "SciSciNet v1 sampled papers: PaperID, DOI, DocType, Year, Date, Citation_Count, Reference_Count, Team_Size, Institution_Count, Disruption, C10, C5.",
+      "use_for": "team-size vs disruption/citation descriptive and rank-correlation analyses within the sample, with explicit sampling and metric caveats",
+      "caveats": [
+        "Byte-range sample, not a random or representative sample of the full SciSciNet corpus.",
+        "Team_Size is the SciSciNet author-count field; threshold small teams <= 3 vs large teams > 3 follows Wu et al. (2019).",
+        "Disruption is a precomputed SciSciNet v1 metric (NOT recomputed from this sample's citation graph); values may be missing and filtering to non-null rows selects complete records.",
+        "Citation counts are cumulative and not field-, year- or document-type-normalized.",
+        "Correlations are descriptive and do not establish causality."
+      ]
+    }
+  }
+}

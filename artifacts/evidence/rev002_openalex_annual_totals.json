@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "recorded_utc": "2026-12-24T09:56:10Z",
+  "source": "OpenAlex REST API (CC0 1.0)",
+  "institution_ror": "https://ror.org/02n96ep67",
+  "query": {
+    "grouped_total": "https://api.openalex.org/works?filter=institutions.ror:https://ror.org/02n96ep67,publication_year:2015-2022&group_by=publication_year",
+    "grouped_articles": "https://api.openalex.org/works?filter=institutions.ror:https://ror.org/02n96ep67,publication_year:2015-2022,type:article&group_by=publication_year"
+  },
+  "mode": "from_saved_raw_responses",
+  "verification": "built from raw API responses previously saved by this session (same OpenAlex endpoint/params); grouped counts sum equals meta.count for both responses; live re-fetch returned HTTP 429 on shared free daily budget",
+  "raw_response_sha256": {
+    "total_grouped": "4eb87deac0631d8933e5a89195dd905ddee549468d57c532c578c8ac129cd335",
+    "articles_grouped": "7b51b3957d8ee0b61a3fdff07fc2bfe24071c8b92683c24fc93677192f9e2e1a"
+  },
+  "raw_files": {
+    "total_grouped": "artifacts/evidence/raw/rev002_openalex_total_grouped.json",
+    "articles_grouped": "artifacts/evidence/raw/rev002_openalex_articles_grouped.json"
+  },
+  "counts": [
+    {
+      "publication_year": 2015,
+      "total_works": 2536,
+      "journal_articles": 2046,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2016,
+      "total_works": 2592,
+      "journal_articles": 2052,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2017,
+      "total_works": 2965,
+      "journal_articles": 2370,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2018,
+      "total_works": 3302,
+      "journal_articles": 2612,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2019,
+      "total_works": 4035,
+      "journal_articles": 3169,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2020,
+      "total_works": 4468,
+      "journal_articles": 3466,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2021,
+      "total_works": 5060,
+      "journal_articles": 3951,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    },
+    {
+      "publication_year": 2022,
+      "total_works": 5423,
+      "journal_articles": 4218,
+      "retrieved_utc": "2026-12-24T09:56:10Z",
+      "source": "OpenAlex REST API group_by=publication_year"
+    }
+  ],
+  "totals": {
+    "total_works_2015_2022": 30381,
+    "journal_articles_2015_2022": 23884,
+    "grouped_sum_matches_meta_count": true
+  },
+  "table": "publication_year_totals",
+  "duckdb_file": "datasets/derived/ecnu_subset.duckdb",
+  "notes": [
+    "These are complete OpenAlex counts for the ECNU ROR affiliation filter, not the 120/year sample.",
+    "OpenAlex is a living database: counts reflect the state of the index at retrieval time.",
+    "total_works includes all indexed work types; journal_articles restricts to type=article."
+  ]
+}

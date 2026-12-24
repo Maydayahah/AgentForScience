@@ -205,10 +205,13 @@ class Harness:
                 raise RuntimeError(f"schema inspection failed: {schema_result.error_message}")
             state.artifact_ids.append(schema_result.artifact_id)
             schema_summary = schema_result.data.get("schema", {})
-            compact_schema = {
-                t: {"row_count": v["row_count"], "columns": [c["name"] for c in v["columns"]]}
-                for t, v in schema_summary.items()
-            }
+            compact_schema: dict[str, Any] = {}
+            for t, v in schema_summary.items():
+                entry: dict[str, Any] = {"row_count": v["row_count"], "columns": [c["name"] for c in v["columns"]]}
+                if v.get("notes"):
+                    entry["notes"] = v["notes"]
+                compact_schema[t] = entry
+            dataset_notes = str(schema_result.data.get("dataset_notes", "") or "")
 
             prior_context = None
             if request.prior_artifact_ids:
@@ -217,6 +220,7 @@ class Harness:
                 request=request.request, dataset_scope=request.dataset_scope,
                 schema_summary=compact_schema, catalog=self.tools.catalog(),
                 run_id=run_id, prior_context=prior_context, prior_artifact_ids=prior_ids,
+                dataset_notes=dataset_notes,
             )
             state.plan = plan
             state.plan_version = plan.version
@@ -249,6 +253,7 @@ class Harness:
                 context = {
                     "catalog": catalog,
                     "dataset_scope": request.dataset_scope,
+                    "dataset_notes": dataset_notes,
                     "schema": compact_schema,
                     "artifacts": self._artifact_context(state.artifact_ids),
                     "user_request": request.request,
@@ -363,6 +368,7 @@ class Harness:
                         context={
                             "user_request": request.request, "plan": state.plan.model_dump(),
                             "criteria": deterministic_criteria, "artifacts": self._artifact_context(state.artifact_ids),
+                            "dataset_notes": dataset_notes, "schema": compact_schema,
                             "failed_steps": state.failed_steps, "blocked_steps": state.blocked_steps,
                         },
                         attempt=1, max_tokens=1600,
@@ -395,7 +401,7 @@ class Harness:
                     state.report = str(self.roles.act(
                         role="reporter_agent", run_id=run_id, actor="reporter_agent",
                         instruction="Summarize the actual completed analysis, artifacts, sample sizes and limitations.",
-                        context={"user_request": request.request, "artifacts": self._artifact_context(state.artifact_ids), "evaluation": state.evaluator.model_dump()},
+                        context={"user_request": request.request, "artifacts": self._artifact_context(state.artifact_ids), "evaluation": state.evaluator.model_dump(), "dataset_notes": dataset_notes},
                         attempt=1, json_mode=False, max_tokens=1200,
                     ))
                 except LLMUnavailableError:

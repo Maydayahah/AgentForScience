@@ -1,0 +1,74 @@
+{
+  "dataset_scope": "ecnu",
+  "dataset_name": "OpenAlex East China Normal University 2015-2022",
+  "scope_notes": "Two different kinds of data live in this database. (1) `works` and all tables derived from it (work_authors, work_concepts, work_references, work_institutions, coauthor_edges, author_stats, author_primary_field, field_stats) are a STRATIFIED SAMPLE: at most 120 works per publication year (2015-2022), first 120 in publication_date:desc order. Sample row counts per year are 120 by construction and are NOT real publication totals. (2) `publication_year_totals` holds COMPLETE OpenAlex publication counts per year for the ECNU affiliation filter (2015-2022): total_works (all indexed work types) and journal_articles (type=article only). Use the totals table for annual publication trends/aggregates; use the sample tables for co-authorship network structure, field composition and other within-sample analyses. Never state or plot the sample counts (120 per year) as ECNU's real annual publication output.",
+  "tables": {
+    "publication_year_totals": {
+      "complete": true,
+      "description": "Complete OpenAlex yearly counts for ECNU 2015-2022: publication_year, total_works (all work types), journal_articles (type=article), retrieved_utc, source.",
+      "use_for": "annual publication trends and totals",
+      "caveats": [
+        "OpenAlex is a living index; counts reflect the state at retrieved_utc.",
+        "total_works includes journal articles, reviews, conference papers, book chapters, preprints and other indexed types; journal_articles restricts to type=article."
+      ]
+    },
+    "works": {
+      "complete": false,
+      "description": "STRATIFIED SAMPLE of ECNU-affiliated works: 120 per publication year 2015-2022 (first 120 in publication_date:desc order).",
+      "use_for": "within-sample co-authorship networks, concept/field composition, citation summaries as sample descriptions",
+      "caveats": [
+        "COUNT(*) per year in this table equals the sample size (120), not the real publication count.",
+        "Date-biased within each year: early-year works are under-represented in the sample.",
+        "Any aggregate over this table describes the sample, not the full ECNU output."
+      ]
+    },
+    "work_authors": {
+      "complete": false,
+      "description": "Sample-derived authorship rows: work_id, author_id, author_name, author_position, is_corresponding.",
+      "use_for": "authorship/team-size analysis within the sample",
+      "caveats": ["Inherits the 120/year sample bias of `works`; only ECNU-affiliated works included."]
+    },
+    "work_concepts": {
+      "complete": false,
+      "description": "Sample-derived OpenAlex concept assignments per work (concept_id, concept_name, score, level).",
+      "use_for": "field composition and field-by-year analyses within the sample",
+      "caveats": ["OpenAlex algorithmic concepts; inherits the sample bias of `works`."]
+    },
+    "work_institutions": {
+      "complete": false,
+      "description": "Sample-derived institution links per author per work with ROR and country code.",
+      "use_for": "affiliation/country analysis within the sample",
+      "caveats": ["Inherits the sample bias of `works`; includes non-ECNU institutions of coauthors on sampled works."]
+    },
+    "work_references": {
+      "complete": false,
+      "description": "Sample-derived directed links work_id -> referenced OpenAlex work IDs.",
+      "use_for": "reference-count summaries within the sample",
+      "caveats": ["External referenced works are not materialized in this database; do not compute citation-network metrics on the sample alone."]
+    },
+    "coauthor_edges": {
+      "complete": false,
+      "description": "Undirected co-authorship edges among authors in the sample: author_a, author_b, weight (number of shared sampled works), years.",
+      "use_for": "co-authorship network analysis and visualization",
+      "caveats": ["Derived only from the 120/year sample; weights and degree reflect the sample."]
+    },
+    "author_stats": {
+      "complete": false,
+      "description": "Per-author sample statistics: author_id, author_name, publication_count (sampled works), primary_field.",
+      "use_for": "author-level summaries and grouping in the sample",
+      "caveats": ["publication_count counts sampled works only; primary_field is a derived primary-field assignment."]
+    },
+    "author_primary_field": {
+      "complete": false,
+      "description": "Derived author -> field mapping: highest summed concept score across sampled works.",
+      "use_for": "grouping authors by research field in network visualizations",
+      "caveats": ["Derived assignment for the sample; ties broken deterministically."]
+    },
+    "field_stats": {
+      "complete": false,
+      "description": "Per-field sample statistics: field_name, author_count, publication_count.",
+      "use_for": "field-level summaries within the sample",
+      "caveats": ["Sample-based counts, not population totals."]
+    }
+  }
+}

@@ -16,7 +16,7 @@ from core.harness.state import Plan, validate_plan
 from core.observability.artifacts import ArtifactStore
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "planner-v1"
+PROMPT_TEMPLATE_VERSION = "planner-v2"
 
 
 class PlannerAgent:
@@ -35,6 +35,7 @@ class PlannerAgent:
         run_id: str,
         prior_context: dict[str, Any] | None = None,
         prior_artifact_ids: list[str] | None = None,
+        dataset_notes: str = "",
     ) -> tuple[Plan, str]:
         system = (
             "You are the Planner role of a generalizable scientific multi-agent harness.\n"
@@ -51,8 +52,9 @@ class PlannerAgent:
             "Use 2-6 steps. Every step must be executable with the declared tool catalog. "
             "If the user asks to modify a previous result, reference prior artifacts in instructions.\n"
             "TOOL CATALOG:\n" + json.dumps(catalog, ensure_ascii=False)
-            + "\nDATASET SCHEMA (" + dataset_scope + "):\n" + json.dumps(schema_summary, ensure_ascii=False)[:6000]
+            + "\nDATASET SCHEMA (" + dataset_scope + "):\n" + json.dumps(schema_summary, ensure_ascii=False)[:8000]
             + ("\nPRIOR CONTEXT:\n" + json.dumps(prior_context, ensure_ascii=False)[:4000] if prior_context else "")
+            + ("\nDATASET SCOPE NOTES (authoritative provenance and caveats - the plan MUST respect them):\n" + dataset_notes[:3000] if dataset_notes else "")
         )
         messages = [LLMMessage(role="system", content=system), LLMMessage(role="user", content=request)]
         last_error = ""
