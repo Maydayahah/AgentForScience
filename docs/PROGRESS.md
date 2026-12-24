@@ -181,6 +181,19 @@
 - Fix (generic UI resilience): added `Reload` button (`viz-reload`, re-runs `loadHistory`), `Open artifact ↗` direct link (`viz-open`, bypasses nested iframe restrictions), and `visibilitychange` recovery that reloads saved runs when the panel regains focus without an iframe.
 - Verification: `node --check` OK; `.venv/bin/python -m pytest tests` → `17 passed`; WebKit live check → `iframe=true`, `vizMeta=artifact 3c11cbc1 · PASS · evaluator: pass`, 9 history options.
 
+## P14 — Failure-aware revision, dependency blocking & viz data integrity — PASS (rerun #2), historical FAIL retained
+
+- Started (UTC): `2026-12-24T08:30:00Z`
+- User instruction: diagnose `s2_crossfield_query` four consecutive BinderExceptions; audit whether `graph.build` / `viz.publish` should run after prerequisite failure; add generic (non-hardcoded) error feedback, duplicate-failure detection, schema-based revision, dependency-aware execution; rerun the same request and report real PASS/PARTIAL/FAIL.
+- Evidence & findings: `docs/REV_S2_CROSSFIELD_AUDIT.md`.
+  - Old run `94d89f4c…`: first error attempt 1 `08:49:11.525Z`, `SUM(weight)` in `summary` CTE (derived-table scope; `coauthor_edges.weight` exists). Old harness passed only `last_error` (400-char truncated), no prior SQL, no schema hint, no must-change directive, no duplicate detection. s3/s4 still executed after s2 exhausted; old graph 300 nodes/156 edges were valid cross-field but from independent `graph.build` SQL; old viz embedded 30/30 edges vs 156 in graph (126 lost). `inspect_schema` overwrote `schema_ecnu.json` (artifact hash mismatch).
+- Generic fixes (`4a4fa1d`): non-overwriting `ArtifactStore.put`, unique schema artifact names, full SQL/LLM-response audit trail (`args_preview`, `llm_response` artifacts, 4,000-char errors), `retry_feedback` + `build_schema_hint` + duplicate-SQL skip (`DUPLICATE_FAILED_QUERY`), `failed_steps`/`blocked_steps` with `step.blocked_by_dependency` and explicit partial report, `__SCIFLOW_DATA__` injection + `validate_html_against_graph` (`VIZ_DATA_MISMATCH`).
+- Real reruns of the identical request (`scripts/rev_s2_rerun.py`):
+  - Rerun #1 `af72d0f3-79a9-48c4-80f6-f606e1a99c46`: harness PASS; independent audit FAIL (viz embedded 51 nodes/38 edges, 5 altered labels/groups, 1 same-field edge `A5042057503`–`A5070178395`). Retained as historical failure.
+  - Rerun #2 `b94c97fe-5a8d-4798-9ea9-df31d019d49b`: **PASS**. s2 SQL returned 1,532 rows (1,492 cross-field edges + 40 field pairs); graph `0661b50b…` 58 nodes/52 edges, 0 same-field violations; viz `bbfe0007…` exact 58/52 via injection, 0 violations; 7/7 artifacts hash-verify; evaluator `pass`.
+- Verification: `.venv/bin/python -m pytest tests` → `21 passed`; `scripts/audit_run_integrity.py` independent DB/HTML verification.
+- Known limitations: `graph.build` still runs its own SQL (no input-artifact lineage from s2 `query_result`); subgraph is weight-filtered (52/1,492 edges); old run SQL texts unrecoverable (hashes only); `BLOCKER-SANDBOX` unchanged; R0–R4 `HUMAN_REVIEW_PENDING`.
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

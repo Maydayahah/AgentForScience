@@ -14,7 +14,14 @@
 
 | ID | Gate | User instruction | Correction commit | Retest evidence | State |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| REV-S2 | R4 (post-review correction) | Diagnose repeated `BinderException` in `s2_crossfield_query`, audit `graph.build` / `viz.publish` continuing after prerequisite failure, add generic failure-aware revision + dependency blocking + viz data integrity, rerun same request | `4a4fa1da0dcac97189532211bcb7a65ccf55de21` (+ docs commit) | `docs/REV_S2_CROSSFIELD_AUDIT.md`; `artifacts/evidence/rev_s2_crossfield_failure_audit.json`; `rev_s2_rerun_audit.json` (rerun #1 FAIL); `rev_s2_rerun_v2_audit.json` (rerun #2 PASS, run `b94c97fe-5a8d-4798-9ea9-df31d019d49b`); `pytest tests` 21 passed | HUMAN_REVIEW_PENDING |
+
+### REV-S2 summary (agent review only — human state unchanged)
+
+- Old run `94d89f4c-6ee2-4a15-a61e-73a69a78fa5b`: first error = attempt 1 `08:49:11.525Z` `SUM(weight)` in `summary` CTE (derived-table scope), 4 attempts all BinderException, attempt 4 == attempt 2 SQL hash; old harness fed no prior SQL/schema hint/directive; s3/s4 executed after s2 exhaustion; old graph 300 nodes/156 edges all cross-field but `graph.build` used independent SQL; old viz embedded only 30/30 edges (126 silently missing).
+- Generic fixes: non-overwriting artifact store, full SQL/LLM-response audit trail, schema-hint + duplicate-SQL skip, dependency blocking with explicit partial report, `__SCIFLOW_DATA__` injection + exact graph/HTML validation (`VIZ_DATA_MISMATCH`).
+- Honest result: rerun #1 `af72d0f3…` harness PASS but independent viz audit **FAIL** (same-field Physics edge fabricated); rerun #2 `b94c97fe…` **PASS** (1,532-row s2 query, 58 nodes/52 edges all cross-field, viz exact 58/52, 7/7 artifact hashes).
+- Residual gaps: `graph.build` still does not consume the s2 `query_result` artifact (scheduling-level dependency only); subgraph is weight-filtered (52 of 1,492 edges); old SQL texts unrecoverable; `BLOCKER-SANDBOX` unchanged. Human gates R0–R4 remain `HUMAN_REVIEW_PENDING`.
 
 ## P00 baseline review (non-gate)
 
