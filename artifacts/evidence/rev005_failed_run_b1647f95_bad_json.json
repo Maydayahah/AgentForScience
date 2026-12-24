@@ -1,0 +1,43 @@
+{
+  "run_id": "b1647f95-b20d-4073-9797-b0bfbda03bb2",
+  "status": "FAIL",
+  "error_code": "ValueError",
+  "error_message": "model response does not contain a JSON object",
+  "completed_steps": [
+    "s1_schema_and_coverage",
+    "s2_coverage_and_robustness_tables"
+  ],
+  "failed_steps": [],
+  "attempts": {
+    "s1_schema_and_coverage": 1,
+    "s2_coverage_and_robustness_tables": 3,
+    "s3_analysis_compute": 1
+  },
+  "plan_capabilities": [
+    [
+      "s1_schema_and_coverage",
+      "dataset_inspect"
+    ],
+    [
+      "s2_coverage_and_robustness_tables",
+      "dataset_query"
+    ],
+    [
+      "s3_analysis_compute",
+      "analysis_compute"
+    ],
+    [
+      "s4_graph_build",
+      "graph_build"
+    ],
+    [
+      "s5_viz_publish",
+      "viz_publish"
+    ],
+    [
+      "s6_report",
+      "report"
+    ]
+  ],
+  "note": "Real-LLM run aborted before the BAD_ROLE_OUTPUT retry fix: analysis_agent exceeded max_tokens (4000) returning code.execute_untrusted payload; harness then raised on missing evaluator. Fixed generically in engine.py (in-loop BAD_ROLE_OUTPUT revision) and planner-v6 (no code-dependent analysis_compute plans)."
+}

@@ -1,0 +1,430 @@
+{
+  "run_id": "7a184de3-2126-4995-965d-b978c7f94790",
+  "checked_at_utc": "2026-12-24T16:34:29.929772+00:00",
+  "overall_pass": true,
+  "run_status": "PASS",
+  "evaluator_decision": "pass",
+  "problems": [],
+  "checks": {
+    "run_status_PASS": true,
+    "evaluator_pass": true,
+    "query_artifacts_match_independent_recompute": true,
+    "viz_inline_data_provenance_and_core_values": true,
+    "report_claims_match_independent_recompute": true
+  },
+  "evidence_artifact_ids": {
+    "queries": [
+      "944df7a3-b9f9-4b1d-b05b-f7326cb61612",
+      "e63b6494-f771-4836-89bf-763fa030b7cf",
+      "033dfd47-49ce-4ead-b307-96108b437113"
+    ],
+    "viz": "c046cc25-ea4a-4797-8526-8a56c9f4494f",
+    "viz_parents": [
+      "e63b6494-f771-4836-89bf-763fa030b7cf",
+      "033dfd47-49ce-4ead-b307-96108b437113",
+      "944df7a3-b9f9-4b1d-b05b-f7326cb61612"
+    ]
+  },
+  "independent_recomputation": {
+    "source": "datasets/derived/sciscinet_p2_subset.parquet (pandas/scipy, independent of run SQL)",
+    "spearman_method": "scipy.stats.spearmanr (standard tie-corrected Spearman: Pearson correlation of average ranks)",
+    "n_frame": 70303,
+    "rows_parquet_total": 70303,
+    "min_year": 1876,
+    "max_year": 2022,
+    "distinct_doctype": 8,
+    "team_small": {
+      "n": 39317,
+      "mean_disruption": 0.0040734811678655915,
+      "median_disruption": -0.0001344989912575,
+      "mean_citation_count": 26.51107663351731,
+      "median_citation_count": 8.0,
+      "mean_percentile_rank_disruption": 0.5210559757664401,
+      "mean_percentile_rank_citation_count": 0.44957403757174,
+      "q25_disruption": -0.0017035775127768,
+      "q75_disruption": 0.0006807351940095
+    },
+    "team_large": {
+      "n": 30986,
+      "mean_disruption": -0.0007467174072572757,
+      "median_disruption": -0.0003122073360828,
+      "mean_citation_count": 30.733105273349256,
+      "median_citation_count": 12.0,
+      "mean_percentile_rank_disruption": 0.46921168822870263,
+      "mean_percentile_rank_citation_count": 0.5183986237443117,
+      "q25_disruption": -0.00195418406159115,
+      "q75_disruption": 1.4588369788481787e-05
+    },
+    "missing": {
+      "C10": 29332,
+      "C5": 14064,
+      "Institution_Count": 16136
+    },
+    "nonnull": {
+      "C10": 40971,
+      "C5": 56239,
+      "Institution_Count": 54167
+    },
+    "spearman": {
+      "Team_Size_vs_Disruption": -0.12001253453100957,
+      "Team_Size_vs_Citation_Count": 0.1438334682912067
+    },
+    "bin_m1": {
+      "n": 11493,
+      "mean_disruption": 0.014178722410056481,
+      "mean_citation_count": 25.759853824066823,
+      "mean_pr_disruption": 0.5704427938657944,
+      "mean_pr_citation": 0.39118753608733264
+    },
+    "rows_1954_2014": 49303
+  },
+  "query_artifact_checks": {
+    "frame_n": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        70303
+      ],
+      "match": [
+        {
+          "context": "coverage total_rows",
+          "value": 70303.0,
+          "artifact_id": "944df7a3"
+        }
+      ]
+    },
+    "small_n": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        39317
+      ],
+      "match": [
+        {
+          "context": "c_sensitivity_C5_C10 c_sensitivity_C5_C10 small vs large small (<=3) n",
+          "value": 39317.0,
+          "artifact_id": "033dfd47"
+        }
+      ]
+    },
+    "large_n": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        30986
+      ],
+      "match": [
+        {
+          "context": "c_sensitivity_C5_C10 c_sensitivity_C5_C10 small vs large large (>3) n",
+          "value": 30986.0,
+          "artifact_id": "033dfd47"
+        }
+      ]
+    },
+    "small_mean_disruption": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        0.0040734811678655915
+      ],
+      "match": [
+        {
+          "context": "b_small_vs_large b_small_vs_large small (<=3) mean_disruption",
+          "value": 0.004073481167865587,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "large_mean_disruption": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        -0.0007467174072572757
+      ],
+      "match": [
+        {
+          "context": "b_small_vs_large b_small_vs_large large (>3) mean_disruption",
+          "value": -0.0007467174072572748,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "small_mean_citation": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        26.51107663351731
+      ],
+      "match": [
+        {
+          "context": "b_small_vs_large b_small_vs_large small (<=3) mean_citation_count",
+          "value": 26.51107663351731,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "large_mean_citation": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        30.733105273349256
+      ],
+      "match": [
+        {
+          "context": "b_small_vs_large b_small_vs_large large (>3) mean_citation_count",
+          "value": 30.733105273349256,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "spearman_disruption": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        -0.12001253453100957
+      ],
+      "match": [
+        {
+          "context": "c_spearman c_spearman Team_Size vs Disruption spearman_rho",
+          "value": -0.12001253453100943,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "spearman_citation": {
+      "ok": true,
+      "required": true,
+      "expected": [
+        0.1438334682912067
+      ],
+      "match": [
+        {
+          "context": "c_spearman c_spearman Team_Size vs Citation_Count spearman_rho",
+          "value": 0.14383346829120885,
+          "artifact_id": "e63b6494"
+        }
+      ]
+    },
+    "C5_missing_or_nonnull": {
+      "ok": true,
+      "required": false,
+      "expected": [
+        14064,
+        56239
+      ],
+      "match": []
+    },
+    "C10_missing_or_nonnull": {
+      "ok": true,
+      "required": false,
+      "expected": [
+        29332,
+        40971
+      ],
+      "match": []
+    },
+    "Institution_missing_or_nonnull": {
+      "ok": true,
+      "required": false,
+      "expected": [
+        16136,
+        54167
+      ],
+      "match": []
+    },
+    "bin_m1_mean_pr_disruption": {
+      "ok": false,
+      "required": false,
+      "expected": [
+        0.5704427938657944
+      ],
+      "match": []
+    }
+  },
+  "viz_artifact_checks": {
+    "provenance": {
+      "ok": true,
+      "inline_data_arrays_checked": 2,
+      "inline_data_numbers_checked": 104,
+      "inline_data_provenance_artifact_ids": [
+        "e63b6494-f771-4836-89bf-763fa030b7cf",
+        "033dfd47-49ce-4ead-b307-96108b437113",
+        "944df7a3-b9f9-4b1d-b05b-f7326cb61612"
+      ]
+    },
+    "data_containers": {
+      "DATA": 102
+    },
+    "numeric_literals_in_data": 102,
+    "core_values_embedded": {
+      "small_n": {
+        "target": 39317,
+        "present": true
+      },
+      "large_n": {
+        "target": 30986,
+        "present": true
+      },
+      "small_mean_disruption": {
+        "target": 0.0040734811678655915,
+        "present": true
+      },
+      "large_mean_disruption": {
+        "target": -0.0007467174072572757,
+        "present": true
+      },
+      "small_mean_citation": {
+        "target": 26.51107663351731,
+        "present": true
+      },
+      "large_mean_citation": {
+        "target": 30.733105273349256,
+        "present": true
+      },
+      "bin_m1_mean_pr_disruption": {
+        "target": 0.5704427938657944,
+        "present": true
+      }
+    },
+    "ok": true
+  },
+  "report_claim_checks": {
+    "frame_n": {
+      "required": true,
+      "targets": [
+        70303.0
+      ],
+      "found": true,
+      "match": {
+        "token": "70303",
+        "decimals": 0,
+        "target": 70303
+      }
+    },
+    "small_n": {
+      "required": true,
+      "targets": [
+        39317.0
+      ],
+      "found": true,
+      "match": {
+        "token": "39317",
+        "decimals": 0,
+        "target": 39317
+      }
+    },
+    "large_n": {
+      "required": true,
+      "targets": [
+        30986.0
+      ],
+      "found": true,
+      "match": {
+        "token": "30986",
+        "decimals": 0,
+        "target": 30986
+      }
+    },
+    "small_mean_disruption": {
+      "required": true,
+      "targets": [
+        0.00407348
+      ],
+      "found": true,
+      "match": {
+        "token": "0.00407",
+        "decimals": 5,
+        "target": 0.0040734811678655915
+      }
+    },
+    "large_mean_disruption": {
+      "required": true,
+      "targets": [
+        -0.00074672
+      ],
+      "found": true,
+      "match": {
+        "token": "-0.00075",
+        "decimals": 5,
+        "target": -0.0007467174072572757
+      }
+    },
+    "small_mean_citation": {
+      "required": true,
+      "targets": [
+        26.51107663
+      ],
+      "found": true,
+      "match": {
+        "token": "26.51",
+        "decimals": 2,
+        "target": 26.51107663351731
+      }
+    },
+    "large_mean_citation": {
+      "required": true,
+      "targets": [
+        30.73310527
+      ],
+      "found": true,
+      "match": {
+        "token": "30.73",
+        "decimals": 2,
+        "target": 30.733105273349256
+      }
+    },
+    "spearman_disruption": {
+      "required": true,
+      "targets": [
+        -0.12001253
+      ],
+      "found": true,
+      "match": {
+        "token": "-0.120",
+        "decimals": 3,
+        "target": -0.12001253453100957
+      }
+    },
+    "spearman_citation": {
+      "required": true,
+      "targets": [
+        0.14383347
+      ],
+      "found": true,
+      "match": {
+        "token": "0.144",
+        "decimals": 3,
+        "target": 0.1438334682912067
+      }
+    },
+    "C5_missing_or_nonnull": {
+      "required": false,
+      "targets": [
+        14064.0,
+        56239.0
+      ],
+      "found": false,
+      "match": null
+    },
+    "C10_missing_or_nonnull": {
+      "required": false,
+      "targets": [
+        29332.0,
+        40971.0
+      ],
+      "found": false,
+      "match": null
+    },
+    "Institution_missing_or_nonnull": {
+      "required": false,
+      "targets": [
+        16136.0,
+        54167.0
+      ],
+      "found": false,
+      "match": null
+    },
+    "causal_hits": [],
+    "ok": true
+  }
+}

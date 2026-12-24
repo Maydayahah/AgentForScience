@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "CAVEAT — Deterministic byte-range sample of SciSciNet v1 (70,303 papers, 1876–2022; not a random or representative sample). Disruption is the precomputed Wu et al. score shipped with SciSciNet v1 (not recomputed here). Citation counts are cumulative and not field\/year-normalized. All results are cor",
+    "body_text_len" : 18674,
+    "dim_or_active_count" : 1,
+    "mark_count" : 0,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "Team size m = 1n = 11,493Mean Disruption percentile: 1.00Mean Disruption: 0.0142Median Citation_Count: 6.0Mean Citation_Count: 25.76"
+  },
+  "before" : {
+    "body_text_len" : 18542,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 0,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 3,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:rect.bar",
+    "dispatch:mousemove:rect.bar",
+    "dispatch:mouseenter:rect.bar",
+    "dispatch:click:button.on",
+    "dispatch:change:button.on",
+    "dispatch:input:button.on"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/233ab764-2699-4b54-8d49-ec839c494cbb\/viz_66d5cb03a64d.html",
+  "interaction_pass" : true,
+  "run_id" : "233ab764-2699-4b54-8d49-ec839c494cbb",
+  "screenshot_bytes" : 322859,
+  "screenshot_path" : "artifacts\/evidence\/rev005_repro_viz_v2_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/233ab764-2699-4b54-8d49-ec839c494cbb\/viz_66d5cb03a64d.html",
+  "verified_at_utc" : "2026-12-24T16:07:53Z"
+}

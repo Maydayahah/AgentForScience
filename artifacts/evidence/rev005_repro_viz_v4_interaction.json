@@ -1,0 +1,45 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "",
+    "body_text_len" : 20105,
+    "dim_or_active_count" : 0,
+    "mark_count" : 62,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "Team size m = 1n = 11,493Mean Disruption percentile: 0.5704mean Disruption: 0.01418mean Citation_Count: 25.76"
+  },
+  "before" : {
+    "body_text_len" : 19996,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 0,
+    "mark_count" : 62,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 4,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:rect.bar",
+    "dispatch:mousemove:rect.bar",
+    "dispatch:mouseenter:rect.bar"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/7a184de3-2126-4995-965d-b978c7f94790\/viz_bcdda540a1fd.html",
+  "interaction_pass" : true,
+  "run_id" : "7a184de3-2126-4995-965d-b978c7f94790",
+  "screenshot_bytes" : 388108,
+  "screenshot_path" : "artifacts\/evidence\/rev005_repro_viz_v4_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/7a184de3-2126-4995-965d-b978c7f94790\/viz_bcdda540a1fd.html",
+  "verified_at_utc" : "2026-12-24T16:34:44Z"
+}

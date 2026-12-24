@@ -18,7 +18,7 @@ from core.harness.state import Plan, validate_plan
 from core.observability.artifacts import ArtifactStore
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "planner-v4"
+PROMPT_TEMPLATE_VERSION = "planner-v6"
 
 
 class PlannerAgent:
@@ -52,6 +52,15 @@ class PlannerAgent:
             "\"validation\": string}], \"constraints\": object, \"budget\": object, "
             "\"planner_rationale\": string}.\n"
             "Use 2-6 steps. Every step must be executable with the declared tool catalog. "
+            "Capability semantics: dataset_inspect only calls dataset.inspect_schema (table/column inventory, row counts, samples) "
+            "and cannot run custom aggregates; every coverage, correlation, robustness or threshold table must be requested from "
+            "a dataset_query step. Assign each table mentioned in a step's validation to a capability that can produce it, and "
+            "tell roles to return all requested tables (multiple sections via UNION ALL if needed), so every planned artifact is verifiable. "
+            "Never rely on arbitrary generated code: code.execute_untrusted is fail-closed unavailable (no verified sandbox), so do NOT "
+            "plan analysis_compute steps that ask a role to pass whole query tables inline into code, write Python, or estimate CIs/correlations "
+            "outside SQL. Differences, shares, percentile ranks, medians, confidence intervals, rank correlations and robustness tables must "
+            "each be produced by a dataset_query step whose read-only SQL runs on the real dataset (it is fine to re-query the dataset). "
+            "Prefer only capabilities dataset_inspect, dataset_query, graph_build, viz_publish and report in plans. "
             "If the user asks to modify a previous result, reference prior artifacts in instructions. "
             "When the user asks to reorganize or restyle the same network/data already shown in a prior artifact, plan a "
             "step that reuses the prior graph_data artifact via graph.build source_graph_artifact_id (with "
@@ -72,7 +81,7 @@ class PlannerAgent:
                 metadata={"provider": self.provider.name, "model": self.provider.model, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
             )
             try:
-                resp = self.provider.complete(messages, temperature=0.1, max_tokens=2400, json_mode=True)
+                resp = self.provider.complete(messages, temperature=0.1, max_tokens=4096, json_mode=True)
                 duration_ms = (time.perf_counter() - started) * 1000
                 planner_response_artifact = None
                 try:

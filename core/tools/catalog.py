@@ -84,6 +84,226 @@ def validate_html_against_graph(html: str, store: ArtifactStore, data_artifact_i
         "embedded_edges": len(edges),
     }
 
+def _extract_js_arrays(html: str) -> list[tuple[str, str]]:
+    """Extract `var|let|const NAME = [ ... ]` array literals with balanced-bracket scanning."""
+    out: list[tuple[str, str]] = []
+    for m in re.finditer(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*\[", html):
+        name = m.group(1)
+        start = m.end() - 1
+        depth = 0
+        quote: str | None = None
+        escaped = False
+        i = start
+        raw = ""
+        while i < len(html):
+            ch = html[i]
+            if quote:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = None
+            else:
+                if ch in "'\"`":
+                    quote = ch
+                elif ch == "[":
+                    depth += 1
+                elif ch == "]":
+                    depth -= 1
+                    if depth == 0:
+                        raw = html[start:i + 1]
+                        break
+            i += 1
+        if raw:
+            out.append((name, raw))
+    return out
+
+
+def _extract_js_objects(html: str) -> list[tuple[str, str]]:
+    """Extract `var|let|const NAME = { ... }` object literals with balanced-brace scanning."""
+    out: list[tuple[str, str]] = []
+    for m in re.finditer(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*\{", html):
+        name = m.group(1)
+        start = m.end() - 1
+        depth = 0
+        quote: str | None = None
+        escaped = False
+        i = start
+        raw = ""
+        while i < len(html):
+            ch = html[i]
+            if quote:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = None
+            else:
+                if ch in "'\"`":
+                    quote = ch
+                elif ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        raw = html[start:i + 1]
+                        break
+            i += 1
+        if raw:
+            out.append((name, raw))
+    return out
+
+
+def _collect_numbers(obj: Any, out: list[float]) -> None:
+    if isinstance(obj, bool):
+        return
+    if isinstance(obj, (int, float)):
+        out.append(obj)
+    elif isinstance(obj, str):
+        text = obj.strip()
+        if re.fullmatch(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?", text):
+            try:
+                out.append(float(text))
+            except ValueError:
+                pass
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            _collect_numbers(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _collect_numbers(v, out)
+
+
+def _source_numeric_pool(store: ArtifactStore, data_artifact_ids: list[Any]) -> tuple[list[float], list[str]]:
+    """Collect every numeric value present in referenced data artifacts (rows/nodes/edges/hierarchy)."""
+    pool: list[float] = []
+    loaded: list[str] = []
+    for aid in data_artifact_ids or []:
+        try:
+            rec, path = store.get(str(aid))
+        except KeyError:
+            continue
+        if rec.get("content_type") != "application/json" or rec.get("kind") not in {"query_result", "graph_data", "schema"}:
+            continue
+        try:
+            obj = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(obj, dict):
+            continue
+        for key in ("rows", "nodes", "edges", "hierarchy"):
+            if key in obj:
+                _collect_numbers(obj[key], pool)
+        loaded.append(rec["artifact_id"])
+    return pool, loaded
+
+
+def _number_traceable(leaf: Any, pool: list[float]) -> bool:
+    """True when a numeric leaf equals a source value, or is that source value rounded to fewer decimals."""
+    if isinstance(leaf, bool) or not isinstance(leaf, (int, float)):
+        return True
+    if leaf == 0:
+        return True
+    if isinstance(leaf, int):
+        return any(float(x) == float(leaf) for x in pool)
+    text = repr(float(leaf))
+    if "e" in text or "E" in text:
+        return any(abs(float(x) - leaf) <= max(1e-15, abs(leaf)) * 1e-9 for x in pool)
+    decimals = len(text.split(".")[1]) if "." in text else 0
+    for x in pool:
+        fv = float(x)
+        if fv == float(leaf):
+            return True
+        if decimals > 0 and round(fv, decimals) == float(leaf):
+            return True
+        if abs(fv - leaf) <= 1e-12 * max(1.0, abs(float(leaf))):
+            return True
+    return False
+
+
+def validate_html_data_provenance(
+    html: str, store: ArtifactStore, data_artifact_ids: list[Any]
+) -> dict[str, Any]:
+    """Fail-closed check that inline record arrays only contain numbers traceable to referenced artifacts.
+
+    Visualization models receive bounded previews; this guard rejects invented/hand-computed series
+    (e.g. fabricated rows for a table whose preview was truncated) unless the value is copied from
+    (or rounded from) a referenced query_result/graph_data/schema artifact.
+    """
+    pool, loaded = _source_numeric_pool(store, data_artifact_ids)
+    arrays_checked = 0
+    numbers_checked = 0
+    problems: list[str] = []
+    for name, raw in _extract_js_arrays(html):
+        parsed: Any = None
+        try:
+            parsed = json.loads(raw)
+        except Exception:  # noqa: BLE001 - non-JSON (single-quoted) JS object arrays use the literal fallback
+            parsed = None
+        if isinstance(parsed, list):
+            if not parsed or not all(isinstance(r, dict) for r in parsed):
+                continue
+            nums: list[float] = []
+            _collect_numbers(parsed, nums)
+            if not nums:
+                continue
+            bad = [v for v in nums if not _number_traceable(v, pool)]
+            arrays_checked += 1
+            numbers_checked += len(nums)
+            if bad:
+                sample = sorted({round(float(v), 8) for v in bad})[:5]
+                problems.append(
+                    f"array '{name}' has {len(bad)} of {len(nums)} numeric value(s) absent from the referenced "
+                    f"artifacts (e.g. {sample})"
+                )
+        elif "{" in raw:
+            lits = [float(x) for x in re.findall(r":\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)", raw)]
+            if not lits:
+                continue
+            bad = [v for v in lits if not _number_traceable(v, pool)]
+            arrays_checked += 1
+            numbers_checked += len(lits)
+            if bad:
+                sample = sorted({round(float(v), 8) for v in bad})[:5]
+                problems.append(
+                    f"array '{name}' has {len(bad)} of {len(lits)} numeric value(s) absent from the referenced "
+                    f"artifacts (e.g. {sample})"
+                )
+    # Nested-array/object data structures (e.g. `var DATA = { v1: {...}, v2: {...} }`) are scanned too:
+    # string literals are stripped, code-containing blocks skipped, and any object with >=8 numeric literals is
+    # treated as an embedded data block whose numbers must be traceable to referenced artifacts.
+    for name, raw in _extract_js_objects(html):
+        if "function" in raw or "=>" in raw or "return " in raw:
+            continue
+        stripped = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', raw)
+        nums = [float(x) for x in re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?", stripped)]
+        if len(nums) < 8:
+            continue
+        bad = [v for v in nums if not _number_traceable(v, pool)]
+        arrays_checked += 1
+        numbers_checked += len(nums)
+        if bad:
+            sample = sorted({round(float(v), 8) for v in bad})[:5]
+            problems.append(
+                f"object '{name}' has {len(bad)} of {len(nums)} numeric literal(s) absent from the referenced "
+                f"artifacts (e.g. {sample})"
+            )
+    if problems:
+        raise ValueError(
+            "VIZ_DATA_UNVERIFIED: " + "; ".join(problems[:6])
+            + ". Inline data arrays must copy numeric values verbatim (rounding to fewer decimals of the same source value is allowed) "
+            "from artifacts listed in data_artifact_ids; compute derived aggregates with dataset.query_sql first, and never fill arrays "
+            "for rows omitted by a truncated preview (preview_complete=false)."
+        )
+    return {
+        "inline_data_arrays_checked": arrays_checked,
+        "inline_data_numbers_checked": numbers_checked,
+        "inline_data_provenance_artifact_ids": loaded,
+    }
+
+
 CATALOG: list[dict[str, Any]] = [
     {
         "name": "dataset.inspect_schema",
@@ -300,6 +520,8 @@ class ToolRunner:
             message = str(exc)
             if "VIZ_DATA_MISMATCH" in message:
                 error_code = "VIZ_DATA_MISMATCH"
+            if "VIZ_DATA_UNVERIFIED" in message:
+                error_code = "VIZ_DATA_UNVERIFIED"
             result = ToolResult(
                 status="FAIL",
                 tool=tool,
@@ -527,6 +749,7 @@ class ToolRunner:
                 if "sciflow-visual" not in html:
                     raise ValueError("HTML must contain a 'sciflow-visual' root element")
                 viz_meta_extra.update(validate_html_against_graph(html, self.store, data_ids))
+                viz_meta_extra.update(validate_html_data_provenance(html, self.store, data_ids))
                 libs = args.get("libs") or []
                 lib_scripts = []
                 for lib in libs:

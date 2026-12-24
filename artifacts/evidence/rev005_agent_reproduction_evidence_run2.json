@@ -1,0 +1,445 @@
+{
+  "schema_version": "1.0",
+  "requirement": "REV-005 Agent-driven reproduction of the Nature 2019 paper",
+  "distinction": {
+    "deterministic_secondary_analysis": "projects/reproduction/cli/reproduce.py runs fixed, separately labelled SQL for the DOCX report (headline stats in artifacts/evidence/p08_reproduction_manifest.json)",
+    "this_agent_driven_run": "fresh real-LLM shared-Harness run below: Planner generates the research plan/method steps, role agents generate and execute SQL, evaluator judges, reporter writes the report",
+    "no_shared_code_path": "the Agent run does not call reproduce.py or reuse cached numbers; its plan, SQL and report are generated live by the LLM"
+  },
+  "request_sent_to_planner": "Use the shared SciFlow harness to reproduce the target Nature 2019 paper with the available real SciSciNet sample: produce the research plan, analysis methods, executable read-only SQL queries and an evidence-grounded report.\n\n# Project 2 — Paper reproduction input\n\n## Target paper\nWu, L., Wang, D. & Evans, J. A. \"Large teams develop and small teams disrupt science and technology\", Nature 566, 378–382 (2019). https://www.nature.com/articles/s41586-019-0941-9\n\n## Research question (example input from the assignment)\nHow does team size influence the balance between disruptive innovation and developmental research in science and technology?\n\n## Method notes (grounded in the paper's public page / Extended Data)\n- Disruption is defined on a focal paper's citation network using three counts of subsequent works: n_i (cites focal only), n_j (cites focal and at least one of its references), n_k (cites its references but not focal). Main-text D0 uses these counts (standard form (n_i - n_j)/(n_i + n_j + n_k)); Extended Data Fig. 5g additionally defines D3 = n_i/(n_i + n_j) and robustness variants D1 (no self-citations), D2 (popular references only), D4 (citation counts instead of paper counts).\n- Team size m = number of team members/authors; small teams m <= 3, large teams m > 3. Main figures examine m = 1..10; extended analyses reach m = 100.\n- Main findings to examine: average disruption percentile decreases with team size while median/average citations increase (Fig. 2, Extended Data Fig. 3a); pattern robust across observation windows 5–40 years (Extended Data Fig. 3d–m) and after controlling for publication year, topics and author (Extended Data Fig. 3b).\n- Original study: >65 million papers, patents and software products, 1954–2014; Web of Science articles 24,174,022 (1954–2014).\n\n## Available real data for this project\nSciSciNet v1 `SciSciNet_Papers.tsv` deterministic byte-range sample (70,303 real papers, years 1876–2022) with **precomputed** `Disruption`, `Team_Size`, `Citation_Count`, `Reference_Count`, `Year`. See `docs/DATA_PROVENANCE.md`.\n\n## Reproduction scope declaration\nThis is a **partial independent replication / secondary analysis of precomputed disruption metrics**, not a recomputation from full forward/backward citation neighborhoods and not a full replication of the 65M-paper original. The harness dynamically plans and executes real SQL analysis when LLM credentials are configured; when credentials are absent, a separately labeled deterministic secondary analysis is executed and the LLM role is recorded as BLOCKED.",
+  "run_id": "233ab764-2699-4b54-8d49-ec839c494cbb",
+  "session_id": "rev005-46885cc2",
+  "dataset_scope": "sciscinet",
+  "run_status": "PARTIAL",
+  "provider": "deepseek_openai_compatible",
+  "llm_calls": [
+    {
+      "role": "planner_agent",
+      "action": "generate_plan",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:06:31.210097Z",
+      "finished_utc": "2026-12-24T16:06:39.536098Z",
+      "duration_ms": 8312.3,
+      "model": "deepseek-flash",
+      "tokens": 4690,
+      "response_artifact_id": "ffdb9ebd-a544-4167-936e-e745b49a6cfa"
+    },
+    {
+      "role": "data_agent",
+      "action": "data_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:06:39.554641Z",
+      "finished_utc": "2026-12-24T16:06:40.513776Z",
+      "duration_ms": 951.4,
+      "model": "deepseek-flash",
+      "tokens": 5064,
+      "response_artifact_id": "060d772d-fffe-4a70-a386-668417f1d16c"
+    },
+    {
+      "role": "data_agent",
+      "action": "data_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:06:40.560393Z",
+      "finished_utc": "2026-12-24T16:06:42.255795Z",
+      "duration_ms": 1686.4,
+      "model": "deepseek-flash",
+      "tokens": 5763,
+      "response_artifact_id": "f4d94e69-b93d-4a9f-8077-cc2e9597825c"
+    },
+    {
+      "role": "data_agent",
+      "action": "data_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:06:42.305582Z",
+      "finished_utc": "2026-12-24T16:06:46.385349Z",
+      "duration_ms": 4070.3,
+      "model": "deepseek-flash",
+      "tokens": 8020,
+      "response_artifact_id": "6db68eda-00c6-428d-9341-799eaf42ea0b"
+    },
+    {
+      "role": "visualization_agent",
+      "action": "visualization_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:06:46.471935Z",
+      "finished_utc": "2026-12-24T16:07:03.683927Z",
+      "duration_ms": 17198.5,
+      "model": "deepseek-flash",
+      "tokens": 19876,
+      "response_artifact_id": "6bbfb5f4-9258-4d64-898c-4163e6d85219"
+    },
+    {
+      "role": "evaluator_agent",
+      "action": "evaluator_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:07:07.661563Z",
+      "finished_utc": "2026-12-24T16:07:10.471389Z",
+      "duration_ms": 2800.6,
+      "model": "deepseek-flash",
+      "tokens": 11978,
+      "response_artifact_id": "be546864-4afb-43f2-b8cd-5d7f6efc3bf8"
+    },
+    {
+      "role": "reporter_agent",
+      "action": "reporter_agent.act",
+      "status": "PASS",
+      "started_utc": "2026-12-24T16:07:10.492645Z",
+      "finished_utc": "2026-12-24T16:07:14.675000Z",
+      "duration_ms": 4166.3,
+      "model": "deepseek-flash",
+      "tokens": 10497,
+      "response_artifact_id": "5cf6d6d5-3ef8-4f38-bcc8-de029266513b"
+    }
+  ],
+  "plan": {
+    "goal": "Produce a partial independent replication of Wu, Wang & Evans (Nature 2019) using the real SciSciNet v1 byte-range sample (70,303 papers): quantify how team size relates to precomputed disruption (D0) and citation impact, test robustness across observation windows, team-size thresholds and year/topic controls, and deliver an evidence-grounded report with explicit sampling and metric caveats.",
+    "steps": [
+      {
+        "step_id": "s1_schema_and_coverage",
+        "capability": "dataset_inspect",
+        "depends_on": [],
+        "instructions": "Inspect the SciSciNet dataset schema for the 'papers' table (columns, types, row counts, sample values) and run a read-only coverage query to establish the analytic frame: total rows, non-null counts for Disruption, Team_Size, Citation_Count, Reference_Count, Year, DocType; year range; distribution of Team_Size (including counts for m=1..10 and m>10, and small m<=3 vs large m>3); and DocType composition. This defines the exact denominator for all downstream analyses and documents the byte-range sampling caveat.",
+        "validation": "Confirm row_count matches 70,303; report non-null counts and year min/max; verify Team_Size>0 and Disruption non-null filter counts; flag any DocType or year strata too sparse for subgroup claims."
+      },
+      {
+        "step_id": "s2_core_team_size_analysis",
+        "capability": "dataset_query",
+        "depends_on": [
+          "s1_schema_and_coverage"
+        ],
+        "instructions": "Execute read-only SQL (single SELECT/WITH statements) to reproduce the core Fig. 2 / Extended Data Fig. 3a pattern on the sample: (a) group by Team_Size for m=1..10 (and a pooled m>10 bin) computing N, mean/median Disruption, mean/median Citation_Count, mean Reference_Count, and the percentile rank of mean Disruption within the sample; (b) compute small (m<=3) vs large (m>3) team summaries for Disruption and Citation_Count; (c) compute Spearman-style rank correlation between Team_Size and Disruption and between Team_Size and Citation_Count using SQL rank functions (or Pearson on ranks) over non-null complete records. Return aggregated rows only (well under 10,000).",
+        "validation": "Check monotonic direction of mean Disruption percentile vs Team_Size and of median Citation_Count vs Team_Size; report N per bin; ensure no bin with N<30 is used for directional claims; record correlation coefficients with N."
+      },
+      {
+        "step_id": "s3_robustness_and_controls",
+        "capability": "dataset_query",
+        "depends_on": [
+          "s2_core_team_size_analysis"
+        ],
+        "instructions": "Execute read-only SQL robustness analyses mirroring the paper's Extended Data checks, adapted to available columns: (a) observation-window sensitivity using C5 and C10 vs cumulative Citation_Count as impact proxies, and Disruption stratified by publication-year cohorts (e.g., pre-1990, 1990-2004, 2005-2014, 2015-2022) to check whether the team-size/disruption gradient persists; (b) year-controlled comparison of small vs large teams via within-year percentile ranks of Disruption and Citation_Count, then averaged across years; (c) DocType-stratified small vs large team summaries; (d) threshold sensitivity using alternative cutoffs (m<=2 vs m>2, m<=5 vs m>5) and extended team-size bins up to m=100. Explicitly note that D1/D2/D3/D4 variants and topic/author fixed effects cannot be recomputed because the sample lacks citation-neighborhood and author/topic tables.",
+        "validation": "Verify the sign of the small-vs-large Disruption gap is consistent across year cohorts and thresholds; report where it weakens or reverses; confirm C5/C10 non-null coverage before using them; document unavailable robustness variants as limitations rather than silently omitting them."
+      },
+      {
+        "step_id": "s4_visualize_findings",
+        "capability": "viz_publish",
+        "depends_on": [
+          "s2_core_team_size_analysis",
+          "s3_robustness_and_controls"
+        ],
+        "instructions": "Publish an interactive standalone HTML visualization (engine='html_standalone', libs=['d3@7.9.0']) built from the s2 and s3 aggregated tables: a primary panel showing mean Disruption percentile and median Citation_Count by Team_Size (m=1..10 plus pooled >10) with dual encoding, a small-vs-large comparison panel, and a robustness panel (year-cohort and threshold sensitivity) with hover tooltips and a toggle between Disruption and Citation metrics. Embed all aggregated data inline; include a visible caveat banner stating this is a byte-range sample with precomputed Disruption and correlational results only.",
+        "validation": "Confirm the visualization renders without external network calls, all plotted values trace to s2/s3 query outputs, axes and legends are labeled, and the caveat banner is present."
+      },
+      {
+        "step_id": "s5_evidence_report",
+        "capability": "report",
+        "depends_on": [
+          "s1_schema_and_coverage",
+          "s2_core_team_size_analysis",
+          "s3_robustness_and_controls",
+          "s4_visualize_findings"
+        ],
+        "instructions": "Write an evidence-grounded reproduction report referencing the s1 coverage table, s2 core results, s3 robustness tables and the s4 visualization artifact. Structure: (1) reproduction scope declaration (partial independent replication of precomputed Disruption; not a citation-neighborhood recomputation; not the 65M-paper corpus); (2) methods as executed (SQL definitions, team-size thresholds, percentile construction); (3) findings with exact numbers and N for each claim, explicitly comparing direction and magnitude to Wu et al. 2019 Fig. 2 / Extended Data Fig. 3; (4) robustness results and where they hold or weaken; (5) limitations (byte-range sampling, cumulative unnormalized citations, missing D1-D4 variants, no topic/author controls, correlational only); (6) reproducibility notes (queries and artifact ids).",
+        "validation": "Every quantitative claim must cite a specific s1-s3 query result with N; no causal language; all dataset caveats from provenance are addressed; unavailable paper analyses are listed as limitations."
+      }
+    ],
+    "planner_rationale": "The request is a partial replication of a specific empirical claim (team size vs disruption and citation impact) on a single real table with precomputed metrics. The plan first fixes the analytic frame and denominators (s1), then executes the core Fig. 2-style aggregation and rank correlations (s2), then runs the robustness checks that are actually feasible with the available columns while explicitly declaring the paper's unavailable variants (s3), publishes one interactive visualization grounded in those aggregates (s4), and closes with an evidence-grounded report that maps each claim to a query result and N (s5). No graph_build or analysis_compute steps are included because the dataset has no citation-neighborhood or author/topic tables to build a network from, and code execution is sandbox-gated; all computation is expressible in read-only DuckDB SQL.",
+    "constraints": {
+      "read_only_sql_only": true,
+      "no_causal_claims": true,
+      "must_state_byte_range_sampling_caveat": true,
+      "must_state_disruption_is_precomputed": true,
+      "min_bin_size_for_directional_claims": 30,
+      "max_sql_rows_returned": 10000,
+      "no_external_network_in_visualization": true,
+      "team_size_thresholds": "primary small m<=3 vs large m>3 (Wu et al. 2019); sensitivity at m<=2 and m<=5",
+      "unavailable_analyses_must_be_declared": [
+        "D1/D2/D3/D4 disruption variants",
+        "topic and author fixed effects",
+        "citation-neighborhood recomputation",
+        "65M-paper full corpus"
+      ]
+    },
+    "version": 1
+  },
+  "tools_executed": [
+    {
+      "action": "dataset.inspect_schema",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "sql": null,
+      "summary": "inspected 1 tables",
+      "output_artifact_ids": [
+        "3a4320db-6dce-4e9c-ad99-3771af006d2d"
+      ]
+    },
+    {
+      "action": "dataset.inspect_schema",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "sql": null,
+      "summary": "inspected 1 tables",
+      "output_artifact_ids": [
+        "26bacc48-34c8-406a-94cb-aa8dfcd58b2a"
+      ]
+    },
+    {
+      "action": "dataset.query_sql",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "sql": "WITH base AS (SELECT Team_Size, Disruption, Citation_Count, Reference_Count FROM papers WHERE Disruption IS NOT NULL AND Team_Size > 0 AND Citation_Count IS NOT NULL AND Year IS NOT NULL), binned AS (SELECT CASE WHEN Team_Size <= 10 THEN CAST(Team_Size AS VARCHAR) ELSE '>10' END AS team_bin, CASE WHEN Team_Size <= 10 THEN Team_Size ELSE 11 END AS bin_order, Disruption, Citation_Count, Reference_Count FROM base), agg AS (SELECT team_bin, bin_order, COUNT(*) AS n, AVG(Disruption) AS mean_disruption, MEDIAN(Disruption) AS median_disruption, AVG(Citation_Count) AS mean_citations, MEDIAN(Citation_Count) AS median_citations, AVG(Reference_Count) AS mean_references FROM binned GROUP BY team_bin, bin_order), ranked AS (SELECT *, PERCENT_RANK() OVER (ORDER BY mean_disruption) AS mean_disruption_percentile FROM agg) SELECT 'a_team_size_bins' AS section, team_bin, n, ROUND(mean_disruption,4) AS mean_disruption, ROUND(median_disruption,4) AS median_disruption, ROUND(mean_citations,2) AS mean_citations, ROUND(median_citations,2) AS median_citations, ROUND(mean_references,2) AS mean_references, ROUND(mean_disruption_percentile,4) AS mean_disruption_percentile FROM ranked ORDER BY bin_order",
+      "summary": "returned 11 rows",
+      "output_artifact_ids": [
+        "f493f369-5a84-4b04-9062-938ec2651856"
+      ]
+    },
+    {
+      "action": "dataset.query_sql",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "sql": "WITH base AS (SELECT Year, Team_Size, Disruption, Citation_Count, C5, C10, DocType FROM papers WHERE Disruption IS NOT NULL AND Team_Size > 0 AND Year IS NOT NULL AND Citation_Count IS NOT NULL), cov AS (SELECT COUNT(*) AS n_total, COUNT(C5) AS n_c5, COUNT(C10) AS n_c10, COUNT(DocType) AS n_doctype, MIN(Year) AS min_year, MAX(Year) AS max_year, MAX(Team_Size) AS max_team FROM base), cohort AS (SELECT CASE WHEN Year < 1990 THEN 'pre-1990' WHEN Year <= 2004 THEN '1990-2004' WHEN Year <= 2014 THEN '2005-2014' ELSE '2015-2022' END AS cohort, CASE WHEN Team_Size <= 3 THEN 'small(m<=3)' ELSE 'large(m>3)' END AS team_group, COUNT(*) AS n, AVG(Disruption) AS mean_disruption, MEDIAN(Disruption) AS median_disruption, AVG(Citation_Count) AS mean_citations, MEDIAN(Citation_Count) AS median_citations, AVG(C5) AS mean_c5, AVG(C10) AS mean_c10 FROM base GROUP BY 1,2), yr AS (SELECT Year, Team_Size, Disruption, Citation_Count, PERCENT_RANK() OVER (PARTITION BY Year ORDER BY Disruption) AS pct_disruption, PERCENT_RANK() OVER (PARTITION BY Year ORDER BY Citation_Count) AS pct_citations FROM base), yr_agg AS (SELECT CASE WHEN Team_Size <= 3 THEN 'small(m<=3)' ELSE 'large(m>3)' END AS team_group, COUNT(DISTINCT Year) AS n_years, AVG(pct_disruption) AS mean_within_year_pct_disruption, AVG(pct_citations) AS mean_within_year_pct_citations FROM yr GROUP BY 1), dt AS (SELECT COALESCE(DocType,'(null)') AS doc_type, CASE WHEN Team_Size <= 3 THEN 'small(m<=3)' ELSE 'large(m>3)' END AS team_group, COUNT(*) AS n, AVG(Disruption) AS mean_disruption, MEDIAN(Disruption) AS median_disruption, AVG(Citation_Count) AS mean_citations, MEDIAN(Citation_Count) AS median_citations FROM base GROUP BY 1,2), thr AS (SELECT 'm<=2 vs m>2' AS cutoff, CASE WHEN Team_Size <= 2 THEN 'small' ELSE 'large' END AS team_group, COUNT(*) AS n, AVG(Disruption) AS mean_disruption, MEDIAN(Disruption) AS median_disruption, AVG(Citation_Count) AS mean_citations FROM base GROUP BY 1,2 UNION ALL SELECT 'm<=5 vs m>5', CASE WHEN Team_Size <= 5 THEN 'small' ELSE 'large' END, COUNT(*), AVG(Disruption), MEDIAN(Disruption), AVG(Citation_Count) FROM base GROUP BY 1,2), bins AS (SELECT CASE WHEN Team_Size <= 10 THEN CAST(Team_Size AS VARCHAR) WHEN Team_Size <= 20 THEN '11-20' WHEN Team_Size <= 50 THEN '21-50' WHEN Team_Size <= 100 THEN '51-100' ELSE '>100' END AS team_bin, COUNT(*) AS n, AVG(Disruption) AS mean_disruption, MEDIAN(Disruption) AS median_disruption, AVG(Citation_Count) AS mean_citations, MEDIAN(Citation_Count) AS median_citations FROM base GROUP BY 1) SELECT 'coverage' AS section, NULL AS cohort, NULL AS team_group, n_total AS n, n_c5, n_c10, n_doctype, min_year, max_year, max_team, NULL AS mean_disruption, NULL AS median_disruption, NULL AS mean_citations, NULL AS median_citations, NULL AS mean_c5, NULL AS mean_c10, NULL AS mean_within_year_pct_disruption, NULL AS mean_within_year_pct_citations, NULL AS doc_type, NULL AS cutoff, NULL AS team_bin FROM cov UNION ALL SELECT 'a_cohort', cohort, team_group, n, NULL, NULL, NULL, NULL, NULL, NULL, mean_disruption, median_disruption, mean_citations, median_citations, mean_c5, mean_c10, NULL, NULL, NULL, NULL, NULL FROM cohort UNION ALL SELECT 'b_year_controlled', NULL, team_group, n_years, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, mean_within_year_pct_disruption, mean_within_year_pct_citations, NULL, NULL, NULL FROM yr_agg UNION ALL SELECT 'c_doctype', NULL, team_group, n, NULL, NULL, NULL, NULL, NULL, NULL, mean_disruption, median_disruption, mean_citations, median_citations, NULL, NULL, NULL, NULL, doc_type, NULL, NULL FROM dt UNION ALL SELECT 'd_threshold', NULL, team_group, n, NULL, NULL, NULL, NULL, NULL, NULL, mean_disruption, median_disruption, mean_citations, NULL, NULL, NULL, NULL, NULL, NULL, cutoff, NULL FROM thr UNION ALL SELECT 'd_bins', NULL, NULL, n, NULL, NULL, NULL, NULL, NULL, NULL, mean_disruption, median_disruption, mean_citations, median_citations, NULL, NULL, NULL, NULL, NULL, NULL, team_bin FROM bins ORDER BY section, cohort, team_group, doc_type, cutoff, team_bin",
+      "summary": "returned 43 rows",
+      "output_artifact_ids": [
+        "27df9ca2-bea5-4137-840b-70162a7af0ea"
+      ]
+    },
+    {
+      "action": "viz.publish",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "sql": null,
+      "summary": "published html_standalone visualization 'Team Size vs Disruption & Citations — SciSciNet byte-range sample (partial replication of Wu et al. 2019)'",
+      "output_artifact_ids": [
+        "86492078-2c33-445d-a5a0-5df2aba162bd"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "c884de8d-defc-406a-81d8-f241a365f22e",
+      "kind": "request",
+      "producer": "harness",
+      "sha256": "5fd1fbd1187c77ef19df89ac615c2977694118289910bf895135c95e021062ca",
+      "size_bytes": 2766,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "3a4320db-6dce-4e9c-ad99-3771af006d2d",
+      "kind": "schema",
+      "producer": "data_agent",
+      "sha256": "f3b8e6a6f45fe68baeacb030e1081ea21e26c2510a516528922803845c04f76a",
+      "size_bytes": 1587,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "02bd27de-2586-4c09-a799-ba60f45a0f69",
+      "kind": "plan",
+      "producer": "planner_agent",
+      "sha256": "bb3d62b58a60df642bfd657b911b1bfc4225da365e81207ac38bd2ca78a6adfb",
+      "size_bytes": 7700,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "26bacc48-34c8-406a-94cb-aa8dfcd58b2a",
+      "kind": "schema",
+      "producer": "data_agent",
+      "sha256": "f3b8e6a6f45fe68baeacb030e1081ea21e26c2510a516528922803845c04f76a",
+      "size_bytes": 1587,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "f493f369-5a84-4b04-9062-938ec2651856",
+      "kind": "query_result",
+      "producer": "data_agent",
+      "sha256": "1de46f52c7e0d637fdf0b1f538ece0640730c0ace8a6f477acd31faf7752ff4a",
+      "size_bytes": 3769,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "27df9ca2-bea5-4137-840b-70162a7af0ea",
+      "kind": "query_result",
+      "producer": "data_agent",
+      "sha256": "f751d7a158b5aec351479ae929326a985a80844d07e3dab65f1e9a7ad87a579f",
+      "size_bytes": 24101,
+      "hash_verified": true
+    },
+    {
+      "artifact_id": "86492078-2c33-445d-a5a0-5df2aba162bd",
+      "kind": "visualization",
+      "producer": "visualization_agent",
+      "sha256": "b3055dc2d87990a01463ea822c01a990b6187ad1a3df1d8a03a031ec35bf7433",
+      "size_bytes": 298969,
+      "hash_verified": true
+    }
+  ],
+  "completed_steps": [
+    "s1_schema_and_coverage",
+    "s2_core_team_size_analysis",
+    "s3_robustness_and_controls",
+    "s4_visualize_findings"
+  ],
+  "failed_steps": [],
+  "blocked_steps": {},
+  "evaluator": {
+    "decision": "revise",
+    "criteria": {
+      "plan_executed": true,
+      "artifacts_produced": true,
+      "no_unrecovered_error": true
+    },
+    "evidence_artifact_ids": [
+      "c884de8d-defc-406a-81d8-f241a365f22e",
+      "3a4320db-6dce-4e9c-ad99-3771af006d2d",
+      "02bd27de-2586-4c09-a799-ba60f45a0f69",
+      "26bacc48-34c8-406a-94cb-aa8dfcd58b2a",
+      "f493f369-5a84-4b04-9062-938ec2651856",
+      "27df9ca2-bea5-4137-840b-70162a7af0ea",
+      "86492078-2c33-445d-a5a0-5df2aba162bd"
+    ],
+    "revision_instructions": "",
+    "uncertainty": "The visualization (298,969 bytes) was not read in full; its caveat banner, inline data provenance, and required interactions are taken from validated manifest metadata. The s2 percentile column's exact SQL definition is not visible in the artifacts, so the mislabeling concern is inferred from its 0.0-1.0 value range."
+  },
+  "report": "# Completed Analysis Summary — Partial Replication of Wu, Wang & Evans (2019), *Nature* 566, 378–382\n\n## Scope and status\nThis run executed a **partial independent replication / secondary analysis of precomputed disruption metrics** on a real SciSciNet v1 sample. It is **not** a recomputation from full forward/backward citation neighborhoods and **not** a replication of the original 65M-paper study. The LLM planner role was **not blocked** — a plan artifact was produced (provider `deepseek_openai_compatible`, model `deepseek-flash`, template `planner-v4`). All analysis was read-only SQL over the sample; no causal claims are made.\n\n## Data and sample\n- Source: `SciSciNet_Papers.tsv` (17.6 GB, SciSciNet v1), **deterministic byte-range sample**: 24 ranges × 1 MiB, complete lines only.\n- Inclusion filter: rows kept when `Disruption`, `Team_Size > 0`, `Year`, and `Citation_Count` are present.\n- **N = 70,303 papers**, years **1876–2022**, max observed team size **2,935**.\n- Coverage of derived fields: `n_c5` (5-year citation window) = 56,239; `n_c10` = 40,971; document type present for all 70,303.\n- **Caveat (per dataset_notes):** this is **not a uniform random sample** of all papers; `Disruption` is the **precomputed** Wu et al. score shipped by SciSciNet v1 (computed on the full citation graph), not recomputed here. Results are correlational and not an exact numerical reproduction.\n\n## Artifacts produced\n1. **Request** (`c884de8d…`) — task input.\n2. **Schema** (`3a4320db…`, duplicated as `26bacc48…`) — `papers` table with dataset_notes caveats.\n3. **Plan** (`02bd27de…`, 7,700 bytes) — research plan from the LLM planner.\n4. **Query result s2** (`f493f369…`, 11 rows) — team-size bins m = 1…10 plus pooled `>10`, with n, mean/median disruption, mean/median citations, mean references, and a disruption-percentile column.\n5. **Query result s3** (`27df9ca2…`, 43 rows) — sections: `coverage`, `a_cohort` (pre-1990, 1990–2004, 2005–2014, 2015–2022 × small/large), `b_year_controlled`, `c_doctype`, `d_bins` (finer team bins incl. 11–20, 21–50).\n6. **Visualization** (`86492078…`, ~299 KB standalone D3 dashboard) — three panels (team-size bins; small vs large with within-year percentiles and cohorts; robustness by cohort, threshold cutoff 2–10, and document type), with hover tooltip, metric toggle, bin selection, responsive redraw, and a persistent caveat banner. *Note: the visualization file was not read in full; its contents are taken from validated manifest metadata.*\n\n## Key observed results (from the two query outputs)\n- **Team-size bins (s2):** mean disruption is highest for single-author papers (m=1: 0.0142, n=11,493) and drops sharply for m≥2 (e.g., m=2: 0.0010, n=14,771; m=3: −0.0014, n=13,053), remaining near zero or slightly negative for larger teams. Median citations rise with team size (m=1: 6; m=10: 14.5; >10: 16), and mean citations rise from 25.76 (m=1) to 49.93 (>10). Mean references also increase with team size (23.05 → 42.42).\n- **Cohorts (s3, `a_cohort`):** in every year cohort, small teams (m≤3) show higher mean disruption than large teams (m>3) — e.g., pre-1990: 0.0102 vs −0.0064; 2005–2014: 0.0040 vs 0.0012; 2015–2022: 0.0032 vs 0.0003 — while large teams have higher mean citations in each cohort.\n- **Year-controlled (s3, `b_year_controlled`):** small teams have higher mean within-year disruption percentile (0.519, n=133) than large teams (0.471, n=77), while large teams have higher within-year citation percentile (0.533 vs 0.432). **Small n here** — treat as weak evidence.\n- **Document types (s3, `c_doctype`):** the small-vs-large disruption gap appears across Journal, Conference, Book, BookChapter, Repository, and blank-type records, though several cells are very small (e.g., Dataset n=1; Book large n=11).\n- **Finer bins (s3, `d_bins`):** disruption stays near zero/negative for bins 11–20 (n=1,960) and 21–50 (n=220), with citations rising (mean 46.4 and 78.3 respectively).\n\n## Limitations and caveats\n- **Sam",
+  "causal_language_check": {
+    "patterns_scanned": [
+      "proves",
+      "proven",
+      "causes",
+      "caused by",
+      "causal effect",
+      "causal link",
+      "leads to",
+      "drives",
+      "results in",
+      "because of",
+      "strong causal",
+      "strong evidence"
+    ],
+    "pattern_hits": [],
+    "contains_explicit_no_causal_disclaimer": true,
+    "assessment": "associational language with explicit no-causal disclaimer"
+  },
+  "data_quality_audit": {
+    "rows_total": 70303,
+    "columns": [
+      "PaperID",
+      "DOI",
+      "DocType",
+      "Year",
+      "Date",
+      "Citation_Count",
+      "Reference_Count",
+      "Team_Size",
+      "Institution_Count",
+      "Disruption",
+      "C10",
+      "C5"
+    ],
+    "missing_values_per_column": {
+      "PaperID": 0,
+      "DOI": 2776,
+      "DocType": 4614,
+      "Year": 0,
+      "Date": 0,
+      "Citation_Count": 0,
+      "Reference_Count": 0,
+      "Team_Size": 0,
+      "Institution_Count": 16136,
+      "Disruption": 0,
+      "C10": 29332,
+      "C5": 14064
+    },
+    "duplicates": {
+      "duplicate_PaperID_rows": 0,
+      "duplicate_DOI_rows": 4,
+      "sample_repeated_DOIs": [
+        {
+          "DOI": "10.3324/%X",
+          "n": 5
+        }
+      ],
+      "note": "5 rows share the malformed placeholder-looking DOI '10.3324/%X' (4 duplicate DOI rows); PaperID is unique. SciSciNet v1 is taken as provided; no dedup applied because analyses are keyed by PaperID and the source value is kept as-is."
+    },
+    "year_coverage": {
+      "min": 1876,
+      "max": 2022,
+      "rows_1954_2014": 49303,
+      "rows_outside_1954_2014": 21000
+    },
+    "team_classification": {
+      "Team_Size_min": 1.0,
+      "Team_Size_max": 2935.0,
+      "Team_Size_median": 3.0,
+      "small_le3_all": 39317,
+      "large_gt3_all": 30986,
+      "fractional_team_sizes": 0,
+      "nonpositive_team_sizes": 0,
+      "small_le3_1954_2014": 30201,
+      "large_gt3_1954_2014": 19102,
+      "bins_1954_2014": {
+        "1": 9254,
+        "2": 11501,
+        "3": 9446,
+        "4-5": 11046,
+        "6-10": 7072,
+        ">10": 984
+      },
+      "definition": "Wu et al. (2019): small teams m<=3, large teams m>3; Team_Size is the SciSciNet author-count field."
+    },
+    "document_types": {
+      "Journal": 59258,
+      "(empty)": 4614,
+      "Conference": 4484,
+      "Repository": 1136,
+      "BookChapter": 480,
+      "Thesis": 184,
+      "Book": 146,
+      "Dataset": 1
+    },
+    "disruption_zero_rows": 4186,
+    "metric_definitions": {
+      "Disruption": "precomputed Wu et al. disruption score shipped by SciSciNet v1 (full MAG-derived citation neighborhoods); NOT recomputed from this sample",
+      "Citation_Count": "cumulative citations as recorded by SciSciNet v1",
+      "C5/C10": "precomputed citation counts in 5/10-year windows (present in the sample, not used in the primary analysis)",
+      "Team_Size": "SciSciNet author count"
+    },
+    "independent_statistics_1954_2014": {
+      "n": 49303,
+      "spearman_log2_team_disruption": {
+        "rho": -0.1299,
+        "p": 1.8600939202278958e-184
+      },
+      "spearman_log2_team_citations": {
+        "rho": 0.2058,
+        "p": 0.0
+      },
+      "median_disruption_small_le3": -0.000164,
+      "median_disruption_large_gt3": -0.000511,
+      "median_citations_small_le3": 10.0,
+      "median_citations_large_gt3": 17.0,
+      "interpretation": "rank correlations are statistically detectable at n=49,303 but small in magnitude (|rho| 0.13-0.22); descriptive association only, no causal inference, no field/year/author controls."
+    }
+  },
+  "deterministic_secondary_analysis_manifest_excerpt": {
+    "generated_utc": "2026-12-23T14:16:38Z",
+    "deterministic_run_id": "4318a7d8-63d3-4309-abbc-56cd7427e10f",
+    "harness_run_id": "ed3f6cc3-765e-46d0-a657-8bb7a2e203b5",
+    "harness_status": "PARTIAL",
+    "valid_rows": 70303,
+    "year_min": 1876,
+    "year_max": 2022,
+    "rows_1954_2014": 49303,
+    "stats": {
+      "Spearman(log2 team_size, disruption)": "rho=-0.1296, p=1.02e-38, n=10,000",
+      "Spearman(log2 team_size, citations)": "rho=0.2183, p=3.29e-108, n=10,000",
+      "Welch t-test small (m<=3) vs large (m>3) disruption": "t=2.740, p=0.00615, n_small=6,414, n_large=3,586",
+      "Kruskal-Wallis across team-size bins (disruption)": "H=184.85, p=4.92e-38"
+    },
+    "report": "projects/reproduction/output/report.docx",
+    "report_sha256": "115971da64f28b65bc34a624db9da1589451d2b93c2a1203912e7fcaac549247"
+  }
+}

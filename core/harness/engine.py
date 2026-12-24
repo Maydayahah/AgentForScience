@@ -116,7 +116,11 @@ class Harness:
         self.planner = PlannerAgent(self.provider, self.store, self.logger)
         self.roles = RoleAgent(self.provider, self.logger, store=self.store)
 
-    def _artifact_context(self, artifact_ids: list[str], max_rows: int = 30) -> list[dict[str, Any]]:
+    def _artifact_context(
+        self, artifact_ids: list[str], max_rows: int = 30,
+        full_rows_limit: int = 400, full_rows_chars: int = 45000,
+    ) -> list[dict[str, Any]]:
+        """Build bounded artifact context; small query results are delivered complete and marked preview_complete."""
         out: list[dict[str, Any]] = []
         for aid in artifact_ids[-10:]:
             try:
@@ -132,9 +136,28 @@ class Harness:
                     obj = json.loads(path.read_text(encoding="utf-8"))
                     if isinstance(obj, dict):
                         if "rows" in obj:
+                            rows = obj["rows"] if isinstance(obj["rows"], list) else []
+                            total = obj.get("row_count")
+                            total_n = int(total) if isinstance(total, (int, float)) else len(rows)
                             entry["columns"] = obj.get("columns")
-                            entry["row_count"] = obj.get("row_count")
-                            entry["preview"] = obj["rows"][:max_rows]
+                            entry["row_count"] = total if total is not None else len(rows)
+                            complete = False
+                            if total_n <= full_rows_limit and len(rows) >= total_n:
+                                try:
+                                    compact = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+                                except Exception:  # noqa: BLE001
+                                    compact = ""
+                                complete = len(compact) <= full_rows_chars
+                            if complete:
+                                entry["preview"] = rows
+                                entry["preview_complete"] = True
+                            else:
+                                entry["preview"] = rows[:max_rows]
+                                entry["preview_complete"] = False
+                                entry["preview_note"] = (
+                                    f"truncated preview: showing first {min(max_rows, len(rows))} of {total_n} rows. "
+                                    "Never infer, interpolate or fabricate the omitted rows; use dataset.query_sql to produce a bounded/aggregated table."
+                                )
                         elif "nodes" in obj:
                             entry["node_count"] = obj.get("node_count")
                             entry["edge_count"] = obj.get("edge_count")
@@ -328,11 +351,30 @@ class Harness:
                         "must_change_query": bool(attempt_history),
                         "rule": "Do not repeat a previously failed tool call or a semantically equivalent SQL query. Use previous_attempts and schema_hint to make a genuinely revised attempt.",
                     }
-                    action = self.roles.act(
-                        role=role, run_id=run_id, actor=role,
-                        instruction=step.instructions, context=context, attempt=attempt,
-                        max_tokens=16000 if step.capability == Capability.VIZ_PUBLISH else 4000,
-                    )
+                    try:
+                        action = self.roles.act(
+                            role=role, run_id=run_id, actor=role,
+                            instruction=step.instructions, context=context, attempt=attempt,
+                            max_tokens=16000 if step.capability == Capability.VIZ_PUBLISH else 4000,
+                        )
+                    except ValueError as exc:
+                        # Unparseable/truncated role output (or empty response) must revise in-loop instead of aborting the run.
+                        last_error = (
+                            f"BAD_ROLE_OUTPUT: response was not a valid JSON object ({type(exc).__name__}: {str(exc)[:200]}). "
+                            "Return ONLY one compact JSON object: a 'tool' field, an 'args' object, and a short 'rationale'. "
+                            "Keep the args concise. "
+                            "Use dataset.query_sql for computations (code.execute_untrusted is fail-closed unavailable) and do not inline long code."
+                        )
+                        attempt_history.append({
+                            "attempt": attempt, "tool": None, "status": "FAIL",
+                            "error_code": "BAD_ROLE_OUTPUT", "error_message": last_error[:600],
+                        })
+                        self.logger.emit(
+                            run_id=run_id, stage_id=stage_id, event_type="step.revise", actor=role,
+                            action=step.step_id, status="FAIL", attempt=attempt,
+                            error_code="BAD_ROLE_OUTPUT", error_message=last_error[:600],
+                        )
+                        continue
                     if not isinstance(action, dict) or "tool" not in action or "args" not in action:
                         last_error = "role response missing tool/args JSON keys"
                         attempt_history.append({"attempt": attempt, "tool": None, "status": "FAIL", "error_code": "BAD_ROLE_OUTPUT", "error_message": last_error})

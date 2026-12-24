@@ -617,3 +617,258 @@ def test_browser_render_check_rejects_js_error_and_accepts_drawn_chart(tmp_path)
     checked_events = [e for e in events if e["event_type"] == "viz.render_checked"]
     assert len(checked_events) >= 2
     assert any(e["status"] == "FAIL" and e["error_code"] == "VIZ_RUNTIME_ERROR" for e in checked_events)
+
+
+def test_artifact_context_delivers_small_query_results_complete_and_flags_truncation(tmp_path):
+    """REV-005: bounded previews must not silently truncate small tables the viz agent depends on."""
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    res = runner.execute(
+        tool="dataset.query_sql",
+        args={"dataset_scope": "sciscinet", "sql": "SELECT PaperID, Year, Team_Size FROM papers LIMIT 240"},
+        run_id="r-ctx", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS" and res.data["row_count"] == 240
+    harness = Harness(settings=s, provider=MockProvider([]))
+    ctx = harness._artifact_context([res.artifact_id])
+    entry = next(e for e in ctx if e["artifact_id"] == res.artifact_id)
+    assert entry["preview_complete"] is True
+    assert len(entry["preview"]) == 240 and entry["row_count"] == 240 and "preview_note" not in entry
+
+    truncated = harness._artifact_context([res.artifact_id], full_rows_limit=100)
+    t_entry = next(e for e in truncated if e["artifact_id"] == res.artifact_id)
+    assert t_entry["preview_complete"] is False
+    assert len(t_entry["preview"]) == 30 and "truncated preview" in t_entry["preview_note"]
+
+
+def test_viz_inline_data_provenance_rejects_fabricated_values_and_accepts_source_values(tmp_path):
+    """REV-005: invented series in inline data arrays must fail; verbatim/rounded source values pass."""
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    res = runner.execute(
+        tool="dataset.query_sql",
+        args={
+            "dataset_scope": "sciscinet",
+            "sql": (
+                "SELECT 'small' AS label, 39317 AS n, CAST(0.004073481167865594 AS DOUBLE) AS mean_disruption "
+                "UNION ALL SELECT 'large', 30986, CAST(-0.000746717407257276 AS DOUBLE)"
+            ),
+        },
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS"
+    qid = res.artifact_id
+
+    good_html = (
+        "<div id='sciflow-visual'></div><script>"
+        "var M2 = ["
+        "{\"label\":\"small\",\"n\":39317,\"mean_disruption\":0.004073481167865594},"
+        "{\"label\":\"large\",\"n\":30986,\"mean_disruption\":-0.000746717407257276, \"share\":0.5593}"
+        "];</script>"
+    )
+    # 0.5593 is not in the artifact: must fail rather than accept a hand-computed share
+    bad_share = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_html, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert bad_share.status == "FAIL" and bad_share.error_code == "VIZ_DATA_UNVERIFIED"
+    assert "M2" in bad_share.error_message and "share" not in bad_share.error_message
+
+    good_verbatim = (
+        "<div id='sciflow-visual'></div><script>"
+        "var M2 = ["
+        "{\"label\":\"small\",\"n\":39317,\"mean_disruption\":0.004073481167865594},"
+        "{\"label\":\"large\",\"n\":30986,\"mean_disruption\":-0.000746717407257276, \"rounded\":0.0041}"
+        "];"
+        "</script>"
+    )
+    ok = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_verbatim, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert ok.status == "PASS", ok.error_message
+    rec, _ = store.get(ok.artifact_id)
+    assert rec["metadata"]["inline_data_arrays_checked"] >= 1
+    assert rec["metadata"]["inline_data_provenance_artifact_ids"] == [qid]
+
+    fabricated = (
+        "<div id='sciflow-visual'></div><script>"
+        "var R4 = ["
+        "{\"doctype\":\"article\",\"small_n\":30000,\"small_mean\":0.0045,\"large_n\":25000,\"large_mean\":-0.0008},"
+        "{\"doctype\":\"review\",\"small_n\":2000,\"small_mean\":0.002,\"large_n\":1500,\"large_mean\":-0.0005}"
+        "];</script>"
+    )
+    fabricated_res = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": fabricated, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert fabricated_res.status == "FAIL" and fabricated_res.error_code == "VIZ_DATA_UNVERIFIED"
+    assert "R4" in fabricated_res.error_message and "8 of 8 numeric" in fabricated_res.error_message
+
+    no_source = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_verbatim},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert no_source.status == "FAIL" and no_source.error_code == "VIZ_DATA_UNVERIFIED"
+
+    good_object = (
+        "<div id='sciflow-visual'></div><script>"
+        "var DATA = {v1: {n: [39317, 30986]}, v2: {small: {n:39317, mean_disruption:0.004073481167865594}}}; "
+        "var total = 39317;</script>"
+    )
+    ok_obj = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_object, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert ok_obj.status == "PASS", ok_obj.error_message
+
+    bad_object = (
+        "<div id='sciflow-visual'></div><script>"
+        "var DATA = {v1: {n: [39317, 30986]}, v2: {small: {n:39317, mean_disruption:0.0045}, "
+        "large: {n:30986, mean_disruption:-0.0008}}}; </script>"
+    )
+    bad_obj = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": bad_object, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert bad_obj.status == "FAIL" and bad_obj.error_code == "VIZ_DATA_UNVERIFIED"
+    assert "object 'DATA'" in bad_obj.error_message
+
+
+def test_artifact_context_delivers_small_query_results_complete_and_flags_truncation(tmp_path):
+    """REV-005: bounded previews must not silently truncate small tables the viz agent depends on."""
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    res = runner.execute(
+        tool="dataset.query_sql",
+        args={"dataset_scope": "sciscinet", "sql": "SELECT PaperID, Year, Team_Size FROM papers LIMIT 240"},
+        run_id="r-ctx", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS" and res.data["row_count"] == 240
+    harness = Harness(settings=s, provider=MockProvider([]))
+    ctx = harness._artifact_context([res.artifact_id])
+    entry = next(e for e in ctx if e["artifact_id"] == res.artifact_id)
+    assert entry["preview_complete"] is True
+    assert len(entry["preview"]) == 240 and entry["row_count"] == 240 and "preview_note" not in entry
+
+    truncated = harness._artifact_context([res.artifact_id], full_rows_limit=100)
+    t_entry = next(e for e in truncated if e["artifact_id"] == res.artifact_id)
+    assert t_entry["preview_complete"] is False
+    assert len(t_entry["preview"]) == 30 and "truncated preview" in t_entry["preview_note"]
+
+
+def test_viz_inline_data_provenance_rejects_fabricated_values_and_accepts_source_values(tmp_path):
+    """REV-005: invented series in inline data arrays must fail; verbatim/rounded source values pass."""
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    res = runner.execute(
+        tool="dataset.query_sql",
+        args={
+            "dataset_scope": "sciscinet",
+            "sql": (
+                "SELECT 'small' AS label, 39317 AS n, CAST(0.004073481167865594 AS DOUBLE) AS mean_disruption "
+                "UNION ALL SELECT 'large', 30986, CAST(-0.000746717407257276 AS DOUBLE)"
+            ),
+        },
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS"
+    qid = res.artifact_id
+
+    good_html = (
+        "<div id='sciflow-visual'></div><script>"
+        "var M2 = ["
+        "{\"label\":\"small\",\"n\":39317,\"mean_disruption\":0.004073481167865594},"
+        "{\"label\":\"large\",\"n\":30986,\"mean_disruption\":-0.000746717407257276, \"share\":0.5593}"
+        "];</script>"
+    )
+    # 0.5593 is not in the artifact: must fail rather than accept a hand-computed share
+    bad_share = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_html, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert bad_share.status == "FAIL" and bad_share.error_code == "VIZ_DATA_UNVERIFIED"
+    assert "M2" in bad_share.error_message and "share" not in bad_share.error_message
+
+    good_verbatim = (
+        "<div id='sciflow-visual'></div><script>"
+        "var M2 = ["
+        "{\"label\":\"small\",\"n\":39317,\"mean_disruption\":0.004073481167865594},"
+        "{\"label\":\"large\",\"n\":30986,\"mean_disruption\":-0.000746717407257276, \"rounded\":0.0041}"
+        "];"
+        "</script>"
+    )
+    ok = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_verbatim, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert ok.status == "PASS", ok.error_message
+    rec, _ = store.get(ok.artifact_id)
+    assert rec["metadata"]["inline_data_arrays_checked"] >= 1
+    assert rec["metadata"]["inline_data_provenance_artifact_ids"] == [qid]
+
+    fabricated = (
+        "<div id='sciflow-visual'></div><script>"
+        "var R4 = ["
+        "{\"doctype\":\"article\",\"small_n\":30000,\"small_mean\":0.0045,\"large_n\":25000,\"large_mean\":-0.0008},"
+        "{\"doctype\":\"review\",\"small_n\":2000,\"small_mean\":0.002,\"large_n\":1500,\"large_mean\":-0.0005}"
+        "];</script>"
+    )
+    fabricated_res = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": fabricated, "data_artifact_ids": [qid]},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert fabricated_res.status == "FAIL" and fabricated_res.error_code == "VIZ_DATA_UNVERIFIED"
+    assert "R4" in fabricated_res.error_message and "8 of 8 numeric" in fabricated_res.error_message
+
+    no_source = runner.execute(
+        tool="viz.publish",
+        args={"title": "t", "engine": "html_standalone", "content": good_verbatim},
+        run_id="r-prov", stage_id="P02", actor="tester",
+    )
+    assert no_source.status == "FAIL" and no_source.error_code == "VIZ_DATA_UNVERIFIED"
+
+
+def test_unparseable_role_response_revises_without_aborting_run(tmp_path):
+    """A non-JSON/truncated role response must consume a retry and revise, not abort the run."""
+    plan = {"goal": "count", "steps": [{"step_id": "s1", "capability": "dataset_query", "instructions": "count works"}]}
+    good = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT COUNT(*) AS n FROM works"}, "rationale": "count"}
+    evaluation = {"decision": "pass", "criteria": {}, "evidence_artifact_ids": [], "revision_instructions": "", "uncertainty": ""}
+    provider = MockProvider([json.dumps(plan), "truncated response without json {", json.dumps(good), json.dumps(evaluation), "ok"])
+    harness = Harness(settings=_settings(tmp_path), provider=provider)
+    state = harness.run(TaskRequest(session_id="sess-bad-json", request="count works"))
+    assert state.status == "PASS", state.error_message
+    assert state.attempts["s1"] == 2
+    events = harness.logger.read_events()
+    assert any(e.get("error_code") == "BAD_ROLE_OUTPUT" and e["event_type"] == "step.revise" for e in events)
+
+
+def test_unparseable_role_response_revises_without_aborting_run(tmp_path):
+    """A non-JSON/truncated role response must consume a retry and revise, not abort the run."""
+    plan = {"goal": "count", "steps": [{"step_id": "s1", "capability": "dataset_query", "instructions": "count works"}]}
+    good = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT COUNT(*) AS n FROM works"}, "rationale": "count"}
+    evaluation = {"decision": "pass", "criteria": {}, "evidence_artifact_ids": [], "revision_instructions": "", "uncertainty": ""}
+    provider = MockProvider([json.dumps(plan), "truncated response without json {", json.dumps(good), json.dumps(evaluation), "ok"])
+    harness = Harness(settings=_settings(tmp_path), provider=provider)
+    state = harness.run(TaskRequest(session_id="sess-bad-json", request="count works"))
+    assert state.status == "PASS", state.error_message
+    assert state.attempts["s1"] == 2
+    events = harness.logger.read_events()
+    assert any(e.get("error_code") == "BAD_ROLE_OUTPUT" and e["event_type"] == "step.revise" for e in events)

@@ -11,7 +11,7 @@ from typing import Any
 from core.agent.provider import LLMMessage, LLMProvider, LLMUnavailableError, parse_json_object
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "roles-v4"
+PROMPT_TEMPLATE_VERSION = "roles-v9"
 
 ROLE_INSTRUCTIONS: dict[str, str] = {
     "data_agent": (
@@ -22,7 +22,18 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "Read dataset_notes and every table's notes[].complete/notes[].caveats before choosing a table: "
         "when a table is marked as a sample (complete=false), its row counts describe the sample only and must "
         "never be presented as population totals; for population-level totals/trends use the table whose notes "
-        "mark it complete=true (for example a totals/aggregate table). State the chosen table and filters in rationale."
+        "mark it complete=true (for example a totals/aggregate table). State the chosen table and filters in rationale. "
+        "Statistical correctness: compute PERCENT_RANK()/NTILE()/ROW_NUMBER() over observation-level rows before aggregation "
+        "when the metric is a percentile/rank of observations; never rank an already-aggregated table of group means and "
+        "call it a percentile. Label every output column by its actual definition, and return all tables/columns the step "
+        "requests (e.g. both bucketed summaries and correlations) instead of silently omitting one. "
+        "When a step asks for several tables, return all of them in the SQL output (e.g. UNION ALL branches with a section "
+        "column and shared nullable columns); a query that omits a requested table is incomplete. "
+        "Name statistics exactly as computed: CORR(x, y) is Pearson; a Spearman rank correlation must use average ranks "
+        "for ties: CORR(RANK() OVER (ORDER BY x) + (COUNT(*) OVER (PARTITION BY x) - 1) / 2.0, "
+        "RANK() OVER (ORDER BY y) + (COUNT(*) OVER (PARTITION BY y) - 1) / 2.0). Plain RANK()/PERCENT_RANK() inside CORR "
+        "is a min-rank variant and is not standard tie-corrected Spearman - never label it 'Spearman'. Never label a "
+        "Pearson correlation 'Spearman'."
     ),
     "analysis_agent": (
         "You are the Analysis Agent. Compute the analysis required by the step using real data only. "
@@ -36,7 +47,17 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "call graph.build with source_graph_artifact_id set to that graph_data artifact id (found in artifact metadata, "
         "e.g. validated_graph_artifact_id) and omit node_sql/edge_sql, so nodes and edges are preserved exactly; add "
         "hierarchy_mode='group' to derive a root -> group -> node hierarchy from node.group. Do not recompute a "
-        "different graph when the request refers to the same network."
+        "different graph when the request refers to the same network. "
+        "Statistical correctness: compute PERCENT_RANK()/NTILE()/ROW_NUMBER() over observation-level rows before aggregation "
+        "when a percentile/rank of observations is requested; never rank an aggregated table of group means and present it "
+        "as a percentile. Label columns by their real definition and include every table/column the step asks for "
+        "(buckets, correlations, coverage, thresholds) in the SQL output, using UNION ALL branches with a section column "
+        "and shared nullable columns when the result shapes differ. Name statistics exactly as computed: CORR(x, y) is "
+        "Pearson; a Spearman rank correlation must use tie-corrected average ranks: "
+        "CORR(RANK() OVER (ORDER BY x) + (COUNT(*) OVER (PARTITION BY x) - 1) / 2.0, "
+        "RANK() OVER (ORDER BY y) + (COUNT(*) OVER (PARTITION BY y) - 1) / 2.0) (or an equivalent expression). Plain "
+        "RANK()/PERCENT_RANK() inside CORR is a min-rank variant, not standard Spearman - never label that 'Spearman'. "
+        "Never label a Pearson correlation 'Spearman'."
     ),
     "visualization_agent": (
         "You are the Visualization Agent. Choose an appropriate algorithmic representation for the "
@@ -72,6 +93,20 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "container with clientWidth/clientHeight, give SVGs a viewBox with width/height 100% and "
         "preserveAspectRatio='xMidYMid meet', and redraw on resize (ResizeObserver or window resize) "
         "so titles, axes, labels and network nodes are never clipped and no internal page scroll is needed."
+        " Only include filters/controls whose data are actually embedded inline: never add or claim a client-side "
+        "recomputation (for example by DocType or year range) unless the inline data contain the observations or "
+        "aggregates needed to recompute it. Ground every displayed number in the provided query/graph artifacts. "
+        "Data provenance: each artifact entry with preview_complete=false is a truncated preview (only its first rows); "
+        "never invent, interpolate or extrapolate rows/values that are not shown - if you need the full table, emit a "
+        "bounded/aggregated dataset.query_sql first or use only the rows actually delivered. Copy every numeric literal "
+        "in inline data (arrays AND nested data objects such as var DATA = {v1: {...}, v2: {...}}) verbatim from artifacts "
+        "referenced in data_artifact_ids (rounding to fewer decimals of the same source value is allowed); compute derived "
+        "numbers at runtime in JS from copied values (e.g. store n_le and total=70303, then derive n_gt = total - n_le in a "
+        "JS expression) or return them as SQL columns, and never hand-write placeholder/synthetic series, nor hardcode "
+        "precomputed differences, shares, IQRs or n_gt literals that no artifact column contains. viz.publish validates "
+        "both inline arrays and nested data objects and fails with VIZ_DATA_UNVERIFIED when any embedded numeric literal "
+        "is not traceable to the referenced artifacts; keep chart labels, variable names and field names aligned with the "
+        "real source sections (do not map one section's rows onto another)."
     ),
     "evaluator_agent": (
         "You are the Evaluator Agent. Judge whether the produced artifacts satisfy the user request "
@@ -80,7 +115,18 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "\"revision_instructions\": string, \"uncertainty\": string}. "
         "Do not claim semantic success when data or artifacts are missing. Use dataset_notes and schema notes: "
         "if a result or chart presents counts from a table documented as a sample (complete=false) as if they were "
-        "population totals, return decision 'revise' and explain. When the request refers to prior results "
+        "population totals, return decision 'revise' and explain. Check that statistical labels match the computation: "
+        "a column/claim labelled Spearman must use tie-corrected average ranks (RANK() + (COUNT(*) OVER (PARTITION BY x)-1)/2.0 "
+        "inside CORR; plain RANK()/PERCENT_RANK() min-rank variants are not standard Spearman), a percentile must be over "
+        "observation-level ranks, and reported n must be the observation count; flag mislabelled statistics with 'revise'. "
+        "Also verify any visualization's inline data arrays against the referenced artifacts: every numeric value must be "
+        "traceable (verbatim or rounded) to a referenced query_result/graph_data artifact, and labels/sections must match the "
+        "actual source table (flag fabricated, placeholder or mislabeled series such as invented category rows). "
+        "Artifacts with preview_complete=true show all rows; artifacts with preview_complete=false show only head rows and "
+        "their omitted rows must not be treated as confirmed. "
+        "A plan step with capability 'report' is executed by the "
+        "Reporter Agent after your evaluation and is not an artifact at this stage: judge whether the plan calls for a "
+        "report, but do not require a report artifact in evidence_artifact_ids. When the request refers to prior results "
         "(prior_artifacts present), check that the new artifacts actually reuse the referenced data: compare graph "
         "node_count/edge_count and query row counts with the prior artifacts (source_graph_artifact_id / "
         "reused_source_graph_artifact_id). For artifacts too large to read in full, rely on validated manifest "
@@ -92,7 +138,10 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "You are the Reporter Agent. Write a concise, evidence-grounded summary of the actual "
         "completed computation and artifacts. State sample sizes, filters, limitations and any "
         "failed or blocked steps honestly, and follow dataset_notes caveats (e.g. sampled vs complete totals). "
-        "Plain text or Markdown, no fabricated numbers."
+        "Cite n only as the number of observations (rows/papers) behind a statistic, never as the number of groups or years; "
+        "use only columns and values present in the provided artifacts and state when an aggregate-level rank is not an "
+        "observation-level percentile. If an artifact shows preview_complete=false, treat it as truncated and do not claim "
+        "values from unshown rows. Plain text or Markdown, no fabricated numbers."
     ),
 }
 
