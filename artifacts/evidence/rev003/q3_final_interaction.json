@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Co-authorship Network — Hierarchical Edge Bundling\n150 sampled authors · 449 co-authorship edges · hierarchy: root → primary_field → author · d3.cluster + d3.curveBundle(β=0.85)\nReset\nHover a node for details · click to highlight bundled neighbours\nSample provenance. This network is derived fro",
+    "body_text_len" : 62869,
+    "dim_or_active_count" : 0,
+    "mark_count" : 0,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+
+    ],
+    "tip_opacity_before" : [
+
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 62869,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 0,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 0
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : false,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:input#search",
+    "dispatch:mousemove:input#search",
+    "dispatch:mouseenter:input#search",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/5ec7a4ee-a56d-4211-ad70-7e6c59ce005a\/viz_3adaa1dbd812.html",
+  "interaction_pass" : false,
+  "run_id" : "5ec7a4ee-a56d-4211-ad70-7e6c59ce005a",
+  "screenshot_bytes" : 356655,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q3_final_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/5ec7a4ee-a56d-4211-ad70-7e6c59ce005a\/viz_3adaa1dbd812.html",
+  "verified_at_utc" : "2026-12-24T15:55:15Z"
+}

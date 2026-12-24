@@ -1,6 +1,6 @@
 # REV-003 — Three real visualizations end-to-end through the Web UI
 
-Status: **Q1 PASS, Q2 PASS, Q3 PARTIAL** (initial Q3 attempt degenerate and kept; rerun produced a valid interactive HEB artifact, run status PARTIAL because the evaluator conservatively returned `revise`). Human review: `HUMAN_REVIEW_PENDING`.
+Status: **Q1 PASS, Q2 PASS, Q3 PASS** (initial Q3 attempt degenerate and kept; attempt 2 PARTIAL due to evaluator `revise`; attempt 3 in Final Delivery reused the exact prior graph, rendered verified HTML and passed the evaluator). Human review: `HUMAN_REVIEW_PENDING`.
 
 - Browser: real macOS WebKit (`WKWebView`) via `scripts/wk_scenario.swift` at `http://127.0.0.1:8765/?session=7dd707a1-9e9f-4c02-974d-d4943b95cb82`, real backend, real DeepSeek `deepseek-flash` (every LLM call recorded in the event ledger).
 - No question-specific workflow was added. Requests were typed into the unified composer; plans, SQL, graph/viz specs and HTML were generated dynamically by the LLM roles.
@@ -55,3 +55,27 @@ Prompt: **"Organize the same collaboration network using hierarchical edge bundl
 - Q1: PASS — real complete counts (not sample counts) plotted and labelled; pattern fully solved with the REV-002 data.
 - Q2: PASS — real graph build + exact data injection + interactive force layout.
 - Q3: first attempt genuinely failed (3-edge graph after arbitrary node cap); after a generic truncation guard and an explicit follow-up run, the HEB artifact is valid and interactive (150 nodes/230 edges, hierarchy explained) but the run remains PARTIAL due to evaluator `revise`. No hardcoded workflow exists for any of the three questions.
+
+
+## Attempt 3 (Final Delivery) — `3b669759-289d-4885-b208-41ef38b16121` — PASS
+
+Two intermediate reruns before the final fix were honest failures, kept in history:
+
+- `5ec7a4ee-a56d-4211-ad70-7e6c59ce005a` — evaluator PASS but the chart was blank: WebKit raised `TypeError: i.eachAfter is not a function` because the generated code passed a plain object to `d3.cluster()` without `d3.hierarchy(...)`. Screenshot `q3_heb_final.png`, run PASS is **not** accepted as HEB acceptance.
+- `80da4fb8-452a-4563-97ac-5d0953066501` — same blank-chart JavaScript error (`d3.cluster()` called on a plain tree object); screenshot `q3_heb_v2.png`, interactions `q3_v2_interaction.json` (`interaction_pass=false`, `svgs=0`).
+
+Generic fixes made from those failures (no case-specific workflow):
+
+- `graph.build`: optional `source_graph_artifact_id` reuses the exact nodes/edges/weights of an existing `graph_data` artifact (refuses silent truncation with `SOURCE_GRAPH_TRUNCATION`; records `reused_source_graph_artifact_id` and parent lineage); optional `hierarchy_mode='group'` derives `root -> group -> node` from node groups; `hierarchy_sql` now keeps all referenced ancestors (root/group rows) so the hierarchy is a closed tree; `Harness._validate_result` rejects `HIERARCHY_DANGLING_PARENT`.
+- Roles/planner guidance: reorganize/restyle of an existing graph must reuse `source_graph_artifact_id`; d3 layout functions require `d3.hierarchy(...)`; evaluator checks reuse against prior artifacts and gives concrete `revision_instructions`.
+- Real-browser render guard: `scripts/webkit_render_probe.swift` + `core/tools/render_check.py` execute each published HTML in WKWebView after `viz.publish`; `VIZ_RUNTIME_ERROR` (JS exception) / `VIZ_EMPTY_RENDER` are returned as revision feedback instead of silently passing blank charts. Event `viz.render_checked` records probe evidence. Unit test `test_browser_render_check_rejects_js_error_and_accepts_drawn_chart`.
+- `verify_visual_interaction.swift`: hover now prefers node marks over link paths and recognizes `#tip`-style tooltips.
+
+Attempt 3 result (run `3b669759-289d-4885-b208-41ef38b16121`, Continue from Q2 result `0bb1d412`):
+
+- Plan: `s1_inspect_prior_graph` (`artifact_inspect` prior graph `33843e47`) → `s2_build_hierarchy_graph` (`graph.build` with `source_graph_artifact_id=33843e47-09f4-44ef-b0c0-6d6f30c98219`, `hierarchy_mode='group'`) → `s3_publish_bundled_viz` → `s4_explain_hierarchy` (report).
+- Graph `c16dc3bf-3801-4568-9f93-57f6d524e3a1`: **150 nodes / 449 edges / 158 hierarchy links**, `reused_source_graph_artifact_id=33843e47…`, `nodes_truncated=false`, `edges_dropped_by_node_filter=0`, `hierarchy_rows_dropped=0` — exact reuse of the Q2 network (no recomputation).
+- Visualization `324a72da-a89a-43d1-8c8a-d4205ee75c6c` (d3@7.9.0, radial cluster with `curveBundle.beta(0.85)`), `__SCIFLOW_DATA__` injected and validated exact (150 nodes / 449 edges vs graph artifact).
+- Real-browser render check: `viz.render_checked` **PASS** — 1 SVG, 599 marks, 0 JS errors. Interaction verification `q3_v3_interaction.json`: `interaction_pass=true`, hover on `circle.node` shows real tooltip text "Ruijuan Qi Field: Materials science Degree: 22 Top co-authors: …"; screenshot `q3_heb_v3.png` / `q3_v3_interaction.png`.
+- Evaluator: **pass** (uncertainty notes only that the hierarchy explanation lives in the viz metadata/explanation rather than a separate report artifact; the reporter's run report also explains the hierarchy).
+- Report explains hierarchy root → primary_field → author, LCA bundling, sample-scope caveat.

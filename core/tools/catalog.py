@@ -102,13 +102,15 @@ CATALOG: list[dict[str, Any]] = [
     {
         "name": "graph.build",
         "capability": "graph_build",
-        "description": "Build a generic node/edge/hierarchy JSON data artifact from validated read-only SQL queries. node_sql must yield (node_id, label, group); edge_sql must yield (source, target, weight); optional hierarchy_sql must yield (node_id, parent, level).",
+        "description": "Build a generic node/edge/hierarchy JSON data artifact from validated read-only SQL queries, or from an existing graph_data artifact (source_graph_artifact_id) to reorganize/restyle the same graph with an added hierarchy while preserving its exact nodes and edges. node_sql must yield (node_id, label, group); edge_sql must yield (source, target, weight); optional hierarchy_sql must yield (node_id, parent, level); hierarchy_mode='group' derives a hierarchy root -> group -> node from each node's group without SQL.",
         "args_schema": {
             "dataset_scope": "string",
-            "node_sql": "string",
-            "edge_sql": "string",
+            "node_sql": "string (required unless source_graph_artifact_id is set)",
+            "edge_sql": "string (required unless source_graph_artifact_id is set)",
             "hierarchy_sql": "string (optional)",
-            "max_nodes": "integer <= 300",
+            "hierarchy_mode": "'group' (optional: derive root -> group -> node hierarchy from node.group)",
+            "source_graph_artifact_id": "string (optional: reuse exact nodes/edges/weights of an existing graph_data artifact)",
+            "max_nodes": "integer <= 300 (defaults to source node count when reusing)",
             "min_weight": "number (optional)",
         },
         "version": TOOL_CATALOG_VERSION,
@@ -265,7 +267,7 @@ class ToolRunner:
     @staticmethod
     def _audit_args(tool: str, args: dict[str, Any]) -> dict[str, Any]:
         """Redacted, size-bounded tool arguments for the event ledger (SQL is kept verbatim)."""
-        keep_keys = {"dataset_scope", "sql", "node_sql", "edge_sql", "hierarchy_sql", "table", "max_nodes", "min_weight", "title", "engine", "libs", "data_artifact_ids", "required_interactions", "artifact_id"}
+        keep_keys = {"dataset_scope", "sql", "node_sql", "edge_sql", "hierarchy_sql", "hierarchy_mode", "source_graph_artifact_id", "table", "max_nodes", "min_weight", "title", "engine", "libs", "data_artifact_ids", "required_interactions", "artifact_id"}
         preview: dict[str, Any] = {}
         for key, value in args.items():
             if key not in keep_keys:
@@ -373,34 +375,68 @@ class ToolRunner:
         if tool == "graph.build":
             scope = args.get("dataset_scope", "ecnu")
             con = self._connection(scope)
-            node_sql = validate_readonly_sql(str(args.get("node_sql", "")))
-            edge_sql = validate_readonly_sql(str(args.get("edge_sql", "")))
+            source_graph_id = args.get("source_graph_artifact_id")
+            hierarchy_mode = args.get("hierarchy_mode") or None
             hierarchy_sql = args.get("hierarchy_sql")
-            max_nodes = int(args.get("max_nodes", 120))
-            if not (2 <= max_nodes <= 300):
-                raise ValueError("max_nodes must be in [2, 300]")
-            min_weight = float(args.get("min_weight", 1))
-            # Fetch one extra row to detect truncation by max_nodes (generic guard against arbitrary node caps).
-            node_rel = con.execute(f"SELECT * FROM ({node_sql}) AS _n LIMIT {max_nodes + 1}")
-            ncols = [d[0] for d in node_rel.description]
-            node_rows_all = [dict(zip(ncols, r)) for r in node_rel.fetchall()]
-            if not {"node_id", "label", "group"}.issubset(ncols):
-                raise ValueError("node_sql must yield node_id, label, group")
-            nodes_truncated = len(node_rows_all) > max_nodes
-            node_rows = node_rows_all[:max_nodes]
-            nodes = [{"id": str(r["node_id"]), "label": str(r["label"]), "group": str(r["group"])} for r in node_rows]
-            valid_ids = {n["id"] for n in nodes}
-            edge_rel = con.execute(f"SELECT * FROM ({edge_sql}) AS _e LIMIT 50000")
-            ecols = [d[0] for d in edge_rel.description]
-            edge_rows = [dict(zip(ecols, r)) for r in edge_rel.fetchall()]
-            if not {"source", "target", "weight"}.issubset(ecols):
-                raise ValueError("edge_sql must yield source, target, weight")
-            candidate_edges = [
-                {"source": str(r["source"]), "target": str(r["target"]), "weight": float(r["weight"])}
-                for r in edge_rows
-                if float(r["weight"]) >= min_weight and str(r["source"]) != str(r["target"])
-            ]
-            edges = [e for e in candidate_edges if e["source"] in valid_ids and e["target"] in valid_ids]
+            if hierarchy_mode not in (None, "group"):
+                raise ValueError("hierarchy_mode must be 'group' when provided")
+            reused_source = None
+            if source_graph_id:
+                # Reuse an existing graph artifact exactly (same nodes, edges, weights) so a
+                # reorganization/restyle of "the same network" cannot silently change its data.
+                src_rec, src_path = self.store.get(str(source_graph_id))
+                if src_rec.get("kind") != "graph_data":
+                    raise ValueError("source_graph_artifact_id must refer to an existing graph_data artifact")
+                src = json.loads(src_path.read_text(encoding="utf-8"))
+                src_nodes = [{"id": str(n["id"]), "label": str(n["label"]), "group": str(n.get("group", ""))} for n in src.get("nodes", [])]
+                src_edges = [{"source": str(e["source"]), "target": str(e["target"]), "weight": float(e["weight"])} for e in src.get("edges", [])]
+                max_nodes = int(args.get("max_nodes", len(src_nodes)))
+                if not (2 <= max_nodes <= 300):
+                    raise ValueError("max_nodes must be in [2, 300]")
+                if len(src_nodes) > max_nodes:
+                    raise ValueError(
+                        f"SOURCE_GRAPH_TRUNCATION: source graph {src_rec['artifact_id']} has {len(src_nodes)} nodes but "
+                        f"max_nodes={max_nodes}; set max_nodes={len(src_nodes)} (<=300) to preserve the exact node/edge set"
+                    )
+                nodes = src_nodes
+                valid_ids = {n["id"] for n in nodes}
+                min_weight_arg = args.get("min_weight")
+                candidate_edges = [e for e in src_edges if e["source"] != e["target"]]
+                if min_weight_arg is not None:
+                    mw = float(min_weight_arg)
+                    candidate_edges = [e for e in candidate_edges if e["weight"] >= mw]
+                edges = [e for e in candidate_edges if e["source"] in valid_ids and e["target"] in valid_ids]
+                reused_source = src_rec["artifact_id"]
+                node_rows_all = nodes
+                nodes_truncated = False
+            else:
+                node_sql = validate_readonly_sql(str(args.get("node_sql", "")))
+                edge_sql = validate_readonly_sql(str(args.get("edge_sql", "")))
+                max_nodes = int(args.get("max_nodes", 120))
+                if not (2 <= max_nodes <= 300):
+                    raise ValueError("max_nodes must be in [2, 300]")
+                min_weight = float(args.get("min_weight", 1))
+                # Fetch one extra row to detect truncation by max_nodes (generic guard against arbitrary node caps).
+                node_rel = con.execute(f"SELECT * FROM ({node_sql}) AS _n LIMIT {max_nodes + 1}")
+                ncols = [d[0] for d in node_rel.description]
+                node_rows_all = [dict(zip(ncols, r)) for r in node_rel.fetchall()]
+                if not {"node_id", "label", "group"}.issubset(ncols):
+                    raise ValueError("node_sql must yield node_id, label, group")
+                nodes_truncated = len(node_rows_all) > max_nodes
+                node_rows = node_rows_all[:max_nodes]
+                nodes = [{"id": str(r["node_id"]), "label": str(r["label"]), "group": str(r["group"])} for r in node_rows]
+                valid_ids = {n["id"] for n in nodes}
+                edge_rel = con.execute(f"SELECT * FROM ({edge_sql}) AS _e LIMIT 50000")
+                ecols = [d[0] for d in edge_rel.description]
+                edge_rows = [dict(zip(ecols, r)) for r in edge_rel.fetchall()]
+                if not {"source", "target", "weight"}.issubset(ecols):
+                    raise ValueError("edge_sql must yield source, target, weight")
+                candidate_edges = [
+                    {"source": str(r["source"]), "target": str(r["target"]), "weight": float(r["weight"])}
+                    for r in edge_rows
+                    if float(r["weight"]) >= min_weight and str(r["source"]) != str(r["target"])
+                ]
+                edges = [e for e in candidate_edges if e["source"] in valid_ids and e["target"] in valid_ids]
             edges_dropped_by_node_filter = len(candidate_edges) - len(edges)
             hierarchy: list[dict[str, Any]] = []
             hierarchy_dropped = 0
@@ -410,9 +446,29 @@ class ToolRunner:
                 hrows = [dict(zip(hcols, r)) for r in hrel.fetchall()]
                 if not {"node_id", "parent", "level"}.issubset(hcols):
                     raise ValueError("hierarchy_sql must yield node_id, parent, level")
-                kept_h = [{"node_id": str(r["node_id"]), "parent": str(r["parent"]), "level": int(r["level"])} for r in hrows if str(r["node_id"]) in valid_ids]
-                hierarchy_dropped = len(hrows) - len(kept_h)
-                hierarchy = kept_h
+                by_id = {
+                    str(r["node_id"]): {"node_id": str(r["node_id"]), "parent": str(r["parent"]), "level": int(r["level"])}
+                    for r in hrows
+                }
+                # Keep the leaf rows plus every referenced ancestor (root/group rows) so the hierarchy is a closed tree.
+                keep_ids = set(valid_ids)
+                changed = True
+                while changed:
+                    changed = False
+                    for nid in list(keep_ids):
+                        row = by_id.get(nid)
+                        if row is not None and row["parent"] and row["parent"] not in keep_ids:
+                            keep_ids.add(row["parent"])
+                            changed = True
+                hierarchy = [row for row in by_id.values() if row["node_id"] in keep_ids]
+                hierarchy_dropped = len(hrows) - len(hierarchy)
+            elif hierarchy_mode == "group":
+                groups = list(dict.fromkeys(n["group"] for n in nodes))
+                hierarchy = (
+                    [{"node_id": "root", "parent": "", "level": 0}]
+                    + [{"node_id": f"group:{g}", "parent": "root", "level": 1} for g in groups]
+                    + [{"node_id": n["id"], "parent": f"group:{n['group']}", "level": 2} for n in nodes]
+                )
             graph_stats = {
                 "node_rows_returned": len(node_rows_all),
                 "max_nodes": max_nodes,
@@ -422,9 +478,20 @@ class ToolRunner:
                 "edges_kept": len(edges),
                 "edges_dropped_by_node_filter": edges_dropped_by_node_filter,
                 "hierarchy_rows_dropped": hierarchy_dropped,
+                "reused_source_graph_artifact_id": reused_source,
+                "hierarchy_mode": hierarchy_mode,
             }
             graph = {"node_count": len(nodes), "edge_count": len(edges), "nodes": nodes, "edges": edges, "hierarchy": hierarchy}
-            rec = self._save(kind="graph_data", rel=f"{run_id}/graph_{rec_nonce(nodes, edges)}.json", obj=graph, producer=actor, metadata={"node_count": len(nodes), "edge_count": len(edges), "hierarchy_edges": len(hierarchy), "graph_stats": graph_stats})
+            rec = self._save(
+                kind="graph_data", rel=f"{run_id}/graph_{rec_nonce(nodes, edges)}.json", obj=graph, producer=actor,
+                metadata={
+                    "node_count": len(nodes), "edge_count": len(edges), "hierarchy_edges": len(hierarchy),
+                    "graph_stats": graph_stats,
+                    "reused_source_graph_artifact_id": reused_source,
+                    "hierarchy_mode": hierarchy_mode,
+                },
+                parent_ids=[reused_source] if reused_source else [],
+            )
             return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"graph: {len(nodes)} nodes, {len(edges)} edges, {len(hierarchy)} hierarchy links", data={**graph, "graph_stats": graph_stats})
 
         if tool == "viz.publish":

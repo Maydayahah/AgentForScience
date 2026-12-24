@@ -178,6 +178,20 @@ class Harness:
                         f"or raise max_nodes (<=300) when the node list is bounded; then rebuild the graph."
                     ),
                 )
+            hierarchy_rows = result.data.get("hierarchy") or []
+            if hierarchy_rows:
+                h_ids = {str(h.get("node_id")) for h in hierarchy_rows}
+                n_ids = {str(n.get("id")) for n in (result.data.get("nodes") or [])}
+                dangling = [h for h in hierarchy_rows if h.get("parent") and str(h.get("parent")) not in h_ids and str(h.get("parent")) not in n_ids]
+                if dangling:
+                    return ToolResult(
+                        status="FAIL", tool=result.tool, error_code="HIERARCHY_DANGLING_PARENT",
+                        error_message=(
+                            f"hierarchy has {len(dangling)} row(s) whose parent is neither a hierarchy row nor a node "
+                            f"(e.g. {dangling[0]}); include the ancestor rows (root/group) in hierarchy_sql, or use "
+                            f"hierarchy_mode='group' to derive root -> group -> node from node.group."
+                        ),
+                    )
         elif step.capability == Capability.VIZ_PUBLISH:
             if not result.artifact_id or not self.store.verify(result.artifact_id):
                 return ToolResult(status="FAIL", tool=result.tool, error_code="BAD_VIZ_ARTIFACT", error_message="visualization artifact missing or hash mismatch")
@@ -185,6 +199,28 @@ class Harness:
             text = path.read_text(encoding="utf-8")
             if "sciflow-visual" not in text or "Content-Security-Policy" not in text:
                 return ToolResult(status="FAIL", tool=result.tool, error_code="BAD_VIZ_CONTRACT", error_message="visualization lacks root or CSP")
+            if self.settings.browser_render_check:
+                from core.tools.render_check import check_html_render, render_failure
+
+                probe = check_html_render(path)
+                failure = render_failure(probe)
+                self.logger.emit(
+                    run_id=run_id, stage_id="P02", event_type="viz.render_checked",
+                    actor="harness", action="viz.publish", status="FAIL" if failure else "PASS",
+                    error_code=failure[0] if failure else None,
+                    error_message=(failure[1][:400] if failure else ""),
+                    metadata={
+                        "artifact_id": result.artifact_id,
+                        "probe_available": bool(probe.get("available")),
+                        "probe_reason": probe.get("reason"),
+                        "errors": probe.get("errors"),
+                        "svg_count": probe.get("svg_count"),
+                        "mark_count": probe.get("mark_count"),
+                        "body_text_len": probe.get("body_text_len"),
+                    },
+                )
+                if failure:
+                    return ToolResult(status="FAIL", tool=result.tool, error_code=failure[0], error_message=failure[1])
         return result
 
     def run(self, request: TaskRequest, stage_id: str = "P02", run_id: str | None = None) -> RunState:
@@ -271,6 +307,7 @@ class Harness:
                     "dataset_notes": dataset_notes,
                     "schema": compact_schema,
                     "artifacts": self._artifact_context(state.artifact_ids),
+                    "prior_artifacts": self._artifact_context(request.prior_artifact_ids) if request.prior_artifact_ids else [],
                     "user_request": request.request,
                     "step_instructions": step.instructions,
                     "validation": step.validation,
@@ -383,6 +420,7 @@ class Harness:
                         context={
                             "user_request": request.request, "plan": state.plan.model_dump(),
                             "criteria": deterministic_criteria, "artifacts": self._artifact_context(state.artifact_ids),
+                            "prior_artifacts": self._artifact_context(request.prior_artifact_ids) if request.prior_artifact_ids else [],
                             "dataset_notes": dataset_notes, "schema": compact_schema,
                             "failed_steps": state.failed_steps, "blocked_steps": state.blocked_steps,
                         },

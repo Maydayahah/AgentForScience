@@ -18,7 +18,7 @@ from core.harness.state import Plan, validate_plan
 from core.observability.artifacts import ArtifactStore
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "planner-v3"
+PROMPT_TEMPLATE_VERSION = "planner-v4"
 
 
 class PlannerAgent:
@@ -52,7 +52,11 @@ class PlannerAgent:
             "\"validation\": string}], \"constraints\": object, \"budget\": object, "
             "\"planner_rationale\": string}.\n"
             "Use 2-6 steps. Every step must be executable with the declared tool catalog. "
-            "If the user asks to modify a previous result, reference prior artifacts in instructions.\n"
+            "If the user asks to modify a previous result, reference prior artifacts in instructions. "
+            "When the user asks to reorganize or restyle the same network/data already shown in a prior artifact, plan a "
+            "step that reuses the prior graph_data artifact via graph.build source_graph_artifact_id (with "
+            "hierarchy_mode='group' if a hierarchy is needed) instead of recomputing a different graph; state the prior "
+            "graph artifact id in the step instructions.\n"
             "TOOL CATALOG:\n" + json.dumps(catalog, ensure_ascii=False)
             + "\nDATASET SCHEMA (" + dataset_scope + "):\n" + json.dumps(schema_summary, ensure_ascii=False)[:8000]
             + ("\nPRIOR CONTEXT:\n" + json.dumps(prior_context, ensure_ascii=False)[:4000] if prior_context else "")

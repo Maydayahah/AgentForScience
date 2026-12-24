@@ -389,3 +389,231 @@ def test_graph_node_truncation_dropping_edges_is_rejected(tmp_path):
     assert res2.status == "PASS"
     assert res2.data["edge_count"] >= 4
     assert harness._validate_result(step, res2, "r-trunc2").status == "PASS"
+
+
+def test_graph_reuse_source_preserves_nodes_edges_and_builds_group_hierarchy(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.GRAPH_BUILD, instructions="build network")
+    node_sql = "SELECT * FROM (VALUES ('a','A','G1'),('b','B','G1'),('c','C','G2')) AS t(node_id,label,\"group\")"
+    edge_sql = "SELECT * FROM (VALUES ('a','b',3.0),('b','c',2.0)) AS t(source,target,weight)"
+    first = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": node_sql, "edge_sql": edge_sql, "max_nodes": 10},
+        run_id="r-g1", stage_id="P02", actor="tester",
+    )
+    assert first.status == "PASS"
+    src_id = first.artifact_id
+
+    second = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "source_graph_artifact_id": src_id, "hierarchy_mode": "group"},
+        run_id="r-g2", stage_id="P02", actor="tester",
+    )
+    assert second.status == "PASS"
+    assert [n["id"] for n in second.data["nodes"]] == ["a", "b", "c"]
+    assert second.data["edges"] == first.data["edges"]
+    h = second.data["hierarchy"]
+    hids = {r["node_id"] for r in h}
+    assert {"root", "group:G1", "group:G2", "a", "b", "c"} == hids
+    assert all((not r["parent"]) or r["parent"] in hids for r in h)
+    assert second.data["graph_stats"]["reused_source_graph_artifact_id"] == src_id
+    assert harness._validate_result(step, second, "r-g2").status == "PASS"
+    rec, _ = store.get(second.artifact_id)
+    assert rec["parent_artifact_ids"] == [src_id]
+
+    too_small = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "source_graph_artifact_id": src_id, "max_nodes": 2},
+        run_id="r-g3", stage_id="P02", actor="tester",
+    )
+    assert too_small.status == "FAIL" and "SOURCE_GRAPH_TRUNCATION" in too_small.error_message
+
+
+def test_hierarchy_sql_keeps_ancestors_and_dangling_parents_are_rejected(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.GRAPH_BUILD, instructions="build hierarchy")
+    node_sql = "SELECT * FROM (VALUES ('a','A','G1'),('b','B','G1')) AS t(node_id,label,\"group\")"
+    edge_sql = "SELECT * FROM (VALUES ('a','b',1.0)) AS t(source,target,weight)"
+    hierarchy_sql = (
+        "SELECT * FROM (VALUES ('root','',0),('field:G1','root',1),('a','field:G1',2),('b','field:G1',2)) "
+        "AS t(node_id,parent,level)"
+    )
+    res = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": node_sql, "edge_sql": edge_sql, "hierarchy_sql": hierarchy_sql, "max_nodes": 10},
+        run_id="r-h1", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS"
+    hids = {r["node_id"] for r in res.data["hierarchy"]}
+    assert {"root", "field:G1", "a", "b"} == hids
+    assert res.data["graph_stats"]["hierarchy_rows_dropped"] == 0
+    assert harness._validate_result(step, res, "r-h1").status == "PASS"
+
+    dangling = res.model_copy(deep=True)
+    dangling.data["hierarchy"] = [{"node_id": "a", "parent": "field:G1", "level": 2}]
+    checked = harness._validate_result(step, dangling, "r-h2")
+    assert checked.status == "FAIL" and checked.error_code == "HIERARCHY_DANGLING_PARENT"
+
+
+def test_graph_reuse_source_preserves_nodes_edges_and_builds_group_hierarchy(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.GRAPH_BUILD, instructions="build network")
+    node_sql = "SELECT * FROM (VALUES ('a','A','G1'),('b','B','G1'),('c','C','G2')) AS t(node_id,label,\"group\")"
+    edge_sql = "SELECT * FROM (VALUES ('a','b',3.0),('b','c',2.0)) AS t(source,target,weight)"
+    first = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": node_sql, "edge_sql": edge_sql, "max_nodes": 10},
+        run_id="r-g1", stage_id="P02", actor="tester",
+    )
+    assert first.status == "PASS"
+    src_id = first.artifact_id
+
+    second = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "source_graph_artifact_id": src_id, "hierarchy_mode": "group"},
+        run_id="r-g2", stage_id="P02", actor="tester",
+    )
+    assert second.status == "PASS"
+    assert [n["id"] for n in second.data["nodes"]] == ["a", "b", "c"]
+    assert second.data["edges"] == first.data["edges"]
+    h = second.data["hierarchy"]
+    hids = {r["node_id"] for r in h}
+    assert {"root", "group:G1", "group:G2", "a", "b", "c"} == hids
+    assert all((not r["parent"]) or r["parent"] in hids for r in h)
+    assert second.data["graph_stats"]["reused_source_graph_artifact_id"] == src_id
+    assert harness._validate_result(step, second, "r-g2").status == "PASS"
+    rec, _ = store.get(second.artifact_id)
+    assert rec["parent_artifact_ids"] == [src_id]
+
+    too_small = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "source_graph_artifact_id": src_id, "max_nodes": 2},
+        run_id="r-g3", stage_id="P02", actor="tester",
+    )
+    assert too_small.status == "FAIL" and "SOURCE_GRAPH_TRUNCATION" in too_small.error_message
+
+
+def test_hierarchy_sql_keeps_ancestors_and_dangling_parents_are_rejected(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.GRAPH_BUILD, instructions="build hierarchy")
+    node_sql = "SELECT * FROM (VALUES ('a','A','G1'),('b','B','G1')) AS t(node_id,label,\"group\")"
+    edge_sql = "SELECT * FROM (VALUES ('a','b',1.0)) AS t(source,target,weight)"
+    hierarchy_sql = (
+        "SELECT * FROM (VALUES ('root','',0),('field:G1','root',1),('a','field:G1',2),('b','field:G1',2)) "
+        "AS t(node_id,parent,level)"
+    )
+    res = runner.execute(
+        tool="graph.build",
+        args={"dataset_scope": "ecnu", "node_sql": node_sql, "edge_sql": edge_sql, "hierarchy_sql": hierarchy_sql, "max_nodes": 10},
+        run_id="r-h1", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS"
+    hids = {r["node_id"] for r in res.data["hierarchy"]}
+    assert {"root", "field:G1", "a", "b"} == hids
+    assert res.data["graph_stats"]["hierarchy_rows_dropped"] == 0
+    assert harness._validate_result(step, res, "r-h1").status == "PASS"
+
+    dangling = res.model_copy(deep=True)
+    dangling.data["hierarchy"] = [{"node_id": "a", "parent": "field:G1", "level": 2}]
+    checked = harness._validate_result(step, dangling, "r-h2")
+    assert checked.status == "FAIL" and checked.error_code == "HIERARCHY_DANGLING_PARENT"
+
+
+def test_browser_render_check_rejects_js_error_and_accepts_drawn_chart(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.VIZ_PUBLISH, instructions="chart")
+
+    broken = (
+        "<div id='sciflow-visual'><h2>Broken chart with long enough body text for the empty-render rule</h2>"
+        "<svg id='c'></svg></div><script>function draw(){return null;} draw().x=1;</script>"
+    )
+    bad = runner.execute(
+        tool="viz.publish",
+        args={"title": "broken", "engine": "html_standalone", "content": broken, "libs": ["d3@7.9.0"]},
+        run_id="r-bad", stage_id="P02", actor="tester",
+    )
+    assert bad.status == "PASS"
+    checked = harness._validate_result(step, bad, "r-bad")
+    assert checked.status == "FAIL" and checked.error_code == "VIZ_RUNTIME_ERROR"
+    assert "TypeError" in checked.error_message and "d3.hierarchy" in checked.error_message
+
+    good_html = (
+        "<div id='sciflow-visual'><h2>Drawn chart</h2><svg id='c' width='200' height='100'></svg></div>"
+        "<script>var s=document.createElementNS('http://www.w3.org/2000/svg','circle');"
+        "s.setAttribute('r','10');s.setAttribute('cx','20');s.setAttribute('cy','20');"
+        "document.getElementById('c').appendChild(s);</script>"
+    )
+    good = runner.execute(
+        tool="viz.publish",
+        args={"title": "good", "engine": "html_standalone", "content": good_html, "libs": ["d3@7.9.0"]},
+        run_id="r-good", stage_id="P02", actor="tester",
+    )
+    assert good.status == "PASS"
+    checked_good = harness._validate_result(step, good, "r-good")
+    assert checked_good.status == "PASS"
+    events = harness.logger.read_events()
+    checked_events = [e for e in events if e["event_type"] == "viz.render_checked"]
+    assert len(checked_events) >= 2
+    assert any(e["status"] == "FAIL" and e["error_code"] == "VIZ_RUNTIME_ERROR" for e in checked_events)
+
+
+def test_browser_render_check_rejects_js_error_and_accepts_drawn_chart(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    harness = Harness(settings=s, provider=MockProvider([]))
+    step = PlanStep(step_id="s1", capability=Capability.VIZ_PUBLISH, instructions="chart")
+
+    broken = (
+        "<div id='sciflow-visual'><h2>Broken chart with long enough body text for the empty-render rule</h2>"
+        "<svg id='c'></svg></div><script>function draw(){return null;} draw().x=1;</script>"
+    )
+    bad = runner.execute(
+        tool="viz.publish",
+        args={"title": "broken", "engine": "html_standalone", "content": broken, "libs": ["d3@7.9.0"]},
+        run_id="r-bad", stage_id="P02", actor="tester",
+    )
+    assert bad.status == "PASS"
+    checked = harness._validate_result(step, bad, "r-bad")
+    assert checked.status == "FAIL" and checked.error_code == "VIZ_RUNTIME_ERROR"
+    assert "TypeError" in checked.error_message and "d3.hierarchy" in checked.error_message
+
+    good_html = (
+        "<div id='sciflow-visual'><h2>Drawn chart</h2><svg id='c' width='200' height='100'></svg></div>"
+        "<script>var s=document.createElementNS('http://www.w3.org/2000/svg','circle');"
+        "s.setAttribute('r','10');s.setAttribute('cx','20');s.setAttribute('cy','20');"
+        "document.getElementById('c').appendChild(s);</script>"
+    )
+    good = runner.execute(
+        tool="viz.publish",
+        args={"title": "good", "engine": "html_standalone", "content": good_html, "libs": ["d3@7.9.0"]},
+        run_id="r-good", stage_id="P02", actor="tester",
+    )
+    assert good.status == "PASS"
+    checked_good = harness._validate_result(step, good, "r-good")
+    assert checked_good.status == "PASS"
+    events = harness.logger.read_events()
+    checked_events = [e for e in events if e["event_type"] == "viz.render_checked"]
+    assert len(checked_events) >= 2
+    assert any(e["status"] == "FAIL" and e["error_code"] == "VIZ_RUNTIME_ERROR" for e in checked_events)

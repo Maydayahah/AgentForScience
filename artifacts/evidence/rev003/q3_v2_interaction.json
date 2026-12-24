@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "Radial Hierarchical Edge Bundling — ECNU co-authorship (stratified sample)\n  Reset\nNetwork derived from the stratified sample of ECNU-affiliated works (at most 120 works per publication year, 2015–2022, first 120 in publication_date:desc order). Node degree, edge weights (shared sampled works) and f",
+    "body_text_len" : 58948,
+    "dim_or_active_count" : 0,
+    "mark_count" : 0,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      1
+    ],
+    "tip_opacity_before" : [
+      1
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 58948,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 0,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 0,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : false,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:input#search",
+    "dispatch:mousemove:input#search",
+    "dispatch:mouseenter:input#search",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/80da4fb8-452a-4563-97ac-5d0953066501\/viz_f5c3af1a61ba.html",
+  "interaction_pass" : false,
+  "run_id" : "80da4fb8-452a-4563-97ac-5d0953066501",
+  "screenshot_bytes" : 148519,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q3_v2_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/80da4fb8-452a-4563-97ac-5d0953066501\/viz_f5c3af1a61ba.html",
+  "verified_at_utc" : "2026-12-24T15:57:56Z"
+}

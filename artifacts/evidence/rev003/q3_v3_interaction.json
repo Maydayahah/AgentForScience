@@ -1,0 +1,48 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "ECNU Co-authorship Network — Hierarchical Edge Bundling\nHierarchy: root → primary_field → author  ·  radial d3.cluster layout  ·  edges bundled through least common ancestors (curveBundle β=0.85)\nReset\nHover a node for details · click to highlight its bundled neighbours\nRuijuan Qi\nField: Materials s",
+    "body_text_len" : 60062,
+    "dim_or_active_count" : 0,
+    "mark_count" : 599,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+      0
+    ],
+    "tip_opacity_before" : [
+      0
+    ],
+    "tooltip_visible_text" : "Ruijuan QiField: Materials scienceDegree: 22Top co-authors: Rong Tan Huang (6), Chun‐Gang Duan (4), Hechun Lin (3), Xiaodong Tang (3), Hui Peng (3)"
+  },
+  "before" : {
+    "body_text_len" : 59915,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 2,
+    "mark_count" : 599,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 1,
+    "title" : "",
+    "tooltip_candidates" : 1
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : true,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+    "dispatch:mouseover:circle.node",
+    "dispatch:mousemove:circle.node",
+    "dispatch:mouseenter:circle.node",
+    "dispatch:click:input",
+    "dispatch:change:input",
+    "dispatch:input:input"
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/3b669759-289d-4885-b208-41ef38b16121\/viz_70c82dd1c169.html",
+  "interaction_pass" : true,
+  "run_id" : "3b669759-289d-4885-b208-41ef38b16121",
+  "screenshot_bytes" : 348307,
+  "screenshot_path" : "artifacts\/evidence\/rev003\/q3_v3_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/3b669759-289d-4885-b208-41ef38b16121\/viz_70c82dd1c169.html",
+  "verified_at_utc" : "2026-12-24T16:05:43Z"
+}

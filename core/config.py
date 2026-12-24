@@ -37,6 +37,7 @@ class Settings:
     execution_timeout_s: int
     max_retries: int = 2
     llm_reasoning_effort: str = ""
+    browser_render_check: bool = True
 
     @property
     def llm_configured(self) -> bool:
@@ -58,6 +59,7 @@ class Settings:
             "arbitrary_code_execution_enabled": self.arbitrary_code_execution_enabled,
             "execution_timeout_s": self.execution_timeout_s,
             "max_retries": self.max_retries,
+            "browser_render_check": self.browser_render_check,
             "runtime_root": str(self.runtime_root),
             "data_root": str(self.data_root),
         }
@@ -82,4 +84,5 @@ def load_settings() -> Settings:
         sandbox_mode=os.environ.get("SCIFLOW_SANDBOX_MODE", "fail_closed").strip(),
         execution_timeout_s=int(os.environ.get("SCIFLOW_EXECUTION_TIMEOUT_S", "20")),
         max_retries=int(os.environ.get("SCIFLOW_MAX_RETRIES", "2")),
+        browser_render_check=os.environ.get("SCIFLOW_BROWSER_RENDER_CHECK", "1").strip().lower() not in {"0", "false", "no", "off"},
     )

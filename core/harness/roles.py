@@ -11,7 +11,7 @@ from typing import Any
 from core.agent.provider import LLMMessage, LLMProvider, LLMUnavailableError, parse_json_object
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "roles-v2"
+PROMPT_TEMPLATE_VERSION = "roles-v4"
 
 ROLE_INSTRUCTIONS: dict[str, str] = {
     "data_agent": (
@@ -31,7 +31,12 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "For graph.build, provide node_sql(node_id,label,group), edge_sql(source,target,weight), "
         "and optional hierarchy_sql(node_id,parent,level). "
         "Respect dataset_notes: use sample tables only for within-sample analyses (networks, field composition) "
-        "and complete/totals tables for population-level statistics; never relabel sample counts as totals."
+        "and complete/totals tables for population-level statistics; never relabel sample counts as totals. "
+        "When a step reorganizes or restyles an existing graph without changing its data (the same network/nodes/edges), "
+        "call graph.build with source_graph_artifact_id set to that graph_data artifact id (found in artifact metadata, "
+        "e.g. validated_graph_artifact_id) and omit node_sql/edge_sql, so nodes and edges are preserved exactly; add "
+        "hierarchy_mode='group' to derive a root -> group -> node hierarchy from node.group. Do not recompute a "
+        "different graph when the request refers to the same network."
     ),
     "visualization_agent": (
         "You are the Visualization Agent. Choose an appropriate algorithmic representation for the "
@@ -51,6 +56,16 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "Select layout algorithms from the catalog or implement them in self-contained JS; "
         "for hierarchical edge bundling use a real hierarchy and bundled cubic/B-spline paths, "
         "not plain curved links. "
+        "d3 runtime rules: d3.cluster(), d3.tree(), d3.pack(), d3.partition() and d3.treemap() require a "
+        "d3.hierarchy node, not a plain nested object - always call layout(d3.hierarchy(rootObj, function(d){return d.children;})) "
+        "or a d3.stratify() result; passing a plain object throws a TypeError at runtime and leaves the chart empty. "
+        "Ensure every helper, variable and DOM id referenced in the script exists and the script executes without "
+        "exceptions before declaring the visualization done. "
+        "d3 runtime rules: d3.cluster(), d3.tree(), d3.pack(), d3.partition() and d3.treemap() require a "
+        "d3.hierarchy node, not a plain nested object - always call layout(d3.hierarchy(rootObj, function(d){return d.children;})) "
+        "or a d3.stratify() result; passing a plain object throws a TypeError at runtime and leaves the chart empty. "
+        "Ensure every helper, variable and DOM id referenced in the script exists and the script executes without "
+        "exceptions before declaring the visualization done. "
         "Layout: the artifact is shown inside a resizable pane, not a full browser page. Set "
         "html,body{margin:0;height:100%;overflow:hidden}, make the #sciflow-visual root fill the "
         "viewport (width:100%;height:100%;display:flex;flex-direction:column), measure the chart "
@@ -65,8 +80,13 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "\"revision_instructions\": string, \"uncertainty\": string}. "
         "Do not claim semantic success when data or artifacts are missing. Use dataset_notes and schema notes: "
         "if a result or chart presents counts from a table documented as a sample (complete=false) as if they were "
-        "population totals, return decision 'revise' and explain. Also state uncertainty honestly when artifacts are "
-        "too large to inspect fully."
+        "population totals, return decision 'revise' and explain. When the request refers to prior results "
+        "(prior_artifacts present), check that the new artifacts actually reuse the referenced data: compare graph "
+        "node_count/edge_count and query row counts with the prior artifacts (source_graph_artifact_id / "
+        "reused_source_graph_artifact_id). For artifacts too large to read in full, rely on validated manifest "
+        "metadata (embedded_nodes, embedded_edges, validated_graph_artifact_id, reused_source_graph_artifact_id, "
+        "required_interactions) and tool validation results; return 'revise' only for a concrete mismatch or missing "
+        "requirement, and always give actionable revision_instructions when decision is 'revise'."
     ),
     "reporter_agent": (
         "You are the Reporter Agent. Write a concise, evidence-grounded summary of the actual "
