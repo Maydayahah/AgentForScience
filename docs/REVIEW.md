@@ -14,6 +14,7 @@
 
 | ID | Gate | User instruction | Correction commit | Retest evidence | State |
 |---|---|---|---|---|---|
+| REV-UX | R4 (post-review UX refactor) | Rebuild the test panel into a Conversational Visual Analytics Workspace: two-column layout, chat stream, unified composer, persisted visualization history, click-to-restore saved artifacts (no LLM call), explicit Continue-from-result lineage, collapsible Evidence/Trace per Run ID, real-browser acceptance A–F | `b3ea50611a13c59e119ba2a1019f3cd4c08050c7` (+ docs commit) | `docs/UX_WORKSPACE_REFACTOR.md`; `artifacts/evidence/ux/acceptance_evidence.json`; screenshots `A_*`–`F_*`, `T1..T4`; session `b8a302ca-9485-4b60-a67e-1b018573cf66`; `pytest tests` 25 passed | HUMAN_REVIEW_PENDING |
 | REV-S2 | R4 (post-review correction) | Diagnose repeated `BinderException` in `s2_crossfield_query`, audit `graph.build` / `viz.publish` continuing after prerequisite failure, add generic failure-aware revision + dependency blocking + viz data integrity, rerun same request | `4a4fa1da0dcac97189532211bcb7a65ccf55de21` (+ docs commit) | `docs/REV_S2_CROSSFIELD_AUDIT.md`; `artifacts/evidence/rev_s2_crossfield_failure_audit.json`; `rev_s2_rerun_audit.json` (rerun #1 FAIL); `rev_s2_rerun_v2_audit.json` (rerun #2 PASS, run `b94c97fe-5a8d-4798-9ea9-df31d019d49b`); `pytest tests` 21 passed | HUMAN_REVIEW_PENDING |
 
 ### REV-S2 summary (agent review only — human state unchanged)
@@ -22,6 +23,17 @@
 - Generic fixes: non-overwriting artifact store, full SQL/LLM-response audit trail, schema-hint + duplicate-SQL skip, dependency blocking with explicit partial report, `__SCIFLOW_DATA__` injection + exact graph/HTML validation (`VIZ_DATA_MISMATCH`).
 - Honest result: rerun #1 `af72d0f3…` harness PASS but independent viz audit **FAIL** (same-field Physics edge fabricated); rerun #2 `b94c97fe…` **PASS** (1,532-row s2 query, 58 nodes/52 edges all cross-field, viz exact 58/52, 7/7 artifact hashes).
 - Residual gaps: `graph.build` still does not consume the s2 `query_result` artifact (scheduling-level dependency only); subgraph is weight-filtered (52 of 1,492 edges); old SQL texts unrecoverable; `BLOCKER-SANDBOX` unchanged. Human gates R0–R4 remain `HUMAN_REVIEW_PENDING`.
+
+### REV-UX summary (agent review only — human state unchanged)
+
+- Deliverable: `docs/UX_WORKSPACE_REFACTOR.md`; code `b3ea506`.
+- A: real session `b8a302ca…` generated three visualizations in one chat (bar `f6dcde8d`, force network `a960fecf`, HEB `abe10d59`) and each was reopened from its chat card; screenshots `A_run1..3.png`, `A_chat_1..3.png`.
+- B: history click restored `/artifacts/f6dcde8d…?view=fit` with `llm.call_started` 134→134 and `run.submitted` 18→18.
+- C: page refresh and backend restart restored runs, gallery, selected artifact and verified hashes.
+- D: explicit `Continue from this result` → follow-up `4ade0008…` PASS; `parent_run_id=2c372e07…`, `prior_artifact_ids=[a960fecf…]`, `request`/`plan` parent links and replay chain `0fdd9d8a → 83c39aa1` verified.
+- E: genuine failure `e7adda3e…` (PARTIAL, no viz, `s3` failed / `s4` blocked); 19 saved visualizations preserved; UI reports failure explicitly and hides Continue/Open for that run.
+- F: interaction verification `pass` for all three chart types; no horizontal overflow at 1440/1280/960; `pytest tests` 25 passed (API + security suite included).
+- Honest limits: run 1 PARTIAL = evaluator `revise` (uncertainty), run 5 was an honest proxy PASS, run 6 still records `MISSING_ROWS` (new `CAPABILITY_TOOL_MISMATCH` added afterwards); fit shim scales very tall charts small; follow-up data-parent attribution (`83c39aa1`) vs current-run query (`805e696c`) not auto-verified; `BLOCKER-SANDBOX` unchanged.
 
 ## P00 baseline review (non-gate)
 

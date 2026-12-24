@@ -194,6 +194,22 @@
 - Verification: `.venv/bin/python -m pytest tests` → `21 passed`; `scripts/audit_run_integrity.py` independent DB/HTML verification.
 - Known limitations: `graph.build` still runs its own SQL (no input-artifact lineage from s2 `query_result`); subgraph is weight-filtered (52/1,492 edges); old run SQL texts unrecoverable (hashes only); `BLOCKER-SANDBOX` unchanged; R0–R4 `HUMAN_REVIEW_PENDING`.
 
+## P15 — Conversational Visual Analytics Workspace (frontend UX refactor) — PASS
+
+- Started (UTC): `2026-12-24T09:20:00Z`
+- User instruction: rebuild the test panel into a conversational visual analytics workspace — two-column layout, unified composer, visualization history with persisted index, click-to-restore saved artifacts without LLM calls, explicit `Continue from this result`, collapsible Evidence/Trace per Run ID, real-browser acceptance A–F, no hardcoded three-case workflow.
+- Code + evidence commit: `b3ea50611a13c59e119ba2a1019f3cd4c08050c7`.
+- Changes: persisted session index (`runtime/sessions/*.json`) + `GET /sessions/{id}` timeline + `GET /visualizations` gallery; follow-up `request`/`plan` artifacts now record `prior_artifact_ids` as parents; `GET /artifacts/{id}?view=fit` viewer-only fit shim (artifact bytes/hashes untouched); `CAPABILITY_TOOL_MISMATCH` validation; frontend rewritten (`index.html`, `style.css`, `app.js`); generic viewport-filling layout rules added to `visualization_agent`.
+- Real-browser acceptance (WKWebView + DeepSeek `deepseek-flash` + real ECNU subset), session `b8a302ca-9485-4b60-a67e-1b018573cf66`:
+  - A: 3 consecutive visualizations in one chat — bar chart `219aa288` → `f6dcde8d` (PARTIAL/revise, valid chart), force network `2c372e07` → `a960fecf` (PASS, 300 nodes/327 edges), HEB `a028d720` → `abe10d59` (PASS); each opened from its chat card.
+  - B: history click → iframe `f6dcde8d?view=fit`; `llm.call_started` 134→134, `run.submitted` 18→18.
+  - C: refresh and backend restart restore runs, chat, gallery, selected artifact, hashes verified.
+  - D: explicit `Continue from this result` (run `2c372e07`/artifact `a960fecf`) → follow-up `4ade0008` PASS; `parent_run_id=2c372e07…`, `prior_artifact_ids=[a960fecf…]`, `request`/`plan` parents include `a960fecf…`, replay chain `0fdd9d8a → 83c39aa1` hash ok.
+  - E: strict funding request `e7adda3e` PARTIAL, no visualization (`s3` failed, `s4_publish_chart` blocked); 19 saved visualizations retained, header/stage report failure, `Continue`/`Open artifact` hidden.
+  - F: bar/force/HEB `interaction_pass=true` in WebKit; 1440/1280/960 widths no horizontal overflow; `.venv/bin/python -m pytest tests -q` → **25 passed**.
+- Evidence: `docs/UX_WORKSPACE_REFACTOR.md`, `artifacts/evidence/ux/` (25 files: screenshots, interaction JSONs, `acceptance_evidence.json`).
+- Notes/limits: run 1 PARTIAL is evaluator `revise` (uncertainty, artifact not fully inspected), run 5 produced an honest proxy chart (PASS), run 6 is the real failure and still records legacy `MISSING_ROWS` (new `CAPABILITY_TOOL_MISMATCH` added after it); fit shim scales very tall charts small; follow-up visualization declares prior graph as data parent while values come from current-run query (`805e696c`); `BLOCKER-SANDBOX` unchanged; all human gates `HUMAN_REVIEW_PENDING`.
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.
