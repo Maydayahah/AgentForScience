@@ -1,0 +1,371 @@
+{
+  "schema_version": "1.0",
+  "requirement": "REV-001 real LLM verification",
+  "config_redacted": {
+    "llm_configured": true,
+    "llm_base_url": "https://api.deepseek.com/v1",
+    "llm_model": "deepseek-flash",
+    "llm_provider": "deepseek_openai_compatible",
+    "llm_reasoning_effort": "none",
+    "sandbox_mode": "fail_closed",
+    "arbitrary_code_execution_enabled": false,
+    "execution_timeout_s": 20,
+    "max_retries": 3,
+    "runtime_root": "/Users/zhongyibugu/WorkBuddy/2026-12-23-18-13-27/.sciflow/runtime",
+    "data_root": "/Users/zhongyibugu/WorkBuddy/2026-12-23-18-13-27/datasets/raw"
+  },
+  "provider_name": "deepseek_openai_compatible",
+  "provider_is_mock": false,
+  "request": "Using this real dataset, publish an interactive bar chart of the five most frequent level-0 research fields in the sample (count how many distinct works in the sample are assigned each field). Label each bar with its exact count and keep it interactive.",
+  "run_id": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474",
+  "run_status": "PASS",
+  "dynamic_plan": {
+    "goal": "Publish an interactive bar chart of the five most frequent level-0 research fields in the sample, counting distinct sampled works assigned to each field, with exact count labels on each bar.",
+    "steps": [
+      {
+        "step_id": "s1_inspect",
+        "capability": "dataset_inspect",
+        "instructions": "Inspect the schema of the work_concepts table (and confirm the works table join key) to verify column names, types, and the meaning of the 'level' column, so that level-0 concepts can be filtered correctly. Also confirm whether concept_name is unique per concept_id at level 0.",
+        "depends_on": []
+      },
+      {
+        "step_id": "s2_query",
+        "capability": "dataset_query",
+        "instructions": "Run a single read-only SELECT/WITH query against the sample tables: join work_concepts to works on work_id, filter to level = 0 concepts, group by concept_id and concept_name, and compute COUNT(DISTINCT work_id) AS work_count. Order by work_count DESC, then concept_name ASC for deterministic tie-breaking, and LIMIT 5. Return concept_id, concept_name, work_count. Do not use publication_year_totals; this is a within-sample analysis.",
+        "depends_on": [
+          "s1_inspect"
+        ]
+      },
+      {
+        "step_id": "s3_publish",
+        "capability": "viz_publish",
+        "instructions": "Publish an interactive bar chart using engine='html_standalone' with inline SVG + d3@7.9.0 (no network). Embed the 5 rows from s2_query inline as data. Draw vertical bars sorted descending by work_count, with x-axis = concept_name (level-0 field) and y-axis = distinct sampled works. Label each bar with its exact integer count (text label at bar top). Add hover tooltips showing field name and exact count, and click/hover highlighting of the selected bar. Include a title and a subtitle noting this is a within-sample count of distinct sampled works (stratified sample, not ECNU's full output). Pass data_artifact_ids referencing the s2 query result artifact if available.",
+        "depends_on": [
+          "s2_query"
+        ]
+      }
+    ],
+    "plan_version": 1
+  },
+  "llm_calls": [
+    {
+      "role": "planner_agent",
+      "action": "generate_plan",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:19.381328Z",
+      "finished_utc": "2026-12-24T09:59:23.353096Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 2971,
+        "completion_tokens": 904,
+        "total_tokens": 3875,
+        "prompt_tokens_details": {
+          "cached_tokens": 2816
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 2816,
+        "prompt_cache_miss_tokens": 155
+      },
+      "duration_ms": 3932.0,
+      "response_artifact_id": "6dd41308-92b8-4fd6-a9cb-83be14acf4f2",
+      "response_sha256": "9f839c24d257a45b80a444d6674e981d0b8084261923247f419821389ae03bf3"
+    },
+    {
+      "role": "data_agent",
+      "action": "data_agent.act",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:23.370187Z",
+      "finished_utc": "2026-12-24T09:59:24.249937Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 5035,
+        "completion_tokens": 97,
+        "total_tokens": 5132,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 3755
+      },
+      "duration_ms": 850.1,
+      "response_artifact_id": "74d0e86b-fa71-4755-a311-587b301e28a3",
+      "response_sha256": "fa8db6752d57eecb68ad7469f187f760445e595be90d72e4a950af7346a108ef"
+    },
+    {
+      "role": "data_agent",
+      "action": "data_agent.act",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:24.274121Z",
+      "finished_utc": "2026-12-24T09:59:25.914436Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 5448,
+        "completion_tokens": 203,
+        "total_tokens": 5651,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 4168
+      },
+      "duration_ms": 1614.2,
+      "response_artifact_id": "f090310c-937f-4d64-a2ba-817d7e6aeb16",
+      "response_sha256": "67e6e1f19197ce47a243b744a5dbe03176faf9b41fccb28fd0108bbebb46fd09"
+    },
+    {
+      "role": "visualization_agent",
+      "action": "visualization_agent.act",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:25.944878Z",
+      "finished_utc": "2026-12-24T09:59:32.745841Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 6111,
+        "completion_tokens": 2792,
+        "total_tokens": 8903,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 4575
+      },
+      "duration_ms": 6769.0,
+      "response_artifact_id": "449ef846-9446-43cc-adb8-c293f3fc691a",
+      "response_sha256": "93b09720eb7b3e621ccc292e3928dfdf68ccdcbf41efc914980e9f04b7922939"
+    },
+    {
+      "role": "evaluator_agent",
+      "action": "evaluator_agent.act",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:32.776029Z",
+      "finished_utc": "2026-12-24T09:59:34.157189Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 4100,
+        "completion_tokens": 235,
+        "total_tokens": 4335,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 3972
+      },
+      "duration_ms": 1354.6,
+      "response_artifact_id": "463f1f2f-4c64-413e-9843-99d7f5bf5e9b",
+      "response_sha256": "1606bbd433b175250ff7fc18816142edbab622ad25789c3a707186cd81b438d6"
+    },
+    {
+      "role": "reporter_agent",
+      "action": "reporter_agent.act",
+      "attempt": 1,
+      "started_utc": "2026-12-24T09:59:34.166349Z",
+      "finished_utc": "2026-12-24T09:59:36.787127Z",
+      "status": "PASS",
+      "provider": "deepseek_openai_compatible",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 2176,
+        "completion_tokens": 567,
+        "total_tokens": 2743,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 2176
+      },
+      "duration_ms": 2574.3,
+      "response_artifact_id": "67a6baa7-f4f0-43e5-99f0-7a73c8a8fd3f",
+      "response_sha256": "fcee8905e6086c07c3d25a0d34d14190bfbc9152b09712f6f8e0648156a49087"
+    }
+  ],
+  "roles_called": [
+    "data_agent",
+    "evaluator_agent",
+    "planner_agent",
+    "reporter_agent",
+    "visualization_agent"
+  ],
+  "independent_role_calls": true,
+  "tool_calls": [
+    {
+      "action": "dataset.inspect_schema",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "args_preview": {
+        "dataset_scope": "ecnu"
+      },
+      "output_artifact_ids": [
+        "ec4cbc6e-d6da-4ec1-9eda-c6470a4f1dca"
+      ]
+    },
+    {
+      "action": "dataset.inspect_schema",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "args_preview": {
+        "dataset_scope": "ecnu",
+        "table": "work_concepts"
+      },
+      "output_artifact_ids": [
+        "d6831e1f-6c1a-4daf-a43d-21ff4039883d"
+      ]
+    },
+    {
+      "action": "dataset.query_sql",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "args_preview": {
+        "dataset_scope": "ecnu",
+        "sql": "SELECT wc.concept_id, wc.concept_name, COUNT(DISTINCT w.work_id) AS work_count FROM work_concepts wc JOIN works w ON w.work_id = wc.work_id WHERE wc.level = 0 GROUP BY wc.concept_id, wc.concept_name ORDER BY work_count DESC, wc.concept_name ASC LIMIT 5"
+      },
+      "output_artifact_ids": [
+        "c1e8fb2b-3f6d-4f01-8be0-3f3a23706b1a"
+      ]
+    },
+    {
+      "action": "viz.publish",
+      "status": "PASS",
+      "attempt": 1,
+      "error_code": null,
+      "args_preview": {
+        "title": "Top 5 Level-0 Research Fields in the ECNU Sample (Distinct Sampled Works)",
+        "engine": "html_standalone",
+        "data_artifact_ids": [
+          "c1e8fb2b-3f6d-4f01-8be0-3f3a23706b1a"
+        ],
+        "libs": [
+          "d3@7.9.0"
+        ],
+        "required_interactions": [
+          "hover tooltip",
+          "click/hover highlight of selected bar"
+        ],
+        "content_chars": 7068,
+        "content_sha256": "fea1167c1a67a045818103ec267e987f46ba1eae7625a93010cf8db0ddfe73a7"
+      },
+      "output_artifact_ids": [
+        "eef4ded6-320c-47db-b59c-2c485d9eddcb"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "1b61d8fc-5508-495f-a9e4-44540d49c3fd",
+      "kind": "request",
+      "producer": "harness",
+      "sha256": "7bce99bee2aacfc8eca6362b488c056d14d4ac135b532372364b11c1e8d8c686",
+      "size_bytes": 405,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/request.json"
+    },
+    {
+      "artifact_id": "ec4cbc6e-d6da-4ec1-9eda-c6470a4f1dca",
+      "kind": "schema",
+      "producer": "data_agent",
+      "sha256": "447a702b81aa73d28834e71bce3529b1b1ef8ff3205b9dbd0b649edcef053761",
+      "size_bytes": 8820,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/schema_ecnu_763290962b68.json"
+    },
+    {
+      "artifact_id": "64be5af4-e747-43d4-8221-6de443900af0",
+      "kind": "plan",
+      "producer": "planner_agent",
+      "sha256": "63926adef76a64e13f3b0fd6fae59870da3ac5fac0d71631edf22efc07c50266",
+      "size_bytes": 3869,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/plan_v1.json"
+    },
+    {
+      "artifact_id": "d6831e1f-6c1a-4daf-a43d-21ff4039883d",
+      "kind": "schema",
+      "producer": "data_agent",
+      "sha256": "c0fa89c54ec5df922219503563e1ab99ffc59cd3186fe75782af8fd6975355cb",
+      "size_bytes": 661,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/schema_ecnu_b1deab369d2b.json"
+    },
+    {
+      "artifact_id": "c1e8fb2b-3f6d-4f01-8be0-3f3a23706b1a",
+      "kind": "query_result",
+      "producer": "data_agent",
+      "sha256": "90af22176eb9e6a7f7ebfdaad7166dca77066fabb24b1ff63acb690ae2887ea4",
+      "size_bytes": 730,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/query_5a94cfa272f2.json"
+    },
+    {
+      "artifact_id": "eef4ded6-320c-47db-b59c-2c485d9eddcb",
+      "kind": "visualization",
+      "producer": "visualization_agent",
+      "sha256": "c858e68c465f0fbecc2797859d55f8e74e19faf4ce90ff043db2374b70f0efa4",
+      "size_bytes": 287186,
+      "hash_verified": true,
+      "repo_relative_path": "rev001-29b11fdb-52e3-4150-87d5-e77f2c64c474/viz_233220780e32.html"
+    }
+  ],
+  "completed_steps": [
+    "s1_inspect",
+    "s2_query",
+    "s3_publish"
+  ],
+  "failed_steps": [],
+  "blocked_steps": {},
+  "evaluator": {
+    "decision": "pass",
+    "criteria": {
+      "plan_executed": true,
+      "artifacts_produced": true,
+      "no_unrecovered_error": true
+    },
+    "evidence_artifact_ids": [
+      "1b61d8fc-5508-495f-a9e4-44540d49c3fd",
+      "ec4cbc6e-d6da-4ec1-9eda-c6470a4f1dca",
+      "64be5af4-e747-43d4-8221-6de443900af0",
+      "d6831e1f-6c1a-4daf-a43d-21ff4039883d",
+      "c1e8fb2b-3f6d-4f01-8be0-3f3a23706b1a",
+      "eef4ded6-320c-47db-b59c-2c485d9eddcb"
+    ],
+    "revision_instructions": "",
+    "uncertainty": "The visualization artifact is 287 KB and was not fully inspected; its metadata and explanation assert inline d3@7.9.0, exact count labels, hover tooltips, click highlight, and a sample-provenance subtitle, and the query result shows 5 rows with distinct-work counts (343, 313, 308, 284, 222) consistent with the chart description. Counts are correctly framed as within-sample distinct sampled works, not population totals."
+  },
+  "report": "# Summary of Completed Analysis\n\n## Request\nPublish an interactive bar chart of the five most frequent level-0 research fields in the ECNU sample, counting distinct sampled works assigned to each field, with exact count labels and interactivity.\n\n## What Was Done\n- **Schema inspection** of the ECNU database (two schema artifacts), including the `work_concepts` table used for the field counts.\n- **Query executed** against `work_concepts` to count distinct sampled works per level-0 concept, returning the top 5 rows.\n- **Interactive visualization produced** as a standalone HTML file (d3@7.9.0, data embedded inline, no network requests).\n\n## Results (within-sample distinct works)\n| Rank | Level-0 Field | Distinct Sampled Works |\n|---|---|---|\n| 1 | Chemistry | 343 |\n| 2 | Biology | 313 |\n| 3 | Computer science | 308 |\n| 4 | Physics | 284 |\n| 5 | Materials science | 222 |\n\nQuery result: 5 rows, columns `concept_id`, `concept_name`, `work_count`.\n\n## Chart Features (per artifact metadata)\n- Vertical bar chart sorted descending by distinct sampled works.\n- Exact integer count label on each bar.\n- Hover tooltip showing field name and exact count.\n- Click toggles a persistent highlight on the selected bar.\n- Subtitle states the within-sample provenance.\n\n## Sample Size and Scope\n- The underlying data is a **stratified sample**: at most 120 works per publication year (2015–2022), first 120 in `publication_date:desc` order — i.e., a maximum of 960 sampled works by construction.\n- Counts above are **distinct sampled works**, not ECNU's real publication totals. They must not be interpreted as population-level field frequencies or annual output.\n\n## Limitations and Caveats\n- **Sampled, not complete**: field composition reflects only the stratified sample; the complete `publication_year_totals` table was not used here and is not applicable to field-level counts.\n- **Level-0 only**: counts are restricted to level-0 concepts; subfield-level structure is not shown.\n- **Distinct-work counting**: a work assigned multiple level-0 fields is counted once per field, so the five counts are not mutually exclusive and do not sum to the sample size.\n- **Visualization not fully inspected**: the HTML artifact is ~287 KB and was verified via its metadata/explanation and consistency with the query result, not by full line-by-line inspection of the rendered output.\n- **No failed or blocked steps** were reported; the evaluation decision was \"pass\" with all planned steps executed and artifacts produced.",
+  "secret_leaks_found": [],
+  "redaction_ok": true
+}

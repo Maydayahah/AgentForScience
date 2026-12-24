@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
+import uuid
 from typing import Any
 
 from core.agent.provider import (
@@ -16,7 +18,7 @@ from core.harness.state import Plan, validate_plan
 from core.observability.artifacts import ArtifactStore
 from core.observability.events import EventLogger
 
-PROMPT_TEMPLATE_VERSION = "planner-v2"
+PROMPT_TEMPLATE_VERSION = "planner-v3"
 
 
 class PlannerAgent:
@@ -68,11 +70,29 @@ class PlannerAgent:
             try:
                 resp = self.provider.complete(messages, temperature=0.1, max_tokens=2400, json_mode=True)
                 duration_ms = (time.perf_counter() - started) * 1000
+                planner_response_artifact = None
+                try:
+                    clean_content = self.logger.redactor.redact(resp.content)
+                    planner_response_artifact = self.store.put(
+                        kind="llm_response",
+                        relative_path=f"{run_id}/llm/planner_{attempt}_{uuid.uuid4().hex[:8]}.json",
+                        content=json.dumps({
+                            "role": "planner_agent", "attempt": attempt, "provider": resp.provider,
+                            "model": resp.model, "usage": resp.usage, "content": clean_content,
+                        }, ensure_ascii=False).encode("utf-8"),
+                        content_type="application/json", producer="planner_agent",
+                        metadata={"role": "planner_agent", "attempt": attempt, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+                    )["artifact_id"]
+                except Exception:  # noqa: BLE001 - evidence persistence must not break planning
+                    planner_response_artifact = None
                 self.logger.emit(
                     run_id=run_id, stage_id="P02", event_type="llm.call_finished",
                     actor="planner_agent", action="generate_plan", status="PASS", attempt=attempt,
                     duration_ms=duration_ms,
-                    metadata={"provider": resp.provider, "model": resp.model, "usage": resp.usage, "prompt_template_version": PROMPT_TEMPLATE_VERSION},
+                    output_artifact_ids=[planner_response_artifact] if planner_response_artifact else [],
+                    metadata={"provider": resp.provider, "model": resp.model, "usage": resp.usage, "prompt_template_version": PROMPT_TEMPLATE_VERSION,
+                              "response_artifact_id": planner_response_artifact,
+                              "response_sha256": hashlib.sha256(resp.content.encode("utf-8")).hexdigest()},
                 )
                 obj = parse_json_object(resp.content)
                 plan = Plan.model_validate(obj)
