@@ -90,6 +90,8 @@ class RunState(BaseModel):
     plan: Plan | None = None
     plan_version: int = 0
     completed_steps: list[str] = Field(default_factory=list)
+    failed_steps: list[str] = Field(default_factory=list)
+    blocked_steps: dict[str, str] = Field(default_factory=dict)
     attempts: dict[str, int] = Field(default_factory=dict)
     artifact_ids: list[str] = Field(default_factory=list)
     visualization_artifact_ids: list[str] = Field(default_factory=list)

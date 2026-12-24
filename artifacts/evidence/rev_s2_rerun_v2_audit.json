@@ -1,0 +1,1112 @@
+{
+  "run_id": "b94c97fe-5a8d-4798-9ea9-df31d019d49b",
+  "request": "Keep the same analysis, but only show collaborations\nbetween researchers from different research fields.\n\nHighlight the cross-field connections.",
+  "dataset_scope": "ecnu",
+  "status": "PASS",
+  "error_code": null,
+  "error_message": null,
+  "parent_run_id": null,
+  "prior_artifact_ids": [],
+  "completed_steps": [
+    "s1_inspect",
+    "s2_crossfield_query",
+    "s3_build_graph",
+    "s4_publish_viz"
+  ],
+  "failed_steps": [],
+  "blocked_steps": {},
+  "attempts": {
+    "s1_inspect": 1,
+    "s2_crossfield_query": 1,
+    "s3_build_graph": 1,
+    "s4_publish_viz": 1
+  },
+  "plan": {
+    "goal": "Analyze the co-authorship network of ECNU researchers, restricted to collaborations between researchers from different primary research fields, and publish an interactive visualization that highlights these cross-field connections.",
+    "steps": [
+      {
+        "step_id": "s1_inspect",
+        "capability": "dataset_inspect",
+        "instructions": "Inspect the schema and sample values of the ecnu dataset, focusing on author_stats (author_id, author_name, publication_count, primary_field), coauthor_edges (author_a, author_b, weight, years), and field_stats. Confirm how primary_field values are encoded and whether coauthor_edges author ids match author_stats.author_id, so cross-field filtering can be defined precisely.",
+        "depends_on": [],
+        "expected_artifact_types": [
+          "schema_report",
+          "sample_rows"
+        ],
+        "validation": "Confirm column names/types for author_stats and coauthor_edges; verify author_id join key overlap and list distinct primary_field values."
+      },
+      {
+        "step_id": "s2_crossfield_query",
+        "capability": "dataset_query",
+        "instructions": "Run a read-only SQL query joining coauthor_edges to author_stats on both endpoints (author_a and author_b) to retain only edges where the two authors have different primary_field values. Return edge-level rows with author_a, author_b, weight, years, field_a, field_b, and author names. Also compute per-field-pair edge counts and total weight to summarize cross-field collaboration volume.",
+        "depends_on": [
+          "s1_inspect"
+        ],
+        "expected_artifact_types": [
+          "query_result_rows",
+          "cross_field_edge_table"
+        ],
+        "validation": "Every returned edge must satisfy field_a <> field_b; row count must be <= 10,000; no null fields in field_a/field_b."
+      },
+      {
+        "step_id": "s3_build_graph",
+        "capability": "graph_build",
+        "instructions": "Build a node/edge graph artifact from the cross-field edges only. node_sql must yield (node_id, label, group) where group is the author's primary_field; edge_sql must yield (source, target, weight) restricted to edges where the two authors' primary_field differ. Use max_nodes <= 300 and a min_weight threshold to keep the graph readable while preserving cross-field structure.",
+        "depends_on": [
+          "s2_crossfield_query"
+        ],
+        "expected_artifact_types": [
+          "graph_json"
+        ],
+        "validation": "Graph contains only cross-field edges (no same-field edges); node count <= 300; every edge source/target exists in node set; group values match primary_field."
+      },
+      {
+        "step_id": "s4_publish_viz",
+        "capability": "viz_publish",
+        "instructions": "Publish an interactive HTML standalone visualization (d3@7.9.0) of the cross-field collaboration graph. Use a force-directed layout with deterministic seeding, color nodes by primary_field, size nodes by publication_count or degree, and visually emphasize cross-field edges (e.g., distinct stroke color/opacity or highlight on hover). Include hover tooltips showing author name, field, and edge weight, plus a field filter/legend to isolate field pairs. Reference the graph artifact from s3_build_graph as data_artifact_ids.",
+        "depends_on": [
+          "s3_build_graph"
+        ],
+        "expected_artifact_types": [
+          "html_visualization"
+        ],
+        "validation": "Rendered artifact loads without external network calls; all edges shown are cross-field; tooltips and field legend present; node colors map to primary_field."
+      }
+    ],
+    "constraints": {
+      "read_only_sql": true,
+      "max_query_rows": 10000,
+      "max_graph_nodes": 300,
+      "cross_field_only": true,
+      "no_external_network": true,
+      "deterministic_layout": true
+    },
+    "budget": {
+      "max_steps": 4,
+      "max_sql_queries": 3,
+      "max_graph_nodes": 300
+    },
+    "version": 1,
+    "planner_rationale": "The request modifies the prior collaboration analysis by restricting edges to pairs of authors with different primary_field values. The plan first inspects the schema to confirm the join keys and field encoding, then runs a single read-only SQL query that filters coauthor_edges to cross-field pairs and summarizes field-pair volumes. A graph_build step constructs a node/edge artifact containing only cross-field edges, and viz_publish renders an interactive force-directed view that highlights cross-field connections with field-based coloring and filtering. This keeps the analysis faithful to the original while making the cross-field restriction explicit at both the data and visualization layers."
+  },
+  "evaluator": {
+    "decision": "pass",
+    "criteria": {
+      "plan_executed": true,
+      "artifacts_produced": true,
+      "no_unrecovered_error": true
+    },
+    "evidence_artifact_ids": [
+      "84df0e80-b897-4f6c-b58d-99896568a4c5",
+      "a10fb408-5036-403b-8546-2fc854403d8b",
+      "66b5de8f-d0cf-4c7a-8b0d-4945bd17ee69",
+      "a1b637da-1039-4519-b989-ce4d0c834ddf",
+      "9b9f8436-ab22-434d-a809-8d1dc72a5316",
+      "0661b50b-6795-490e-8339-34e0d15b04c1",
+      "bbfe0007-8405-4f61-a4be-862ce5b50c4e"
+    ],
+    "revision_instructions": "",
+    "uncertainty": "The visualization explanation mentions a 'Cross-field only' toggle and same-field edge styling, which suggests the HTML may embed the full graph rather than only cross-field edges; however, the embedded graph artifact (58 nodes, 52 edges) is the cross-field-only graph, and the query result preview shows only edges with field_a != field_b, so the cross-field restriction appears satisfied. Full edge-level verification of the embedded HTML data was not possible from the preview alone."
+  },
+  "report": "# Summary: Cross-Field Collaboration Network — ECNU Researchers\n\n## What was requested\nThe user asked to keep the existing collaboration analysis but restrict it to collaborations between researchers from **different research fields**, and to highlight those cross-field connections.\n\n## What was actually completed\n\n**1. Query result (artifact `9b9f8436`)**\n- Dataset scope: `ecnu`\n- Row count: **1,532 rows**\n- Columns: `row_type`, `author_a`, `author_b`, `weight`, `years`, `field_a`, `field_b`, `name_a`, `name_b`, `field_1`, `field_2`, `edge_count`, `total_weight`\n- The preview shows edge rows where `field_a` and `field_b` differ (e.g., Chemistry ↔ Environmental science, Physics ↔ Materials science, Geography ↔ Computer science, Biology ↔ Chemistry). The preview is consistent with a cross-field-only filter, but the full 1,532-row result was not inspected row-by-row, so the exact count of cross-field vs. any other row types (e.g., summary rows using `field_1`/`field_2`, `edge_count`, `total_weight`) is not verified here.\n\n**2. Graph data (artifact `0661b50b`)**\n- **58 nodes, 52 edges**, 0 hierarchy edges\n- Nodes carry `id`, `label` (author name), and `group` (primary field), e.g., Environmental science, Chemistry, Materials science, Physics, Biology\n- Edges carry `source`, `target`, `weight` (values seen: 2.0 and 3.0)\n- This is the graph embedded in the visualization and is described as the cross-field-only graph.\n\n**3. Visualization (artifact `bbfe0007`)**\n- Title: \"Cross-Field Collaboration Network — ECNU Researchers\"\n- Engine: standalone HTML with D3 v7.9.0\n- Embedded: **58 nodes, 52 edges** (matches the graph artifact)\n- Features: force-directed layout with deterministic seeding (sorted IDs, golden-angle spiral), nodes colored by primary field and sized by degree, hover tooltips (name, field, degree, cross/same-field link counts; edge tooltips with both authors, fields, cross-field status, weight), field legend filter, zoom/pan/drag\n- Edge styling distinguishes cross-field (solid orange, thicker) from same-field (dashed grey, faint)\n\n**4. Supporting artifacts**\n- Request (`84df0e80`), input schema (`a10fb408`, keys include `author_primary_field`, `author_stats`, `coauthor_edges`, `field_stats`, `work_authors`, `work_concepts`, `work_institutions`, `work_references`, `works`), plan (`66b5de8f`, planner-v1 via deepseek-flash), and a small `author_stats` schema (`a1b637da`).\n\n## Limitations and caveats\n- **Cross-field filter verification is partial.** The visualization explanation references a \"Cross-field only\" toggle and same-field edge styling, which could imply the HTML embeds the full graph rather than only cross-field edges. However, the embedded graph artifact (58 nodes / 52 edges) is the cross-field-only graph, and the query preview shows only `field_a != field_b` edges, so the restriction appears satisfied. Full edge-level verification of the embedded HTML data was not possible from the preview alone.\n- **Field assignment is single-valued per author** (`author_primary_field` / `group`). Authors with multidisciplinary output are represented by one primary field, so \"cross-field\" here means differing primary fields, not necessarily differing fields on the specific co-authored work.\n- **Sample sizes:** 58 authors and 52 cross-field edges in the rendered network; 1,532 rows in the underlying query result. The relationship between the 1,532 rows and the 52 rendered edges (e.g., filtering by weight threshold or top-N) is not documented in the available metadata.\n- **No failed or blocked steps** were reported; the evaluation decision is `pass` with `plan_executed`, `artifacts_produced`, and `no_unrecovered_error` all true.\n- Edge weights are small integers (2–3 in the preview), and `years` strings indicate the collaboration years per edge; no temporal filtering was applied in the rendered graph.",
+  "database_schema": {
+    "author_primary_field": {
+      "row_count": 4360,
+      "columns": [
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "field_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "total_score",
+          "type": "DOUBLE"
+        }
+      ]
+    },
+    "author_stats": {
+      "row_count": 4360,
+      "columns": [
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "publication_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "primary_field",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "coauthor_edges": {
+      "row_count": 18392,
+      "columns": [
+        {
+          "name": "author_a",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_b",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "weight",
+          "type": "INTEGER"
+        },
+        {
+          "name": "years",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "field_stats": {
+      "row_count": 18,
+      "columns": [
+        {
+          "name": "field_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "publication_count",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "work_authors": {
+      "row_count": 5393,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_position",
+          "type": "INTEGER"
+        },
+        {
+          "name": "is_corresponding",
+          "type": "BOOLEAN"
+        }
+      ]
+    },
+    "work_concepts": {
+      "row_count": 15081,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "score",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "level",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "work_institutions": {
+      "row_count": 7746,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "institution_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "institution_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "country_code",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ror",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "work_references": {
+      "row_count": 42674,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ref_openalex_id",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "works": {
+      "row_count": 960,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "openalex_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "doi",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "publication_year",
+          "type": "INTEGER"
+        },
+        {
+          "name": "publication_date",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "doc_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "cited_by_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "primary_source",
+          "type": "JSON"
+        }
+      ]
+    }
+  },
+  "tool_calls": [
+    {
+      "actor": "data_agent",
+      "tool": "dataset.inspect_schema",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+      "args_preview": {
+        "dataset_scope": "ecnu"
+      }
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.inspect_schema",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "ebe78f9f8324dd668c1871512247d5330e388e0cd308ed6ab88d929c4142d7c8",
+      "args_preview": {
+        "dataset_scope": "ecnu",
+        "table": "author_stats"
+      }
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.query_sql",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "84f2a866113db265e53e211551959c214bb1e2126453c660de8f0070c7935e7e",
+      "args_preview": {
+        "dataset_scope": "ecnu",
+        "sql": "WITH cross_edges AS (SELECT e.author_a, e.author_b, e.weight, e.years, sa.primary_field AS field_a, sb.primary_field AS field_b, sa.author_name AS name_a, sb.author_name AS name_b FROM coauthor_edges e JOIN author_stats sa ON e.author_a = sa.author_id JOIN author_stats sb ON e.author_b = sb.author_id WHERE sa.primary_field IS NOT NULL AND sb.primary_field IS NOT NULL AND sa.primary_field <> sb.primary_field), field_pairs AS (SELECT CASE WHEN field_a < field_b THEN field_a ELSE field_b END AS field_1, CASE WHEN field_a < field_b THEN field_b ELSE field_a END AS field_2, COUNT(*) AS edge_count, SUM(weight) AS total_weight FROM cross_edges GROUP BY 1, 2) SELECT 'edge' AS row_type, author_a, author_b, weight, years, field_a, field_b, name_a, name_b, NULL AS field_1, NULL AS field_2, NULL AS edge_count, NULL AS total_weight FROM cross_edges UNION ALL SELECT 'field_pair', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, field_1, field_2, edge_count, total_weight FROM field_pairs ORDER BY row_type, field_1, field_2, weight DESC"
+      }
+    },
+    {
+      "actor": "analysis_agent",
+      "tool": "graph.build",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "d1e3aa77373380817e165108621abd5a26eebdfea5e267f8bfe1eab3ae6f06e0",
+      "args_preview": {
+        "dataset_scope": "ecnu",
+        "node_sql": "WITH cross_edges AS (SELECT e.author_a AS a, e.author_b AS b, e.weight AS w FROM coauthor_edges e JOIN author_stats sa ON sa.author_id = e.author_a JOIN author_stats sb ON sb.author_id = e.author_b WHERE sa.primary_field IS NOT NULL AND sb.primary_field IS NOT NULL AND sa.primary_field <> sb.primary_field AND e.weight >= 2), deg AS (SELECT a AS author_id, SUM(w) AS strength FROM cross_edges GROUP BY a UNION ALL SELECT b AS author_id, SUM(w) AS strength FROM cross_edges GROUP BY b), agg AS (SELECT author_id, SUM(strength) AS strength FROM deg GROUP BY author_id), top AS (SELECT author_id FROM agg ORDER BY strength DESC, author_id ASC LIMIT 300) SELECT s.author_id AS node_id, s.author_name AS label, s.primary_field AS group FROM author_stats s JOIN top t ON t.author_id = s.author_id ORDER BY s.author_id",
+        "edge_sql": "WITH cross_edges AS (SELECT e.author_a AS a, e.author_b AS b, e.weight AS w FROM coauthor_edges e JOIN author_stats sa ON sa.author_id = e.author_a JOIN author_stats sb ON sb.author_id = e.author_b WHERE sa.primary_field IS NOT NULL AND sb.primary_field IS NOT NULL AND sa.primary_field <> sb.primary_field AND e.weight >= 2), deg AS (SELECT a AS author_id, SUM(w) AS strength FROM cross_edges GROUP BY a UNION ALL SELECT b AS author_id, SUM(w) AS strength FROM cross_edges GROUP BY b), agg AS (SELECT author_id, SUM(strength) AS strength FROM deg GROUP BY author_id), top AS (SELECT author_id FROM agg ORDER BY strength DESC, author_id ASC LIMIT 300) SELECT c.a AS source, c.b AS target, c.w AS weight FROM cross_edges c JOIN top ta ON ta.author_id = c.a JOIN top tb ON tb.author_id = c.b ORDER BY c.w DESC, c.a, c.b",
+        "max_nodes": 300,
+        "min_weight": 2
+      }
+    },
+    {
+      "actor": "visualization_agent",
+      "tool": "viz.publish",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "0c9ef1ad1da91c12d37ca2cb2ad60d58a0a6e5335fccaec20f78638a3647ac44",
+      "args_preview": {
+        "title": "Cross-Field Collaboration Network — ECNU Researchers",
+        "engine": "html_standalone",
+        "data_artifact_ids": [
+          "0661b50b-6795-490e-8339-34e0d15b04c1"
+        ],
+        "libs": [
+          "d3@7.9.0"
+        ],
+        "required_interactions": [
+          "hover tooltip",
+          "click/select",
+          "filter",
+          "zoom/pan",
+          "drag"
+        ],
+        "content_chars": 14546,
+        "content_sha256": "9755705d2e5756f705043f70ee62787eea9337e1640bf97c16322efeeaa41cdb"
+      }
+    }
+  ],
+  "step_events": {
+    "s1_inspect": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ],
+    "s2_crossfield_query": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ],
+    "s3_build_graph": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ],
+    "s4_publish_viz": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "artifact_integrity": [
+    {
+      "artifact_id": "84df0e80-b897-4f6c-b58d-99896568a4c5",
+      "kind": "request",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/request.json",
+      "manifest_size": 323,
+      "actual_size": 323,
+      "hash_verified": true,
+      "manifest_sha256": "0a5c4458dfd66df576aaf68f76f155bd3bb8a3b7a7e83b046976a9a203192861",
+      "actual_sha256": "0a5c4458dfd66df576aaf68f76f155bd3bb8a3b7a7e83b046976a9a203192861"
+    },
+    {
+      "artifact_id": "a10fb408-5036-403b-8546-2fc854403d8b",
+      "kind": "schema",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/schema_ecnu_2ac72a4b8a15.json",
+      "manifest_size": 4972,
+      "actual_size": 4972,
+      "hash_verified": true,
+      "manifest_sha256": "6b9744570bfaf1bcbe00381f055216c5d3151ab708fa45fa8adfa3b5e754dde1",
+      "actual_sha256": "6b9744570bfaf1bcbe00381f055216c5d3151ab708fa45fa8adfa3b5e754dde1"
+    },
+    {
+      "artifact_id": "66b5de8f-d0cf-4c7a-8b0d-4945bd17ee69",
+      "kind": "plan",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/plan_v1.json",
+      "manifest_size": 4227,
+      "actual_size": 4227,
+      "hash_verified": true,
+      "manifest_sha256": "1c7d8881d03ca32a5652b586ea0fc6ef3fb8637789898c1c57800b490c6e0918",
+      "actual_sha256": "1c7d8881d03ca32a5652b586ea0fc6ef3fb8637789898c1c57800b490c6e0918"
+    },
+    {
+      "artifact_id": "a1b637da-1039-4519-b989-ce4d0c834ddf",
+      "kind": "schema",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/schema_ecnu_4433d213941e.json",
+      "manifest_size": 321,
+      "actual_size": 321,
+      "hash_verified": true,
+      "manifest_sha256": "de51d34973a4b30d2b85da27750cf6bb01cd0544f402d04ad7e1f3042a6a5e54",
+      "actual_sha256": "de51d34973a4b30d2b85da27750cf6bb01cd0544f402d04ad7e1f3042a6a5e54"
+    },
+    {
+      "artifact_id": "9b9f8436-ab22-434d-a809-8d1dc72a5316",
+      "kind": "query_result",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/query_650d6cfc9349.json",
+      "manifest_size": 397993,
+      "actual_size": 397993,
+      "hash_verified": true,
+      "manifest_sha256": "269efcddd413ab07c2fdbb6f32a70cf4fa1a70d3b28474a7f6d33db506c005bb",
+      "actual_sha256": "269efcddd413ab07c2fdbb6f32a70cf4fa1a70d3b28474a7f6d33db506c005bb"
+    },
+    {
+      "artifact_id": "0661b50b-6795-490e-8339-34e0d15b04c1",
+      "kind": "graph_data",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/graph_212561886cc6.json",
+      "manifest_size": 7135,
+      "actual_size": 7135,
+      "hash_verified": true,
+      "manifest_sha256": "ec82908c372792a9a220654f93b47e756a74392586b0e77b9487a182f8b71efe",
+      "actual_sha256": "ec82908c372792a9a220654f93b47e756a74392586b0e77b9487a182f8b71efe"
+    },
+    {
+      "artifact_id": "bbfe0007-8405-4f61-a4be-862ce5b50c4e",
+      "kind": "visualization",
+      "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/viz_1bbcb3f7d3d1.html",
+      "manifest_size": 301751,
+      "actual_size": 301751,
+      "hash_verified": true,
+      "manifest_sha256": "cf8fc4221739ba25983f8067e12dcf65bcd750b4b72c92fd3ccef96d99326e23",
+      "actual_sha256": "cf8fc4221739ba25983f8067e12dcf65bcd750b4b72c92fd3ccef96d99326e23"
+    }
+  ],
+  "graph_validation": {
+    "artifact_id": "0661b50b-6795-490e-8339-34e0d15b04c1",
+    "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/graph_212561886cc6.json",
+    "node_count": 58,
+    "edge_count": 52,
+    "hierarchy_edges": 0,
+    "edges_total_in_db": 18392,
+    "cross_field_edges_total_in_db": 1492,
+    "edges_cross_field": 52,
+    "edges_same_field_violations": 0,
+    "edges_missing_author": 0,
+    "nodes_group_mismatch": 0,
+    "graph_edges_subset_of_true_cross_field": true,
+    "graph_edges_missing_vs_full_cross_field": 1440,
+    "graph_data": {
+      "node_count": 58,
+      "edge_count": 52,
+      "nodes": [
+        {
+          "id": "A5001949272",
+          "label": "Jianping Wu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5003033462",
+          "label": "Xiaojuan Liao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5006228310",
+          "label": "Chunhai Fan",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5006764076",
+          "label": "Yunlong Zhao",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5010781195",
+          "label": "Haitao Sun",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5011681774",
+          "label": "Lijun Hou",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5012313726",
+          "label": "Meiran Xie",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5013347813",
+          "label": "Bin Wu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5017282649",
+          "label": "Dongdong Xu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5018681961",
+          "label": "Peng Wu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5020720543",
+          "label": "Guanyu Jiang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5027310250",
+          "label": "Shunai Che",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5032245268",
+          "label": "Osamu Terasaki",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5033517683",
+          "label": "Dongsheng Zheng",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5036179952",
+          "label": "Huahong Shi",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5037401717",
+          "label": "Ruyi Sun",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5042057503",
+          "label": "Wei Chu",
+          "group": "Physics"
+        },
+        {
+          "id": "A5043148325",
+          "label": "Shian Zhang",
+          "group": "Physics"
+        },
+        {
+          "id": "A5045247136",
+          "label": "Yinghui Jiang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045362637",
+          "label": "Guoyue Shi",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5046040180",
+          "label": "Huizhen Liu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5047923935",
+          "label": "Xiaolei Zuo",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5055063337",
+          "label": "Youhui Huang",
+          "group": "Biology"
+        },
+        {
+          "id": "A5056010548",
+          "label": "Xiaoguo Liu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5057370384",
+          "label": "Wenting Mao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5061380587",
+          "label": "Weiwei Lv",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5066077692",
+          "label": "Cheng Chen",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5066814965",
+          "label": "Ping Han",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5067147712",
+          "label": "Qichen Jiang",
+          "group": "Biology"
+        },
+        {
+          "id": "A5067642926",
+          "label": "Wen‐Yi Tong",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5070178395",
+          "label": "Xiangang Wan",
+          "group": "Physics"
+        },
+        {
+          "id": "A5074374544",
+          "label": "Yanhang Ma",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5075818270",
+          "label": "Limin Zhou",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5075848282",
+          "label": "Chun‐Gang Duan",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5078567532",
+          "label": "Jiye Shi",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5079713899",
+          "label": "Zuoqi Chen",
+          "group": "Geography"
+        },
+        {
+          "id": "A5083191821",
+          "label": "Hui Cheng Gu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5083283915",
+          "label": "Dali Li",
+          "group": "Biology"
+        },
+        {
+          "id": "A5089736720",
+          "label": "Yanling Zheng",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5089928436",
+          "label": "Guoyu Yin",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5090705501",
+          "label": "Qiqing Chen",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5100332940",
+          "label": "Jie Ying Chen",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100340563",
+          "label": "Qian Li",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100343855",
+          "label": "Min Liu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5100346340",
+          "label": "Yiming Li",
+          "group": "Biology"
+        },
+        {
+          "id": "A5100382737",
+          "label": "Lihua Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100392387",
+          "label": "Jiang Li",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100435026",
+          "label": "Bailang Yu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5100512434",
+          "label": "Huijing Han",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100553511",
+          "label": "Zhenrong Sun",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5100608596",
+          "label": "Zhiquan Liu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5100709239",
+          "label": "Mingyao Liu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5100741775",
+          "label": "Ya Cheng",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5101136599",
+          "label": "Shenjun Yao",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5101863811",
+          "label": "Bin Fan",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5102027163",
+          "label": "Xiangmin Zheng",
+          "group": "Geology"
+        },
+        {
+          "id": "A5110531478",
+          "label": "Qingli Qian",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5111928301",
+          "label": "Buxing Han",
+          "group": "Materials science"
+        }
+      ],
+      "edges": [
+        {
+          "source": "A5006228310",
+          "target": "A5047923935",
+          "weight": 3.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5100340563",
+          "weight": 3.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5100382737",
+          "weight": 3.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5100392387",
+          "weight": 3.0
+        },
+        {
+          "source": "A5006764076",
+          "target": "A5100608596",
+          "weight": 3.0
+        },
+        {
+          "source": "A5010781195",
+          "target": "A5100553511",
+          "weight": 3.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5089736720",
+          "weight": 3.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5089928436",
+          "weight": 3.0
+        },
+        {
+          "source": "A5042057503",
+          "target": "A5100741775",
+          "weight": 3.0
+        },
+        {
+          "source": "A5070178395",
+          "target": "A5075848282",
+          "weight": 3.0
+        },
+        {
+          "source": "A5079713899",
+          "target": "A5100435026",
+          "weight": 3.0
+        },
+        {
+          "source": "A5083283915",
+          "target": "A5100709239",
+          "weight": 3.0
+        },
+        {
+          "source": "A5089736720",
+          "target": "A5100343855",
+          "weight": 3.0
+        },
+        {
+          "source": "A5089928436",
+          "target": "A5100343855",
+          "weight": 3.0
+        },
+        {
+          "source": "A5001949272",
+          "target": "A5079713899",
+          "weight": 2.0
+        },
+        {
+          "source": "A5001949272",
+          "target": "A5100435026",
+          "weight": 2.0
+        },
+        {
+          "source": "A5001949272",
+          "target": "A5101136599",
+          "weight": 2.0
+        },
+        {
+          "source": "A5003033462",
+          "target": "A5012313726",
+          "weight": 2.0
+        },
+        {
+          "source": "A5003033462",
+          "target": "A5037401717",
+          "weight": 2.0
+        },
+        {
+          "source": "A5003033462",
+          "target": "A5100332940",
+          "weight": 2.0
+        },
+        {
+          "source": "A5003033462",
+          "target": "A5100512434",
+          "weight": 2.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5078567532",
+          "weight": 2.0
+        },
+        {
+          "source": "A5006764076",
+          "target": "A5055063337",
+          "weight": 2.0
+        },
+        {
+          "source": "A5006764076",
+          "target": "A5067147712",
+          "weight": 2.0
+        },
+        {
+          "source": "A5006764076",
+          "target": "A5100346340",
+          "weight": 2.0
+        },
+        {
+          "source": "A5010781195",
+          "target": "A5020720543",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5033517683",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5045247136",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5066077692",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5066814965",
+          "weight": 2.0
+        },
+        {
+          "source": "A5013347813",
+          "target": "A5100435026",
+          "weight": 2.0
+        },
+        {
+          "source": "A5017282649",
+          "target": "A5018681961",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5027310250",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5032245268",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5057370384",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5074374544",
+          "weight": 2.0
+        },
+        {
+          "source": "A5033517683",
+          "target": "A5100343855",
+          "weight": 2.0
+        },
+        {
+          "source": "A5036179952",
+          "target": "A5090705501",
+          "weight": 2.0
+        },
+        {
+          "source": "A5043148325",
+          "target": "A5100553511",
+          "weight": 2.0
+        },
+        {
+          "source": "A5045247136",
+          "target": "A5100343855",
+          "weight": 2.0
+        },
+        {
+          "source": "A5045362637",
+          "target": "A5083191821",
+          "weight": 2.0
+        },
+        {
+          "source": "A5046040180",
+          "target": "A5111928301",
+          "weight": 2.0
+        },
+        {
+          "source": "A5055063337",
+          "target": "A5061380587",
+          "weight": 2.0
+        },
+        {
+          "source": "A5055063337",
+          "target": "A5101863811",
+          "weight": 2.0
+        },
+        {
+          "source": "A5056010548",
+          "target": "A5100382737",
+          "weight": 2.0
+        },
+        {
+          "source": "A5061380587",
+          "target": "A5100608596",
+          "weight": 2.0
+        },
+        {
+          "source": "A5066077692",
+          "target": "A5100343855",
+          "weight": 2.0
+        },
+        {
+          "source": "A5066814965",
+          "target": "A5100343855",
+          "weight": 2.0
+        },
+        {
+          "source": "A5067642926",
+          "target": "A5070178395",
+          "weight": 2.0
+        },
+        {
+          "source": "A5075818270",
+          "target": "A5102027163",
+          "weight": 2.0
+        },
+        {
+          "source": "A5100608596",
+          "target": "A5101863811",
+          "weight": 2.0
+        },
+        {
+          "source": "A5110531478",
+          "target": "A5111928301",
+          "weight": 2.0
+        }
+      ],
+      "hierarchy": []
+    }
+  },
+  "visualization_validation": {
+    "artifact_id": "bbfe0007-8405-4f61-a4be-862ce5b50c4e",
+    "relative_path": "b94c97fe-5a8d-4798-9ea9-df31d019d49b/viz_1bbcb3f7d3d1.html",
+    "size_bytes": 301751,
+    "embedded_edge_objects_detected": 52,
+    "embedded_edges_same_field_violations": 0,
+    "embedded_edges_missing_author": 0,
+    "embedded_pairs_subset_of_graph": true,
+    "graph_edges_not_embedded": 0,
+    "graph_node_ids_found_in_html": 58,
+    "metadata_title": "Cross-Field Collaboration Network — ECNU Researchers",
+    "metadata_explanation": "Force-directed (d3.forceSimulation) view of the 58-author / 52-edge collaboration graph from artifact 0661b50b. Nodes are colored by primary_field (group) and sized by degree; edges are classified as cross-field (solid orange, thicker, higher opacity) vs same-field (dashed grey, faint). Deterministic seeding: nodes and edges are sorted by id before layout and initial positions follow a fixed golden-angle spiral. Hovering a node highlights its neighborhood and shows name, field, degree and cross/same-field link counts; hovering an edge shows both authors, their fields, cross-field status and ed"
+  }
+}

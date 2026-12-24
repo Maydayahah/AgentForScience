@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from typing import Any
@@ -35,6 +36,56 @@ CAPABILITY_ROLE: dict[Capability, tuple[str, set[str]]] = {
 }
 
 
+_SQL_ARG_KEYS = ("sql", "node_sql", "edge_sql", "hierarchy_sql")
+_SQL_ERROR_CODES = {
+    "BinderException", "CatalogException", "ParserException", "SyntaxException",
+    "InvalidInputException", "ConversionException", "NotImplementedException",
+}
+_SQL_ERROR_MARKERS = ("binder error", "catalog error", "parser error", "syntax error", "referenced column", "does not exist")
+
+
+def canonical_sql(sql: str) -> str:
+    """Normalize SQL text for duplicate-failure detection (comments/whitespace/case)."""
+    text = re.sub(r"/\*.*?\*/", " ", sql, flags=re.S)
+    text = re.sub(r"--[^\n]*", " ", text)
+    return re.sub(r"\s+", " ", text).strip().rstrip(";").lower()
+
+
+def sql_args(args: dict[str, Any]) -> dict[str, str]:
+    return {k: args[k] for k in _SQL_ARG_KEYS if isinstance(args.get(k), str) and args[k].strip()}
+
+
+def sql_signature(sql_map: dict[str, str]) -> tuple[tuple[str, str], ...]:
+    return tuple(sorted((k, canonical_sql(v)) for k, v in sql_map.items()))
+
+
+def build_schema_hint(sql_map: dict[str, str], schema: dict[str, Any], error_code: str, error_message: str) -> dict[str, Any] | None:
+    """Generic schema-grounded revision hint for failed SQL: referenced tables + all available columns."""
+    if not sql_map or not schema:
+        return None
+    code = (error_code or "").strip()
+    message_l = (error_message or "").lower()
+    if code not in _SQL_ERROR_CODES and not any(m in message_l for m in _SQL_ERROR_MARKERS):
+        return None
+    joined = "\n".join(sql_map.values())
+    referenced = [
+        t for t in sorted(schema.keys())
+        if re.search(r"(?i)(?<![A-Za-z0-9_])" + re.escape(t) + r"(?![A-Za-z0-9_])", joined)
+    ]
+    tables = referenced or sorted(schema.keys())
+    hint: dict[str, Any] = {
+        "error_code": code,
+        "referenced_tables": referenced,
+        "tables": {t: {"row_count": schema[t].get("row_count"), "columns": schema[t].get("columns", [])} for t in tables},
+        "available_tables": sorted(schema.keys()),
+        "guidance": "Rewrite the query using ONLY columns listed under tables[].columns (or candidate_bindings if valid). Do not reuse the failed SQL or a semantically equivalent query.",
+    }
+    match = re.search(r"Candidate bindings:\s*(.+)", error_message or "")
+    if match:
+        hint["candidate_bindings"] = match.group(1)[:300]
+    return hint
+
+
 def topological_order(plan: Plan) -> list[Any]:
     remaining = {s.step_id: s for s in plan.steps}
     deps = {s.step_id: set(s.depends_on) for s in plan.steps}
@@ -63,7 +114,7 @@ class Harness:
         self.store = ArtifactStore(self.settings.runtime_root / "artifacts", redactor=self.logger.redactor)
         self.tools = ToolRunner(self.settings, self.store, self.logger)
         self.planner = PlannerAgent(self.provider, self.store, self.logger)
-        self.roles = RoleAgent(self.provider, self.logger)
+        self.roles = RoleAgent(self.provider, self.logger, store=self.store)
 
     def _artifact_context(self, artifact_ids: list[str], max_rows: int = 30) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
@@ -169,10 +220,22 @@ class Harness:
             )
 
             catalog = self.tools.catalog()
+            failed_steps: set[str] = set()
             for step in topological_order(plan):
                 if step.capability in {Capability.EVALUATE, Capability.REPORT}:
                     continue
                 role, allowed = CAPABILITY_ROLE[step.capability]
+                broken_deps = [d for d in step.depends_on if d in failed_steps or d in state.blocked_steps]
+                if broken_deps:
+                    reason = f"dependency failed or blocked: {', '.join(broken_deps)}"
+                    state.blocked_steps[step.step_id] = reason
+                    self.logger.emit(
+                        run_id=run_id, stage_id=stage_id, event_type="step.blocked_by_dependency",
+                        actor=role, action=step.step_id, status="SKIPPED",
+                        error_code="DEPENDENCY_FAILED", error_message=reason,
+                        metadata={"depends_on": step.depends_on, "broken_dependencies": broken_deps},
+                    )
+                    continue
                 state.attempts[step.step_id] = 0
                 context = {
                     "catalog": catalog,
@@ -184,24 +247,53 @@ class Harness:
                     "validation": step.validation,
                 }
                 last_result: ToolResult | None = None
+                last_error: str | None = None
+                schema_hint: dict[str, Any] | None = None
+                attempt_history: list[dict[str, Any]] = []
+                failed_sql_signatures: dict[tuple[tuple[str, str], ...], int] = {}
                 for attempt in range(1, self.settings.max_retries + 2):
                     state.attempts[step.step_id] = attempt
+                    context["last_error"] = last_error
+                    context["retry_feedback"] = {
+                        "attempt": attempt,
+                        "previous_attempts": attempt_history[-4:],
+                        "last_error": last_error,
+                        "schema_hint": schema_hint,
+                        "must_change_query": bool(attempt_history),
+                        "rule": "Do not repeat a previously failed tool call or a semantically equivalent SQL query. Use previous_attempts and schema_hint to make a genuinely revised attempt.",
+                    }
                     action = self.roles.act(
                         role=role, run_id=run_id, actor=role,
                         instruction=step.instructions, context=context, attempt=attempt,
                         max_tokens=16000 if step.capability == Capability.VIZ_PUBLISH else 4000,
                     )
                     if not isinstance(action, dict) or "tool" not in action or "args" not in action:
-                        context["last_error"] = "role response missing tool/args JSON keys"
-                        self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.revise", actor=role, action=step.step_id, status="FAIL", attempt=attempt, error_code="BAD_ROLE_OUTPUT")
+                        last_error = "role response missing tool/args JSON keys"
+                        attempt_history.append({"attempt": attempt, "tool": None, "status": "FAIL", "error_code": "BAD_ROLE_OUTPUT", "error_message": last_error})
+                        self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.revise", actor=role, action=step.step_id, status="FAIL", attempt=attempt, error_code="BAD_ROLE_OUTPUT", error_message=last_error)
                         continue
                     tool = str(action["tool"])
                     args = action["args"] if isinstance(action["args"], dict) else {}
                     if tool not in allowed:
                         msg = f"tool '{tool}' is not allowed for capability '{step.capability.value}'"
+                        last_error = msg
+                        attempt_history.append({"attempt": attempt, "tool": tool, "status": "FAIL", "error_code": "TOOL_NOT_ALLOWED", "error_message": msg})
                         self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="tool.rejected", actor=role, action=tool, status="FAIL", attempt=attempt, error_code="TOOL_NOT_ALLOWED", error_message=msg)
-                        context["last_error"] = msg
                         continue
+                    sql_map = sql_args(args)
+                    if sql_map:
+                        signature = sql_signature(sql_map)
+                        if signature in failed_sql_signatures:
+                            prev_attempt = failed_sql_signatures[signature]
+                            msg = (
+                                f"DUPLICATE_FAILED_QUERY: proposed SQL is identical after normalization to failed attempt {prev_attempt}. "
+                                f"Previous error: {(last_error or 'see previous_attempts')[:600]}. Produce a genuinely revised query."
+                            )
+                            last_result = ToolResult(status="FAIL", tool=tool, error_code="DUPLICATE_FAILED_QUERY", error_message=msg, summary="duplicate failed SQL skipped")
+                            last_error = msg
+                            attempt_history.append({"attempt": attempt, "tool": tool, "sql": {k: v[:4000] for k, v in sql_map.items()}, "status": "FAIL", "error_code": "DUPLICATE_FAILED_QUERY", "error_message": msg, "duplicate_of_attempt": prev_attempt})
+                            self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.duplicate_failure", actor=role, action=step.step_id, status="FAIL", attempt=attempt, error_code="DUPLICATE_FAILED_QUERY", error_message=msg, metadata={"duplicate_of_attempt": prev_attempt, "sql": {k: v[:4000] for k, v in sql_map.items()}})
+                            continue
                     result = self.tools.execute(tool=tool, args=args, run_id=run_id, stage_id=stage_id, actor=role, attempt=attempt)
                     result = self._validate_result(step, result, run_id)
                     if result.status == "PASS":
@@ -213,19 +305,43 @@ class Harness:
                         self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.completed", actor=role, action=step.step_id, status="PASS", attempt=attempt, input_artifact_ids=state.artifact_ids[:-1], output_artifact_ids=[result.artifact_id] if result.artifact_id else [])
                         last_result = result
                         break
-                    context["last_error"] = f"{result.error_code}: {result.error_message}"
+                    if sql_map:
+                        failed_sql_signatures[sql_signature(sql_map)] = attempt
+                    schema_hint = build_schema_hint(sql_map, compact_schema, result.error_code or "", result.error_message or "")
+                    history_entry: dict[str, Any] = {
+                        "attempt": attempt, "tool": tool, "status": "FAIL",
+                        "error_code": result.error_code,
+                        "error_message": (result.error_message or "")[:1500],
+                    }
+                    if sql_map:
+                        history_entry["sql"] = {k: v[:4000] for k, v in sql_map.items()}
+                    if isinstance(action.get("rationale"), str) and action["rationale"]:
+                        history_entry["rationale"] = action["rationale"][:600]
+                    attempt_history.append(history_entry)
+                    last_error = f"{result.error_code}: {result.error_message}"
+                    context["last_error"] = last_error
                     self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.revise", actor=role, action=step.step_id, status="FAIL" if result.status == "FAIL" else "BLOCKED", attempt=attempt, error_code=result.error_code, error_message=result.error_message)
                     last_result = result
                 else:
-                    self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.exhausted", actor=role, action=step.step_id, status="FAIL", attempt=state.attempts[step.step_id], error_code=last_result.error_code if last_result else "RETRY_EXHAUSTED", error_message=last_result.error_message if last_result else "")
-                    state.error_code = last_result.error_code if last_result else "RETRY_EXHAUSTED"
-                    state.error_message = last_result.error_message if last_result else "step exhausted retries"
+                    state.failed_steps.append(step.step_id)
+                    failed_steps.add(step.step_id)
+                    exhausted_code = last_result.error_code if last_result else "RETRY_EXHAUSTED"
+                    exhausted_msg = last_result.error_message if last_result else "step exhausted retries"
+                    self.logger.emit(run_id=run_id, stage_id=stage_id, event_type="step.exhausted", actor=role, action=step.step_id, status="FAIL", attempt=state.attempts[step.step_id], error_code=exhausted_code, error_message=exhausted_msg,
+                                     metadata={"attempts": state.attempts[step.step_id], "failed_queries": [h.get("sql") for h in attempt_history if h.get("sql")]})
+                    if state.error_code is None:
+                        state.error_code = exhausted_code
+                        state.error_message = exhausted_msg
 
             # Deterministic evaluation + optional LLM evaluator role
+            executable_steps = [
+                s.step_id for s in state.plan.steps
+                if s.capability not in {Capability.EVALUATE, Capability.REPORT}
+            ]
             deterministic_criteria = {
-                "plan_executed": len(state.completed_steps) >= max(1, len(state.plan.steps) - 2),
+                "plan_executed": bool(executable_steps) and all(sid in state.completed_steps for sid in executable_steps),
                 "artifacts_produced": len(state.artifact_ids) > 2,
-                "no_unrecovered_error": state.error_code is None,
+                "no_unrecovered_error": state.error_code is None and not state.blocked_steps,
             }
             evidence = list(state.artifact_ids)
             decision = "pass" if all(deterministic_criteria.values()) else ("revise" if state.error_code else "uncertain")
@@ -235,7 +351,11 @@ class Harness:
                     ev = self.roles.act(
                         role="evaluator_agent", run_id=run_id, actor="evaluator_agent",
                         instruction="Evaluate whether the user request was satisfied by the produced artifacts.",
-                        context={"user_request": request.request, "plan": state.plan.model_dump(), "criteria": deterministic_criteria, "artifacts": self._artifact_context(state.artifact_ids)},
+                        context={
+                            "user_request": request.request, "plan": state.plan.model_dump(),
+                            "criteria": deterministic_criteria, "artifacts": self._artifact_context(state.artifact_ids),
+                            "failed_steps": state.failed_steps, "blocked_steps": state.blocked_steps,
+                        },
                         attempt=1, max_tokens=1600,
                     )
                     if isinstance(ev, dict) and ev.get("decision") in {"pass", "revise", "uncertain"}:
@@ -248,7 +368,19 @@ class Harness:
                 evidence_artifact_ids=evidence, uncertainty=uncertainty,
             )
 
-            if self.provider.name != "blocked_no_credentials" and state.error_code is None:
+            if self.provider.name == "blocked_no_credentials":
+                state.report = "Deterministic summary: LLM credentials are not configured; no analysis was run."
+            elif state.error_code is not None or state.blocked_steps:
+                lines = [
+                    f"PARTIAL RESULT (unrecovered error). Run status: {state.status}.",
+                    f"Failed step(s): {', '.join(state.failed_steps) or 'none'}.",
+                    f"Blocked dependent step(s) not executed: {json.dumps(state.blocked_steps, ensure_ascii=False) if state.blocked_steps else 'none'}.",
+                    f"Completed step(s): {', '.join(state.completed_steps) or 'none'}.",
+                    f"First error: {state.error_code}: {(state.error_message or '')[:800]}",
+                    "Downstream steps that depend on a failed/blocked step were skipped; no substituted or fabricated results are reported. See the event trace for every executed SQL statement and tool result.",
+                ]
+                state.report = "\n".join(lines)
+            else:
                 try:
                     state.report = str(self.roles.act(
                         role="reporter_agent", run_id=run_id, actor="reporter_agent",
@@ -258,8 +390,6 @@ class Harness:
                     ))
                 except LLMUnavailableError:
                     state.report = "Reporter unavailable: LLM credentials missing."
-            else:
-                state.report = "Deterministic summary: LLM roles blocked or unavailable; see artifact manifests and event trace."
 
             state.status = "PASS" if state.error_code is None and decision == "pass" else ("PARTIAL" if state.completed_steps else "FAIL")
         except LLMUnavailableError as exc:

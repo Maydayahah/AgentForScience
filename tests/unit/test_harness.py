@@ -151,3 +151,125 @@ def test_blocked_real_llm_state_is_explicit(tmp_path):
     state = harness.run(TaskRequest(session_id="sess-3", request="anything"))
     assert state.status == "BLOCKED"
     assert state.error_code == "BLOCKED_LLM_CREDENTIALS"
+
+
+def test_duplicate_failed_sql_is_skipped_and_audited(tmp_path):
+    plan = {"goal": "q", "steps": [{"step_id": "s1", "capability": "dataset_query", "instructions": "count works"}]}
+    bad = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT missing_col FROM works"}, "rationale": "first try"}
+    duplicate = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "select   missing_col  from works;"}, "rationale": "same again"}
+    evaluation = {"decision": "revise", "criteria": {}, "evidence_artifact_ids": [], "revision_instructions": "", "uncertainty": ""}
+    provider = MockProvider([json.dumps(plan), json.dumps(bad), json.dumps(duplicate), json.dumps(evaluation)])
+    harness = Harness(settings=_settings(tmp_path), provider=provider)
+    state = harness.run(TaskRequest(session_id="sess-dup", request="count works"))
+    assert state.status == "FAIL"
+    assert state.failed_steps == ["s1"]
+    assert state.error_code == "DUPLICATE_FAILED_QUERY"
+    events = harness.logger.read_events()
+    executed = [e for e in events if e["event_type"] == "tool.execution_finished" and e["action"] == "dataset.query_sql"]
+    assert len(executed) == 1  # identical normalized SQL was not executed a second time
+    assert executed[0]["error_code"] == "BinderException"
+    assert "missing_col" in executed[0]["error_message"]
+    started = [e for e in events if e["event_type"] == "tool.execution_started" and e["action"] == "dataset.query_sql"]
+    assert started[0]["metadata"]["args_preview"]["sql"] == "SELECT missing_col FROM works"
+    assert any(e["event_type"] == "step.duplicate_failure" and e["error_code"] == "DUPLICATE_FAILED_QUERY" for e in events)
+    # Revision feedback sent to the Data Agent must include the previous SQL, error and schema columns.
+    retry_prompt = provider.calls[2][1].content
+    assert "previous_attempts" in retry_prompt and "schema_hint" in retry_prompt
+    assert "missing_col" in retry_prompt and "publication_year" in retry_prompt
+    assert "do not repeat" in retry_prompt.lower()
+
+
+def test_failed_dependency_blocks_downstream_but_independent_step_runs(tmp_path):
+    plan = {"goal": "q", "steps": [
+        {"step_id": "s1", "capability": "dataset_query", "instructions": "q1", "depends_on": []},
+        {"step_id": "s2", "capability": "viz_publish", "instructions": "v", "depends_on": ["s1"]},
+        {"step_id": "s3", "capability": "dataset_query", "instructions": "q3", "depends_on": []},
+    ]}
+    bad1 = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT nope_a FROM works"}}
+    bad2 = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT nope_b FROM works"}}
+    good = {"tool": "dataset.query_sql", "args": {"dataset_scope": "ecnu", "sql": "SELECT COUNT(*) AS n FROM works"}}
+    evaluation = {"decision": "revise", "criteria": {}, "evidence_artifact_ids": [], "revision_instructions": "", "uncertainty": ""}
+    provider = MockProvider([json.dumps(plan), json.dumps(bad1), json.dumps(bad2), json.dumps(good), json.dumps(evaluation)])
+    harness = Harness(settings=_settings(tmp_path), provider=provider)
+    state = harness.run(TaskRequest(session_id="sess-dep", request="q"))
+    assert state.status == "PARTIAL"
+    assert state.failed_steps == ["s1"]
+    assert "s2" in state.blocked_steps and "s1" in state.blocked_steps["s2"]
+    assert state.completed_steps == ["s3"]
+    assert state.visualization_artifact_ids == []
+    events = harness.logger.read_events()
+    blocked = [e for e in events if e["event_type"] == "step.blocked_by_dependency" and e["action"] == "s2"]
+    assert len(blocked) == 1 and blocked[0]["error_code"] == "DEPENDENCY_FAILED"
+    # No LLM call was made for the blocked visualization step.
+    assert not any(e["event_type"] == "llm.call_started" and e["actor"] == "visualization_agent" for e in events)
+    assert "Blocked dependent step" in state.report and "s2" in state.report
+    assert state.evaluator.criteria["no_unrecovered_error"] is False
+
+
+def test_artifact_store_never_overwrites_existing_path_and_schema_reinspection_is_unique(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    a = store.put(kind="query_result", relative_path="r/x.json", content=b'{"a":1}', content_type="application/json", producer="t")
+    b = store.put(kind="query_result", relative_path="r/x.json", content=b'{"a":2}', content_type="application/json", producer="t")
+    assert a["relative_path"] != b["relative_path"]
+    assert store.verify(a["artifact_id"]) and store.verify(b["artifact_id"])
+
+    runner = ToolRunner(s, store, logger)
+    r1 = runner.execute(tool="dataset.inspect_schema", args={"dataset_scope": "ecnu"}, run_id="r-schema", stage_id="P02", actor="tester")
+    r2 = runner.execute(tool="dataset.inspect_schema", args={"dataset_scope": "ecnu", "table": "author_stats"}, run_id="r-schema", stage_id="P02", actor="tester")
+    rec1, _ = store.get(r1.artifact_id)
+    rec2, _ = store.get(r2.artifact_id)
+    assert rec1["relative_path"] != rec2["relative_path"]
+    assert store.verify(r1.artifact_id) and store.verify(r2.artifact_id)
+    assert len(json.loads((store.root / rec1["relative_path"]).read_text())) > 1
+    assert list(json.loads((store.root / rec2["relative_path"]).read_text()).keys()) == ["author_stats"]
+
+
+def _tiny_graph(runner: ToolRunner) -> str:
+    res = runner.execute(
+        tool="graph.build",
+        args={
+            "dataset_scope": "ecnu",
+            "node_sql": "SELECT 'n1' AS node_id, 'Alice' AS label, 'F1' AS group UNION ALL SELECT 'n2','Bob','F2'",
+            "edge_sql": "SELECT 'n1' AS source, 'n2' AS target, 2 AS weight",
+            "max_nodes": 10,
+        },
+        run_id="r-viz", stage_id="P02", actor="tester",
+    )
+    assert res.status == "PASS", res.error_message
+    return res.artifact_id
+
+
+def test_viz_placeholder_injection_and_data_mismatch_rejection(tmp_path):
+    s = _settings(tmp_path)
+    logger = EventLogger(s.runtime_root / "events.jsonl")
+    store = ArtifactStore(s.runtime_root / "artifacts")
+    runner = ToolRunner(s, store, logger)
+    gid = _tiny_graph(runner)
+    ok_html = "<div id='sciflow-visual'></div><script>var DATA = __SCIFLOW_DATA__; console.log(DATA.edges.length);</script>"
+    ok = runner.execute(
+        tool="viz.publish",
+        args={"title": "ok", "engine": "html_standalone", "content": ok_html, "data_artifact_ids": [gid]},
+        run_id="r-viz", stage_id="P02", actor="tester",
+    )
+    assert ok.status == "PASS", ok.error_message
+    rec, path = store.get(ok.artifact_id)
+    html = path.read_text(encoding="utf-8")
+    assert "__SCIFLOW_DATA__" not in html and '"label":"Alice"' in html
+    assert rec["metadata"]["validated_graph_artifact_id"] == gid
+    assert rec["metadata"]["embedded_edges"] == 1 and rec["metadata"]["embedded_nodes"] == 2
+
+    bad_html = (
+        "<div id='sciflow-visual'></div><script>"
+        "var DATA = {nodes:[{id:'n1',label:'Alice',group:'F1'},{id:'n2',label:'Bob',group:'F3'}],"
+        "edges:[{source:'n1',target:'n2',weight:9},{source:'n2',target:'n9',weight:1}]};"
+        "</script>"
+    )
+    bad = runner.execute(
+        tool="viz.publish",
+        args={"title": "bad", "engine": "html_standalone", "content": bad_html, "data_artifact_ids": [gid]},
+        run_id="r-viz", stage_id="P02", actor="tester",
+    )
+    assert bad.status == "FAIL" and bad.error_code == "VIZ_DATA_MISMATCH"
+    assert "altered label/group" in bad.error_message and "absent from graph artifact" in bad.error_message

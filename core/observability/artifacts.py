@@ -42,6 +42,16 @@ class ArtifactStore:
         artifact_id: str | None = None,
     ) -> dict[str, Any]:
         target = self.safe_path(relative_path)
+        if target.exists():
+            # Never overwrite an existing artifact: earlier manifest records must stay verifiable.
+            digest_tag = hashlib.sha256(content).hexdigest()[:8]
+            idx = 1
+            original = target
+            while target.exists():
+                suffix = f"-{digest_tag}" if idx == 1 else f"-{digest_tag}-{idx}"
+                target = original.with_name(f"{original.stem}{suffix}{original.suffix}")
+                idx += 1
+            relative_path = target.relative_to(self.root).as_posix()
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.name + ".tmp-" + uuid.uuid4().hex[:8])
         try:

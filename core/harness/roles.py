@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
+import uuid
 from typing import Any
 
 from core.agent.provider import LLMMessage, LLMProvider, LLMUnavailableError, parse_json_object
@@ -35,6 +37,11 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
         "Rules: embed ALL data inline as JSON inside the HTML; NO external URLs, NO script src, "
         "NO fetch/XHR, NO window.top/parent. Implement real interactive controls (hover tooltip, "
         "click/select, zoom or filter). Ground every displayed number in the provided data artifacts. "
+        "When you reference a graph_data artifact, prefer writing the data expression as "
+        "\"var DATA = __SCIFLOW_DATA__;\" (the tool replaces __SCIFLOW_DATA__ with the exact referenced "
+        "graph JSON containing nodes/edges/hierarchy). If you inline data manually it must match the "
+        "referenced graph artifact exactly: same node ids, labels, groups, edges and weights; otherwise "
+        "viz.publish fails with VIZ_DATA_MISMATCH and you must revise. "
         "Select layout algorithms from the catalog or implement them in self-contained JS; "
         "for hierarchical edge bundling use a real hierarchy and bundled cubic/B-spline paths, "
         "not plain curved links."
@@ -55,9 +62,10 @@ ROLE_INSTRUCTIONS: dict[str, str] = {
 
 
 class RoleAgent:
-    def __init__(self, provider: LLMProvider, logger: EventLogger) -> None:
+    def __init__(self, provider: LLMProvider, logger: EventLogger, store: Any | None = None) -> None:
         self.provider = provider
         self.logger = logger
+        self.store = store
 
     def act(
         self,
@@ -90,11 +98,30 @@ class RoleAgent:
             )
             raise
         duration_ms = (time.perf_counter() - started) * 1000
+        response_artifact_id = None
+        if self.store is not None:
+            try:
+                clean_content = self.logger.redactor.redact(resp.content)
+                rec = self.store.put(
+                    kind="llm_response",
+                    relative_path=f"{run_id}/llm/{role}_{attempt}_{uuid.uuid4().hex[:8]}.json",
+                    content=json.dumps({
+                        "role": role, "attempt": attempt, "provider": resp.provider, "model": resp.model,
+                        "usage": resp.usage, "content": clean_content,
+                    }, ensure_ascii=False).encode("utf-8"),
+                    content_type="application/json", producer=actor,
+                    metadata={"role": role, "attempt": attempt, "prompt_template_version": PROMPT_TEMPLATE_VERSION, "content_chars": len(resp.content)},
+                )
+                response_artifact_id = rec["artifact_id"]
+            except Exception:  # noqa: BLE001 - evidence persistence must not break the run
+                response_artifact_id = None
         self.logger.emit(
             run_id=run_id, stage_id="P02", event_type="llm.call_finished",
             actor=actor, action=f"{role}.act", status="PASS", attempt=attempt,
             duration_ms=duration_ms,
-            metadata={"provider": resp.provider, "model": resp.model, "usage": resp.usage, "prompt_template_version": PROMPT_TEMPLATE_VERSION, "role": role},
+            output_artifact_ids=[response_artifact_id] if response_artifact_id else [],
+            metadata={"provider": resp.provider, "model": resp.model, "usage": resp.usage, "prompt_template_version": PROMPT_TEMPLATE_VERSION, "role": role,
+                      "response_artifact_id": response_artifact_id, "response_sha256": hashlib.sha256(resp.content.encode("utf-8")).hexdigest()},
         )
         if not json_mode:
             return resp.content

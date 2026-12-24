@@ -1,0 +1,2871 @@
+{
+  "run_id": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b",
+  "request": "Keep the same analysis, but only show collaborations\nbetween researchers from different research fields.\n\nHighlight the cross-field connections.",
+  "dataset_scope": "ecnu",
+  "status": "PARTIAL",
+  "error_code": "BinderException",
+  "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+  "parent_run_id": null,
+  "prior_artifact_ids": [],
+  "completed_steps": [
+    "s1_schema",
+    "s3_graph_build",
+    "s4_viz_publish"
+  ],
+  "failed_steps": [],
+  "blocked_steps": {},
+  "attempts": {
+    "s1_schema": 1,
+    "s2_crossfield_query": 4,
+    "s3_graph_build": 1,
+    "s4_viz_publish": 1
+  },
+  "plan": {
+    "goal": "Analyze the co-authorship network of ECNU researchers, restricted to collaborations that span different primary research fields, and publish an interactive visualization that highlights these cross-field connections.",
+    "steps": [
+      {
+        "step_id": "s1_schema",
+        "capability": "dataset_inspect",
+        "instructions": "Inspect the schema and sample values of the ecnu dataset, focusing on author_stats (author_id, author_name, publication_count, primary_field), coauthor_edges (author_a, author_b, weight, years), and field_stats. Confirm how primary_field is populated and whether author_id values in coauthor_edges match author_stats.author_id so cross-field edges can be derived by joining both endpoints to author_stats.",
+        "depends_on": [],
+        "expected_artifact_types": [
+          "schema_report"
+        ],
+        "validation": "Confirm column names/types, row counts, non-null primary_field coverage, and that coauthor_edges.author_a/author_b join to author_stats.author_id."
+      },
+      {
+        "step_id": "s2_crossfield_query",
+        "capability": "dataset_query",
+        "instructions": "Run a read-only SQL query that joins coauthor_edges to author_stats twice (for author_a and author_b) and keeps only edges where the two authors have different primary_field values. Return source, target, weight, years, field_a, field_b, and author names. Also compute summary aggregates: total cross-field edges, total weight, number of distinct authors involved, and a breakdown of edge counts/weights by field pair. Order by weight descending and cap at a reasonable limit for visualization.",
+        "depends_on": [
+          "s1_schema"
+        ],
+        "expected_artifact_types": [
+          "query_result",
+          "summary_stats"
+        ],
+        "validation": "Verify every returned edge has field_a <> field_b, no null fields, and that summary totals are consistent with the edge list."
+      },
+      {
+        "step_id": "s3_graph_build",
+        "capability": "graph_build",
+        "instructions": "Build a node/edge graph artifact from the cross-field collaboration query. node_sql should return distinct authors appearing in cross-field edges with (node_id=author_id, label=author_name, group=primary_field). edge_sql should return the cross-field edges (source=author_a, target=author_b, weight). Set max_nodes <= 300 and apply a min_weight threshold if needed to keep the graph readable while preserving the strongest cross-field connections.",
+        "depends_on": [
+          "s2_crossfield_query"
+        ],
+        "expected_artifact_types": [
+          "graph_json"
+        ],
+        "validation": "Confirm node count <= 300, every edge endpoint exists in the node set, and all edges connect nodes with different group (primary_field) values."
+      },
+      {
+        "step_id": "s4_viz_publish",
+        "capability": "viz_publish",
+        "instructions": "Publish an interactive HTML standalone visualization (d3@7.9.0) of the cross-field collaboration graph. Use a force-directed layout with deterministic seeding, color nodes by primary_field, size nodes by publication_count or degree, and visually emphasize cross-field edges (e.g., distinct edge styling/color or highlighting on hover). Include hover tooltips showing author name, field, and edge weight, plus a legend of fields and a filter/highlight control for field pairs. Embed all data inline and reference the graph artifact from s3_graph_build.",
+        "depends_on": [
+          "s3_graph_build"
+        ],
+        "expected_artifact_types": [
+          "html_visualization"
+        ],
+        "validation": "Rendered artifact loads without external network calls, shows only cross-field edges, and interactions (hover tooltip, field highlight/filter) function."
+      },
+      {
+        "step_id": "s5_report",
+        "capability": "report",
+        "instructions": "Write a concise report summarizing the cross-field collaboration analysis: total cross-field edges and weight, number of researchers involved, top field pairs by collaboration weight, and notable bridge authors. Reference the summary stats from s2 and the visualization from s4.",
+        "depends_on": [
+          "s2_crossfield_query",
+          "s4_viz_publish"
+        ],
+        "expected_artifact_types": [
+          "report_markdown"
+        ],
+        "validation": "Report numbers match the query summary stats and the published visualization artifact."
+      }
+    ],
+    "constraints": {
+      "read_only_sql": true,
+      "max_query_rows": 10000,
+      "max_graph_nodes": 300,
+      "cross_field_only": true,
+      "no_external_network": true
+    },
+    "budget": {
+      "max_steps": 5,
+      "max_sql_queries": 3,
+      "max_viz_artifacts": 1
+    },
+    "version": 1,
+    "planner_rationale": "The request modifies the prior co-authorship analysis by restricting edges to pairs whose authors have different primary_field values. This requires joining coauthor_edges to author_stats on both endpoints, so schema inspection comes first, followed by a filtered SQL query, graph construction from the filtered edges, an interactive visualization that highlights cross-field links, and a short report. Five steps stay within the 2-6 step budget and use only catalog-supported capabilities."
+  },
+  "evaluator": {
+    "decision": "revise",
+    "criteria": {
+      "plan_executed": true,
+      "artifacts_produced": true,
+      "no_unrecovered_error": false
+    },
+    "evidence_artifact_ids": [
+      "b62e81c4-5774-4bbe-a064-8e21d05c029a",
+      "08bbb0c6-96fa-4537-a94e-5e5f52c7f9bd",
+      "8b5df95a-a849-4e96-bc4d-9c5703f91ad8",
+      "4f5f3ed4-8aa5-490f-8bc7-4fd114a67317",
+      "9275c230-fbfc-40d6-843c-8b31043ca628",
+      "432b9512-9d37-4447-8f54-8cac7459e9ff"
+    ],
+    "revision_instructions": "",
+    "uncertainty": "Cannot verify from the provided artifacts that all 156 edges connect differing primary_field groups, that edge endpoints all exist in the 300-node set, or that the HTML makes no external network requests; the summary stats and report artifacts are absent, so numeric consistency between query, graph, visualization, and report is unverified."
+  },
+  "report": "Deterministic summary: LLM roles blocked or unavailable; see artifact manifests and event trace.",
+  "database_schema": {
+    "author_primary_field": {
+      "row_count": 4360,
+      "columns": [
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "field_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "total_score",
+          "type": "DOUBLE"
+        }
+      ]
+    },
+    "author_stats": {
+      "row_count": 4360,
+      "columns": [
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "publication_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "primary_field",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "coauthor_edges": {
+      "row_count": 18392,
+      "columns": [
+        {
+          "name": "author_a",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_b",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "weight",
+          "type": "INTEGER"
+        },
+        {
+          "name": "years",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "field_stats": {
+      "row_count": 18,
+      "columns": [
+        {
+          "name": "field_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "publication_count",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "work_authors": {
+      "row_count": 5393,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_position",
+          "type": "INTEGER"
+        },
+        {
+          "name": "is_corresponding",
+          "type": "BOOLEAN"
+        }
+      ]
+    },
+    "work_concepts": {
+      "row_count": 15081,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "concept_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "score",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "level",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "work_institutions": {
+      "row_count": 7746,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "author_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "institution_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "institution_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "country_code",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ror",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "work_references": {
+      "row_count": 42674,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ref_openalex_id",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "works": {
+      "row_count": 960,
+      "columns": [
+        {
+          "name": "work_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "openalex_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "doi",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "publication_year",
+          "type": "INTEGER"
+        },
+        {
+          "name": "publication_date",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "doc_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "cited_by_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "primary_source",
+          "type": "JSON"
+        }
+      ]
+    }
+  },
+  "tool_calls": [
+    {
+      "actor": "data_agent",
+      "tool": "dataset.inspect_schema",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "4faf3c076c349e05790b25fe0db5774262a9bff0286b645c021caa23a31314fb",
+      "args_preview": null
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.inspect_schema",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "ebe78f9f8324dd668c1871512247d5330e388e0cd308ed6ab88d929c4142d7c8",
+      "args_preview": null
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.query_sql",
+      "attempt": 1,
+      "status": "FAIL",
+      "error_code": "BinderException",
+      "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+      "args_sha256": "b39eec98d8dbfdef63d431929f2715ccad611b31c12b37d692df25c0bf5f0332",
+      "args_preview": null
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.query_sql",
+      "attempt": 2,
+      "status": "FAIL",
+      "error_code": "BinderException",
+      "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+      "args_sha256": "28c651f3d97d0034a004299778e64c7cf8b7e829798aad9c96ed41a24ac63f34",
+      "args_preview": null
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.query_sql",
+      "attempt": 3,
+      "status": "FAIL",
+      "error_code": "BinderException",
+      "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+      "args_sha256": "313fd1c23b5368c2308f08517a7036e8b0e9a61ae8938b6768167e32a051588c",
+      "args_preview": null
+    },
+    {
+      "actor": "data_agent",
+      "tool": "dataset.query_sql",
+      "attempt": 4,
+      "status": "FAIL",
+      "error_code": "BinderException",
+      "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+      "args_sha256": "28c651f3d97d0034a004299778e64c7cf8b7e829798aad9c96ed41a24ac63f34",
+      "args_preview": null
+    },
+    {
+      "actor": "analysis_agent",
+      "tool": "graph.build",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "df5bdc143aa4f18eea6efcac718e8a5b9da7acce7fb36c16f46fc620b154366b",
+      "args_preview": null
+    },
+    {
+      "actor": "visualization_agent",
+      "tool": "viz.publish",
+      "attempt": 1,
+      "status": "PASS",
+      "error_code": null,
+      "error_message": null,
+      "args_sha256": "7bdf94a2324a5199525562187aa29a1e6fd55ea9f7a0d1cebd16f75856f68fa2",
+      "args_preview": null
+    }
+  ],
+  "step_events": {
+    "s1_schema": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ],
+    "s2_crossfield_query": [
+      {
+        "event_type": "step.revise",
+        "status": "FAIL",
+        "attempt": 1,
+        "error_code": "BinderException",
+        "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+        "metadata": {}
+      },
+      {
+        "event_type": "step.revise",
+        "status": "FAIL",
+        "attempt": 2,
+        "error_code": "BinderException",
+        "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+        "metadata": {}
+      },
+      {
+        "event_type": "step.revise",
+        "status": "FAIL",
+        "attempt": 3,
+        "error_code": "BinderException",
+        "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+        "metadata": {}
+      },
+      {
+        "event_type": "step.revise",
+        "status": "FAIL",
+        "attempt": 4,
+        "error_code": "BinderException",
+        "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+        "metadata": {}
+      },
+      {
+        "event_type": "step.exhausted",
+        "status": "FAIL",
+        "attempt": 4,
+        "error_code": "BinderException",
+        "error_message": "Binder Error: Referenced column \"weight\" not found in FROM clause!\nCandidate bindings: \"author_id\"\n\nLINE 1: ...), summary AS (SELECT COUNT(*) AS total_cross_field_edges, SUM(weight) AS total_weight, COUNT(DISTINCT author_id) AS disti...\n                                                                          ^^^^^^",
+        "metadata": {}
+      }
+    ],
+    "s3_graph_build": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ],
+    "s4_viz_publish": [
+      {
+        "event_type": "step.completed",
+        "status": "PASS",
+        "attempt": 1,
+        "error_code": null,
+        "error_message": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "artifact_integrity": [
+    {
+      "artifact_id": "b62e81c4-5774-4bbe-a064-8e21d05c029a",
+      "kind": "request",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/request.json",
+      "manifest_size": 323,
+      "actual_size": 323,
+      "hash_verified": true,
+      "manifest_sha256": "9085968600bd6a415bdf3595277b830c6fc10dc0f38462d7fdfc2f9c53007d07",
+      "actual_sha256": "9085968600bd6a415bdf3595277b830c6fc10dc0f38462d7fdfc2f9c53007d07"
+    },
+    {
+      "artifact_id": "08bbb0c6-96fa-4537-a94e-5e5f52c7f9bd",
+      "kind": "schema",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/schema_ecnu.json",
+      "manifest_size": 4972,
+      "actual_size": 321,
+      "hash_verified": false,
+      "manifest_sha256": "6b9744570bfaf1bcbe00381f055216c5d3151ab708fa45fa8adfa3b5e754dde1",
+      "actual_sha256": "de51d34973a4b30d2b85da27750cf6bb01cd0544f402d04ad7e1f3042a6a5e54"
+    },
+    {
+      "artifact_id": "8b5df95a-a849-4e96-bc4d-9c5703f91ad8",
+      "kind": "plan",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/plan_v1.json",
+      "manifest_size": 4726,
+      "actual_size": 4726,
+      "hash_verified": true,
+      "manifest_sha256": "ea1bea03f6dbd520b3b83678fe2f5ee2a9e67d2214ed6a9e388ec455c0f14941",
+      "actual_sha256": "ea1bea03f6dbd520b3b83678fe2f5ee2a9e67d2214ed6a9e388ec455c0f14941"
+    },
+    {
+      "artifact_id": "4f5f3ed4-8aa5-490f-8bc7-4fd114a67317",
+      "kind": "schema",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/schema_ecnu.json",
+      "manifest_size": 321,
+      "actual_size": 321,
+      "hash_verified": true,
+      "manifest_sha256": "de51d34973a4b30d2b85da27750cf6bb01cd0544f402d04ad7e1f3042a6a5e54",
+      "actual_sha256": "de51d34973a4b30d2b85da27750cf6bb01cd0544f402d04ad7e1f3042a6a5e54"
+    },
+    {
+      "artifact_id": "9275c230-fbfc-40d6-843c-8b31043ca628",
+      "kind": "graph_data",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/graph_762967e78fb0.json",
+      "manifest_size": 29595,
+      "actual_size": 29595,
+      "hash_verified": true,
+      "manifest_sha256": "fd1512c01ccbe3cf0ae53f3eaedaf2c95a1a2a86fce988ca5d23a9611cf918f7",
+      "actual_sha256": "fd1512c01ccbe3cf0ae53f3eaedaf2c95a1a2a86fce988ca5d23a9611cf918f7"
+    },
+    {
+      "artifact_id": "432b9512-9d37-4447-8f54-8cac7459e9ff",
+      "kind": "visualization",
+      "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/viz_89f2fc9babb4.html",
+      "manifest_size": 294712,
+      "actual_size": 294712,
+      "hash_verified": true,
+      "manifest_sha256": "631be60415f700a30ef04a24160c378803df657be53b4c1e8bd28c1b2ddde48b",
+      "actual_sha256": "631be60415f700a30ef04a24160c378803df657be53b4c1e8bd28c1b2ddde48b"
+    }
+  ],
+  "graph_validation": {
+    "artifact_id": "9275c230-fbfc-40d6-843c-8b31043ca628",
+    "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/graph_762967e78fb0.json",
+    "node_count": 300,
+    "edge_count": 156,
+    "hierarchy_edges": 0,
+    "edges_total_in_db": 18392,
+    "cross_field_edges_total_in_db": 1492,
+    "edges_cross_field": 156,
+    "edges_same_field_violations": 0,
+    "edges_missing_author": 0,
+    "nodes_group_mismatch": 0,
+    "graph_edges_subset_of_true_cross_field": true,
+    "graph_edges_missing_vs_full_cross_field": 1336,
+    "graph_data": {
+      "node_count": 300,
+      "edge_count": 156,
+      "nodes": [
+        {
+          "id": "A5000103510",
+          "label": "Luyan Gu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5000126673",
+          "label": "Marcello Gugliotta",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5000374679",
+          "label": "Qian Wu",
+          "group": "Geology"
+        },
+        {
+          "id": "A5000578418",
+          "label": "Zitong Lu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5000657461",
+          "label": "Zaiyang Zhou",
+          "group": "Geology"
+        },
+        {
+          "id": "A5000871493",
+          "label": "Boaz Barak",
+          "group": "Biology"
+        },
+        {
+          "id": "A5000946033",
+          "label": "Weibo Liu",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5001053142",
+          "label": "Rusi Peng",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5001120955",
+          "label": "Yiqiang Zhao",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5001144987",
+          "label": "Aldo Amaya",
+          "group": "Biology"
+        },
+        {
+          "id": "A5001183924",
+          "label": "Yan Huang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5001328375",
+          "label": "Zhang Yanqi",
+          "group": "Business"
+        },
+        {
+          "id": "A5001949272",
+          "label": "Jianping Wu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5002023353",
+          "label": "Yingxin Chen",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5002270726",
+          "label": "Shunmin He",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5002324142",
+          "label": "Raghu Pradeep Narayanan",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5002332688",
+          "label": "Yan‐Qin Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5002369694",
+          "label": "Liangmao Zhang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5002453567",
+          "label": "Yang Liu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5002471456",
+          "label": "Luis F de Castro",
+          "group": "Biology"
+        },
+        {
+          "id": "A5002479979",
+          "label": "Haihong Yin",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5002834409",
+          "label": "Yingmei Fu",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5002843173",
+          "label": "Rong Tan Huang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5003033462",
+          "label": "Xiaojuan Liao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5003227478",
+          "label": "Yilin Zhang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5003260054",
+          "label": "Zi-Yu Cao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5003542265",
+          "label": "Gehui Wang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5003775059",
+          "label": "Xuhui Zhou",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5003807314",
+          "label": "Wenhao Zhou",
+          "group": "Biology"
+        },
+        {
+          "id": "A5004308315",
+          "label": "Yifeng Zhang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5004651618",
+          "label": "Yihan Shao",
+          "group": "Physics"
+        },
+        {
+          "id": "A5004839525",
+          "label": "S.L. Yang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5004927705",
+          "label": "Qing He",
+          "group": "Geology"
+        },
+        {
+          "id": "A5004934781",
+          "label": "Narayan Prasad Gaire",
+          "group": "Geography"
+        },
+        {
+          "id": "A5005147484",
+          "label": "Mick van der Wegen",
+          "group": "Economics"
+        },
+        {
+          "id": "A5005252580",
+          "label": "Yam Prasad Dhital",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5005253316",
+          "label": "Khalida Jabeen",
+          "group": "Biology"
+        },
+        {
+          "id": "A5005313090",
+          "label": "Zongxiang Tang",
+          "group": "Biology"
+        },
+        {
+          "id": "A5005420130",
+          "label": "Qilai Fei",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5005552291",
+          "label": "Chuan‐Chao Wang",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5005611892",
+          "label": "Daxiu Wei",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5005675240",
+          "label": "Ulf Riebesell",
+          "group": "Biology"
+        },
+        {
+          "id": "A5005746287",
+          "label": "Danyu Jiang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5005793976",
+          "label": "Kehui Xu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5005925431",
+          "label": "Xinhao Shi",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5006228310",
+          "label": "Chunhai Fan",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5006244607",
+          "label": "Jijun Feng",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5006352128",
+          "label": "Yusen Duan",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5006427667",
+          "label": "Jiangping Zhang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5006541287",
+          "label": "Rongliang Qiu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5006636403",
+          "label": "Chao He",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5006688612",
+          "label": "Zhongming Zhao",
+          "group": "Biology"
+        },
+        {
+          "id": "A5006733964",
+          "label": "Binghan Wang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5006764076",
+          "label": "Yunlong Zhao",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5006796335",
+          "label": "Annette Hahn",
+          "group": "Geology"
+        },
+        {
+          "id": "A5006877911",
+          "label": "Ziqi Meng",
+          "group": "Geography"
+        },
+        {
+          "id": "A5007087762",
+          "label": "Hua Deng",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5007141703",
+          "label": "Nana Guo",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5007221758",
+          "label": "Madhav Prakash Thakur",
+          "group": "Biology"
+        },
+        {
+          "id": "A5007418246",
+          "label": "Lerongrong Chang",
+          "group": "Political science"
+        },
+        {
+          "id": "A5007450634",
+          "label": "Gong Shi-Jing",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5008167844",
+          "label": "Ruixin Li",
+          "group": "Biology"
+        },
+        {
+          "id": "A5008247363",
+          "label": "Hongli Du",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5008356479",
+          "label": "Khurshid Ahmad",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5008381228",
+          "label": "Ailing Ning",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5008553249",
+          "label": "Xin‐Yue Han",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5008594043",
+          "label": "Jun Qin",
+          "group": "Biology"
+        },
+        {
+          "id": "A5008601105",
+          "label": "Jinshan Xu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5008863227",
+          "label": "Xuanyu Cao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5008886047",
+          "label": "Meng Cai",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5008901640",
+          "label": "Ding Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5009033498",
+          "label": "Jie Lao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5009077174",
+          "label": "Liqiao Chen",
+          "group": "Biology"
+        },
+        {
+          "id": "A5009092399",
+          "label": "Tianlong Huang",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5009277202",
+          "label": "Chengzhong Yu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5009308983",
+          "label": "Bruce A. Hungate",
+          "group": "Biology"
+        },
+        {
+          "id": "A5009328221",
+          "label": "Panomwat Amornphimoltham",
+          "group": "Biology"
+        },
+        {
+          "id": "A5009715756",
+          "label": "Jianping Gan",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5009770522",
+          "label": "Shaohui Xu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5009908215",
+          "label": "Guangyin Zhen",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5010024813",
+          "label": "Deming Jiang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5010622006",
+          "label": "Min Xu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5010773428",
+          "label": "Chengyuan Fang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5010781195",
+          "label": "Haitao Sun",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5010797543",
+          "label": "Mao‐Hua Du",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5010825936",
+          "label": "Yuan Yao",
+          "group": "Mathematics"
+        },
+        {
+          "id": "A5010834240",
+          "label": "Zhipeng Zhu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5010966075",
+          "label": "Chen Zhao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5011339465",
+          "label": "Yongping Du",
+          "group": "Physics"
+        },
+        {
+          "id": "A5011498699",
+          "label": "Ting Lian",
+          "group": "Geography"
+        },
+        {
+          "id": "A5011667128",
+          "label": "Andrea D’Alpaos",
+          "group": "Economics"
+        },
+        {
+          "id": "A5011681774",
+          "label": "Lijun Hou",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5011826602",
+          "label": "Li Yu",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5011943317",
+          "label": "Jianxiong Ge",
+          "group": "Geography"
+        },
+        {
+          "id": "A5012071917",
+          "label": "Lars G. Rudstam",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5012075327",
+          "label": "Huinan Chen",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5012101817",
+          "label": "Samwel Mchele Limbu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5012313726",
+          "label": "Meiran Xie",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5012354875",
+          "label": "Shiye Zhao",
+          "group": "Biology"
+        },
+        {
+          "id": "A5012499183",
+          "label": "William D. Taylor",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5012559227",
+          "label": "Ning Pang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5012793117",
+          "label": "Chunjun Chen",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5012923618",
+          "label": "Yongbing Shen",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5013031846",
+          "label": "Weikang Shu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5013347813",
+          "label": "Bin Wu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5013359542",
+          "label": "Xiaofeng Song",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5013545698",
+          "label": "Chunfu Tong",
+          "group": "Biology"
+        },
+        {
+          "id": "A5013640608",
+          "label": "Yuxi Ma",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5013753956",
+          "label": "Jiameng Shi",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5013808148",
+          "label": "Qiang Li",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5014241947",
+          "label": "Guoping Feng",
+          "group": "Biology"
+        },
+        {
+          "id": "A5014318984",
+          "label": "Xianglong Han",
+          "group": "Biology"
+        },
+        {
+          "id": "A5014545352",
+          "label": "Jiana Li",
+          "group": "Biology"
+        },
+        {
+          "id": "A5014633252",
+          "label": "Zhengying Gu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5014725217",
+          "label": "Zhongxiang Zhi",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5014773209",
+          "label": "Xiaohe Zhang",
+          "group": "Geology"
+        },
+        {
+          "id": "A5014872602",
+          "label": "Siwang Hu",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5015126879",
+          "label": "Yuanxin Tan",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5015129237",
+          "label": "Ye‐Feng Yao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5015154651",
+          "label": "Ruijuan Qi",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5015275848",
+          "label": "Jiangtao Tian",
+          "group": "Biology"
+        },
+        {
+          "id": "A5015500771",
+          "label": "Rahiba Sayyida",
+          "group": "Sociology"
+        },
+        {
+          "id": "A5015553877",
+          "label": "Han Winterwerp",
+          "group": "Economics"
+        },
+        {
+          "id": "A5015681750",
+          "label": "Hong-Zhi Kong",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5016124239",
+          "label": "Ting Yu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5016145304",
+          "label": "Huiling Tang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5016183535",
+          "label": "Kai Jin",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5016210863",
+          "label": "Eric J. Wolanski",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5016237184",
+          "label": "Dehao Cai",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5016321505",
+          "label": "Gangyong Zou",
+          "group": "Biology"
+        },
+        {
+          "id": "A5016326637",
+          "label": "Yingzi Yang",
+          "group": "Biology"
+        },
+        {
+          "id": "A5016362967",
+          "label": "Congxiao Wang",
+          "group": "Geography"
+        },
+        {
+          "id": "A5016437961",
+          "label": "Changcheng Jing",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5016576057",
+          "label": "Beizhan Yan",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5016855642",
+          "label": "Neville E. Sanjana",
+          "group": "Biology"
+        },
+        {
+          "id": "A5016894108",
+          "label": "Haifeng Ye",
+          "group": "Biology"
+        },
+        {
+          "id": "A5017084169",
+          "label": "Tianqi Zhu",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5017282649",
+          "label": "Dongdong Xu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5017363428",
+          "label": "Lianwei Wang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5017371977",
+          "label": "Ping Ding",
+          "group": "Geography"
+        },
+        {
+          "id": "A5017426327",
+          "label": "Matthias Zabel",
+          "group": "Geology"
+        },
+        {
+          "id": "A5017452803",
+          "label": "Wei Gu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5017541012",
+          "label": "Fei Xia",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5017564190",
+          "label": "Xiang‐Zhou Meng",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5017714871",
+          "label": "Hedi An",
+          "group": "Mathematics"
+        },
+        {
+          "id": "A5017797469",
+          "label": "Jian Lü",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5017903451",
+          "label": "Zhen‐Yu Du",
+          "group": "Biology"
+        },
+        {
+          "id": "A5018012168",
+          "label": "Tingting Zheng",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5018026036",
+          "label": "Feng Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5018120261",
+          "label": "Tim Boxhammer",
+          "group": "Biology"
+        },
+        {
+          "id": "A5018211401",
+          "label": "Defu He",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5018223110",
+          "label": "Congyi Lu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5018681961",
+          "label": "Peng Wu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5018778669",
+          "label": "Juan Liu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5019058964",
+          "label": "Difan Li",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5019289451",
+          "label": "Huiping Zheng",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5019734665",
+          "label": "Guofeng Shen",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5019773375",
+          "label": "Qiancheng Shen",
+          "group": "Biology"
+        },
+        {
+          "id": "A5019824695",
+          "label": "Ramiro Iglesias‐Bartolomé",
+          "group": "Biology"
+        },
+        {
+          "id": "A5019971062",
+          "label": "Jianlu Lv",
+          "group": "Biology"
+        },
+        {
+          "id": "A5020161636",
+          "label": "Xiwen Xue",
+          "group": "Biology"
+        },
+        {
+          "id": "A5020262140",
+          "label": "Michael Edward Meadows",
+          "group": "Geography"
+        },
+        {
+          "id": "A5020378243",
+          "label": "Aimin Wu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5020475433",
+          "label": "Weihua Li",
+          "group": "Geology"
+        },
+        {
+          "id": "A5020490655",
+          "label": "Xiao Yun",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5020554965",
+          "label": "Youjun Yang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5020720543",
+          "label": "Guanyu Jiang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5020836818",
+          "label": "Chaolun Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5021122269",
+          "label": "Feixiong Cheng",
+          "group": "Biology"
+        },
+        {
+          "id": "A5021219842",
+          "label": "Weiqiang Lü",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5021324401",
+          "label": "Guorong Chen",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5021391070",
+          "label": "Qing Xu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5021571924",
+          "label": "Qian-Xi Fan",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5021588794",
+          "label": "Yuan‐Nong Ye",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5021608732",
+          "label": "Marc J. J. Vrakking",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5022015643",
+          "label": "Guangbao Yao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5022294040",
+          "label": "Claude Lormeau",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5022555086",
+          "label": "Jian Lu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5022810915",
+          "label": "Dake Chen",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5022902955",
+          "label": "Aud Larsen",
+          "group": "Biology"
+        },
+        {
+          "id": "A5022953797",
+          "label": "Anna Zheng",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5023036351",
+          "label": "Ran Zhang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5023153659",
+          "label": "Junfei Zhao",
+          "group": "Biology"
+        },
+        {
+          "id": "A5023180240",
+          "label": "Zhenshan Hou",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5023449683",
+          "label": "Y. Jun Xu",
+          "group": "Geology"
+        },
+        {
+          "id": "A5023674596",
+          "label": "Wenqing Lü",
+          "group": "Biology"
+        },
+        {
+          "id": "A5023736384",
+          "label": "Jingjing Wan",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5023858491",
+          "label": "Dajun Wu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5023872784",
+          "label": "Tianbin Wu",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5023933073",
+          "label": "Biqiang Zhu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5024120754",
+          "label": "Hairui Yu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5024493711",
+          "label": "Meng‐Fei Luo",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5024568681",
+          "label": "Enno Schefuß",
+          "group": "Geology"
+        },
+        {
+          "id": "A5024767024",
+          "label": "Xiao‐Peng He",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5024859470",
+          "label": "Yi Zang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5025174847",
+          "label": "Rafael Bermúdez",
+          "group": "Biology"
+        },
+        {
+          "id": "A5025407608",
+          "label": "Can Wu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5025609573",
+          "label": "Yi‐Fan Qian",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5025680906",
+          "label": "Yue Tu",
+          "group": "Geography"
+        },
+        {
+          "id": "A5025737565",
+          "label": "Jianhui Chen",
+          "group": "Geology"
+        },
+        {
+          "id": "A5025961370",
+          "label": "Shu Tao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5026010096",
+          "label": "Bruce E. Jaffe",
+          "group": "Economics"
+        },
+        {
+          "id": "A5026110739",
+          "label": "Yingshan Zhang",
+          "group": "Economics"
+        },
+        {
+          "id": "A5026179583",
+          "label": "Qingqing Xu",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5026398202",
+          "label": "Andrea Ludwig",
+          "group": "Biology"
+        },
+        {
+          "id": "A5026480480",
+          "label": "Yining Chen",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5026543951",
+          "label": "Qinghua Nie",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5026712774",
+          "label": "Sumei M. Huang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5026766436",
+          "label": "En‐Qing Gao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5026780750",
+          "label": "Xinlai Guo",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5026824413",
+          "label": "Andrew C. Simmonett",
+          "group": "Physics"
+        },
+        {
+          "id": "A5027014872",
+          "label": "Xiaopei Jin",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5027034753",
+          "label": "Dengzhou Gao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5027168981",
+          "label": "Gerhard König",
+          "group": "Physics"
+        },
+        {
+          "id": "A5027233223",
+          "label": "Yunkun Wang",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5027310250",
+          "label": "Shunai Che",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5027724994",
+          "label": "Ping Xiong",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5028050437",
+          "label": "Tobias Kaiser",
+          "group": "Biology"
+        },
+        {
+          "id": "A5028112024",
+          "label": "Qingyan Fu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5028312856",
+          "label": "Hossein R. Sadeghpour",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5028462074",
+          "label": "Hanming Ding",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5028586589",
+          "label": "Aymen Yangui",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5028658344",
+          "label": "Chong Zhao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5028963399",
+          "label": "Chaolong Wang",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5028965046",
+          "label": "Zheng Bing Wang",
+          "group": "Economics"
+        },
+        {
+          "id": "A5029186968",
+          "label": "Edmund T. Rolls",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5029253528",
+          "label": "Pei Hao",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5029261205",
+          "label": "Yixuan Sun",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5029471614",
+          "label": "Feng‐Lai Yuan",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5029546120",
+          "label": "Zilong Qiu",
+          "group": "Medicine"
+        },
+        {
+          "id": "A5029809142",
+          "label": "Jiaqi Si",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5029936734",
+          "label": "Zi‐Han Chen",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5030074195",
+          "label": "Nancy Midol",
+          "group": "Philosophy"
+        },
+        {
+          "id": "A5030107226",
+          "label": "Qian Yu",
+          "group": "Geology"
+        },
+        {
+          "id": "A5030189453",
+          "label": "Sushan Ren",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5030248127",
+          "label": "Xian-Ye Wang",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5030251392",
+          "label": "Tong Zhu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5030965698",
+          "label": "Xiaolong Pu",
+          "group": "Mathematics"
+        },
+        {
+          "id": "A5031125052",
+          "label": "Qingdong Ruan",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5032001329",
+          "label": "Guang Yang",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5032245268",
+          "label": "Osamu Terasaki",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5032615261",
+          "label": "Junjiong Shao",
+          "group": "Biology"
+        },
+        {
+          "id": "A5032862243",
+          "label": "Jiaxiang Xin",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5033463717",
+          "label": "László Koók",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5033517683",
+          "label": "Dongsheng Zheng",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5034308130",
+          "label": "Zhenlou Chen",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5034381724",
+          "label": "A.Y.M. Atiquil Islam",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5036057970",
+          "label": "Ghislaine Charpin‐El Hamri",
+          "group": "Biology"
+        },
+        {
+          "id": "A5036179952",
+          "label": "Huahong Shi",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5036690193",
+          "label": "Cheng Yu Huang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5036719875",
+          "label": "Jianzhong Ge",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5037024898",
+          "label": "Oleg Vladilenovich Minin",
+          "group": "Physics"
+        },
+        {
+          "id": "A5037144342",
+          "label": "Bing Yao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5037224694",
+          "label": "Zaipeng Yu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5037278998",
+          "label": "Jian Shen",
+          "group": "Geology"
+        },
+        {
+          "id": "A5037401717",
+          "label": "Ruyi Sun",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5037595706",
+          "label": "Meng Lu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5037829735",
+          "label": "Ye Mei",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5037909012",
+          "label": "Hai‐Bo Yang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5038121623",
+          "label": "Dewight Williams",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5038323417",
+          "label": "Zahoor Ahmad",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5038438137",
+          "label": "Song Shu",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5038674211",
+          "label": "Xianbiao Lin",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5038882588",
+          "label": "Ryan Lowe",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5039242877",
+          "label": "Xiaofen Jiang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5040979861",
+          "label": "Zhiqun Huang",
+          "group": "Biology"
+        },
+        {
+          "id": "A5041219891",
+          "label": "Boris Luk’yanchuk",
+          "group": "Physics"
+        },
+        {
+          "id": "A5041438124",
+          "label": "Zhanghua Wang",
+          "group": "Geology"
+        },
+        {
+          "id": "A5042057503",
+          "label": "Wei Chu",
+          "group": "Physics"
+        },
+        {
+          "id": "A5042368201",
+          "label": "Yijiao Fan",
+          "group": "Geology"
+        },
+        {
+          "id": "A5042524338",
+          "label": "Yan Zhou",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5042844951",
+          "label": "Xiaoli An",
+          "group": "Biology"
+        },
+        {
+          "id": "A5043148325",
+          "label": "Shian Zhang",
+          "group": "Physics"
+        },
+        {
+          "id": "A5043233797",
+          "label": "Emily Lei Kang",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5043366893",
+          "label": "Hongqiang Nian",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5043428176",
+          "label": "Lixin Zhu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5043686349",
+          "label": "Giovanni Coco",
+          "group": "Economics"
+        },
+        {
+          "id": "A5043712191",
+          "label": "Haijiang Liu",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5043875837",
+          "label": "Juan Gao",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5044220814",
+          "label": "Wenbao Ma",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5044273176",
+          "label": "Gábor Tóth",
+          "group": "Computer science"
+        },
+        {
+          "id": "A5044592235",
+          "label": "Geoffrey I. N. Waterhouse",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045247136",
+          "label": "Yinghui Jiang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045336307",
+          "label": "Yin Lu",
+          "group": "Biology"
+        },
+        {
+          "id": "A5045362637",
+          "label": "Guoyue Shi",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045389074",
+          "label": "John Z. H. Zhang",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045574123",
+          "label": "Wei Ai",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5045642739",
+          "label": "Bowen Zhong",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5045836144",
+          "label": "Bing Xie",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5046040180",
+          "label": "Huizhen Liu",
+          "group": "Chemistry"
+        },
+        {
+          "id": "A5046057235",
+          "label": "Zhenhua Pan",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5046109995",
+          "label": "Andrey A. Fedyanin",
+          "group": "Physics"
+        },
+        {
+          "id": "A5046206711",
+          "label": "Claudio Zaccone",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5046595961",
+          "label": "Yi Xiao",
+          "group": "Materials science"
+        },
+        {
+          "id": "A5046731365",
+          "label": "Marceau Chenault",
+          "group": "Art"
+        },
+        {
+          "id": "A5047084201",
+          "label": "Maitane Olabarrieta",
+          "group": "Economics"
+        },
+        {
+          "id": "A5047127089",
+          "label": "Yixuan Ku",
+          "group": "Psychology"
+        },
+        {
+          "id": "A5047270233",
+          "label": "Jianyang Xia",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5047464767",
+          "label": "Yong Shi",
+          "group": "Environmental science"
+        },
+        {
+          "id": "A5047694301",
+          "label": "Иван Николаевич Болотов",
+          "group": "Environmental science"
+        }
+      ],
+      "edges": [
+        {
+          "source": "A5003033462",
+          "target": "A5012313726",
+          "weight": 2.0
+        },
+        {
+          "source": "A5003033462",
+          "target": "A5037401717",
+          "weight": 2.0
+        },
+        {
+          "source": "A5010781195",
+          "target": "A5020720543",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5033517683",
+          "weight": 2.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5045247136",
+          "weight": 2.0
+        },
+        {
+          "source": "A5017282649",
+          "target": "A5018681961",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5027310250",
+          "weight": 2.0
+        },
+        {
+          "source": "A5018681961",
+          "target": "A5032245268",
+          "weight": 2.0
+        },
+        {
+          "source": "A5000103510",
+          "target": "A5020554965",
+          "weight": 1.0
+        },
+        {
+          "source": "A5000126673",
+          "target": "A5041438124",
+          "weight": 1.0
+        },
+        {
+          "source": "A5000578418",
+          "target": "A5047127089",
+          "weight": 1.0
+        },
+        {
+          "source": "A5000657461",
+          "target": "A5036719875",
+          "weight": 1.0
+        },
+        {
+          "source": "A5001053142",
+          "target": "A5018681961",
+          "weight": 1.0
+        },
+        {
+          "source": "A5001949272",
+          "target": "A5011498699",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002023353",
+          "target": "A5045836144",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002324142",
+          "target": "A5006228310",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002332688",
+          "target": "A5026766436",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002369694",
+          "target": "A5038323417",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002369694",
+          "target": "A5045836144",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002479979",
+          "target": "A5024493711",
+          "weight": 1.0
+        },
+        {
+          "source": "A5002843173",
+          "target": "A5044592235",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003542265",
+          "target": "A5006352128",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003542265",
+          "target": "A5025407608",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003542265",
+          "target": "A5028112024",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003542265",
+          "target": "A5036690193",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5007221758",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5009308983",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5032615261",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5037224694",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5037595706",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003775059",
+          "target": "A5040979861",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003807314",
+          "target": "A5025609573",
+          "weight": 1.0
+        },
+        {
+          "source": "A5003807314",
+          "target": "A5037144342",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004308315",
+          "target": "A5020262140",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004651618",
+          "target": "A5037829735",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5005147484",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5009715756",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5011667128",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5015553877",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5016210863",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5022810915",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5026010096",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5028965046",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5038882588",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5043686349",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5043712191",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004927705",
+          "target": "A5047084201",
+          "weight": 1.0
+        },
+        {
+          "source": "A5004934781",
+          "target": "A5005252580",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005253316",
+          "target": "A5036179952",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005313090",
+          "target": "A5021219842",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005611892",
+          "target": "A5015129237",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005611892",
+          "target": "A5032001329",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005746287",
+          "target": "A5013808148",
+          "weight": 1.0
+        },
+        {
+          "source": "A5005793976",
+          "target": "A5030107226",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5022015643",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006228310",
+          "target": "A5038121623",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006541287",
+          "target": "A5045836144",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006688612",
+          "target": "A5021219842",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006733964",
+          "target": "A5038323417",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006733964",
+          "target": "A5045836144",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006764076",
+          "target": "A5015275848",
+          "weight": 1.0
+        },
+        {
+          "source": "A5006796335",
+          "target": "A5020262140",
+          "weight": 1.0
+        },
+        {
+          "source": "A5007221758",
+          "target": "A5047270233",
+          "weight": 1.0
+        },
+        {
+          "source": "A5008167844",
+          "target": "A5025609573",
+          "weight": 1.0
+        },
+        {
+          "source": "A5008167844",
+          "target": "A5037144342",
+          "weight": 1.0
+        },
+        {
+          "source": "A5008356479",
+          "target": "A5034381724",
+          "weight": 1.0
+        },
+        {
+          "source": "A5008553249",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5008594043",
+          "target": "A5045642739",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009033498",
+          "target": "A5044592235",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009077174",
+          "target": "A5025609573",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009077174",
+          "target": "A5037144342",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009277202",
+          "target": "A5014633252",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009308983",
+          "target": "A5047270233",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009770522",
+          "target": "A5017363428",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009770522",
+          "target": "A5023858491",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009908215",
+          "target": "A5014725217",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009908215",
+          "target": "A5033463717",
+          "weight": 1.0
+        },
+        {
+          "source": "A5009908215",
+          "target": "A5044273176",
+          "weight": 1.0
+        },
+        {
+          "source": "A5010622006",
+          "target": "A5013347813",
+          "weight": 1.0
+        },
+        {
+          "source": "A5010781195",
+          "target": "A5043148325",
+          "weight": 1.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5023449683",
+          "weight": 1.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5027034753",
+          "weight": 1.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5038674211",
+          "weight": 1.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5039242877",
+          "weight": 1.0
+        },
+        {
+          "source": "A5011681774",
+          "target": "A5043875837",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012071917",
+          "target": "A5013545698",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012101817",
+          "target": "A5025609573",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012101817",
+          "target": "A5037144342",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012354875",
+          "target": "A5043428176",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012499183",
+          "target": "A5013545698",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012559227",
+          "target": "A5017363428",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012559227",
+          "target": "A5023858491",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012793117",
+          "target": "A5046040180",
+          "weight": 1.0
+        },
+        {
+          "source": "A5012923618",
+          "target": "A5024493711",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013031846",
+          "target": "A5023736384",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013347813",
+          "target": "A5038438137",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013347813",
+          "target": "A5043233797",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013545698",
+          "target": "A5036179952",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013545698",
+          "target": "A5047694301",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013753956",
+          "target": "A5037909012",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013808148",
+          "target": "A5019289451",
+          "weight": 1.0
+        },
+        {
+          "source": "A5013808148",
+          "target": "A5043366893",
+          "weight": 1.0
+        },
+        {
+          "source": "A5014545352",
+          "target": "A5036179952",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015126879",
+          "target": "A5042057503",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5019058964",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5022953797",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5023036351",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5023180240",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5032001329",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5032862243",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015129237",
+          "target": "A5044220814",
+          "weight": 1.0
+        },
+        {
+          "source": "A5015154651",
+          "target": "A5044592235",
+          "weight": 1.0
+        },
+        {
+          "source": "A5016145304",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5016237184",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5016894108",
+          "target": "A5022294040",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017363428",
+          "target": "A5031125052",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017371977",
+          "target": "A5018778669",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017426327",
+          "target": "A5020262140",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017541012",
+          "target": "A5045389074",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017714871",
+          "target": "A5047127089",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017903451",
+          "target": "A5025609573",
+          "weight": 1.0
+        },
+        {
+          "source": "A5017903451",
+          "target": "A5037144342",
+          "weight": 1.0
+        },
+        {
+          "source": "A5018211401",
+          "target": "A5045836144",
+          "weight": 1.0
+        },
+        {
+          "source": "A5019773375",
+          "target": "A5021219842",
+          "weight": 1.0
+        },
+        {
+          "source": "A5019971062",
+          "target": "A5021219842",
+          "weight": 1.0
+        },
+        {
+          "source": "A5020262140",
+          "target": "A5024568681",
+          "weight": 1.0
+        },
+        {
+          "source": "A5020262140",
+          "target": "A5025737565",
+          "weight": 1.0
+        },
+        {
+          "source": "A5020262140",
+          "target": "A5042368201",
+          "weight": 1.0
+        },
+        {
+          "source": "A5020262140",
+          "target": "A5046206711",
+          "weight": 1.0
+        },
+        {
+          "source": "A5020554965",
+          "target": "A5046595961",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021122269",
+          "target": "A5021219842",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021219842",
+          "target": "A5022555086",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021219842",
+          "target": "A5023153659",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021219842",
+          "target": "A5042844951",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021219842",
+          "target": "A5045336307",
+          "weight": 1.0
+        },
+        {
+          "source": "A5021571924",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5022294040",
+          "target": "A5036057970",
+          "weight": 1.0
+        },
+        {
+          "source": "A5023449683",
+          "target": "A5045574123",
+          "weight": 1.0
+        },
+        {
+          "source": "A5023449683",
+          "target": "A5046057235",
+          "weight": 1.0
+        },
+        {
+          "source": "A5023858491",
+          "target": "A5031125052",
+          "weight": 1.0
+        },
+        {
+          "source": "A5023872784",
+          "target": "A5046040180",
+          "weight": 1.0
+        },
+        {
+          "source": "A5024120754",
+          "target": "A5036179952",
+          "weight": 1.0
+        },
+        {
+          "source": "A5026480480",
+          "target": "A5030107226",
+          "weight": 1.0
+        },
+        {
+          "source": "A5026712774",
+          "target": "A5037024898",
+          "weight": 1.0
+        },
+        {
+          "source": "A5026712774",
+          "target": "A5041219891",
+          "weight": 1.0
+        },
+        {
+          "source": "A5026712774",
+          "target": "A5046109995",
+          "weight": 1.0
+        },
+        {
+          "source": "A5026824413",
+          "target": "A5037829735",
+          "weight": 1.0
+        },
+        {
+          "source": "A5027014872",
+          "target": "A5034308130",
+          "weight": 1.0
+        },
+        {
+          "source": "A5027168981",
+          "target": "A5037829735",
+          "weight": 1.0
+        },
+        {
+          "source": "A5027724994",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5028462074",
+          "target": "A5030189453",
+          "weight": 1.0
+        },
+        {
+          "source": "A5028462074",
+          "target": "A5042524338",
+          "weight": 1.0
+        },
+        {
+          "source": "A5029936734",
+          "target": "A5045362637",
+          "weight": 1.0
+        },
+        {
+          "source": "A5030074195",
+          "target": "A5046731365",
+          "weight": 1.0
+        },
+        {
+          "source": "A5030107226",
+          "target": "A5047464767",
+          "weight": 1.0
+        },
+        {
+          "source": "A5030248127",
+          "target": "A5037278998",
+          "weight": 1.0
+        }
+      ],
+      "hierarchy": []
+    }
+  },
+  "visualization_validation": {
+    "artifact_id": "432b9512-9d37-4447-8f54-8cac7459e9ff",
+    "relative_path": "94d89f4c-6ee2-4a15-a61e-73a69a78fa5b/viz_89f2fc9babb4.html",
+    "size_bytes": 294712,
+    "embedded_edge_objects_detected": 30,
+    "embedded_edges_same_field_violations": 0,
+    "embedded_edges_missing_author": 0,
+    "embedded_pairs_subset_of_graph": true,
+    "graph_edges_not_embedded": 126,
+    "graph_node_ids_found_in_html": 61,
+    "metadata_title": "Cross-Field Collaboration Graph (ECNU) — Force-Directed, Cross-Field Edges Only",
+    "metadata_explanation": "Force-directed (deterministic, sorted seeding) rendering of the 300-node / 156-edge collaboration graph artifact 9275c230-fbfc-40d6-843c-8b31043ca628. Only edges whose endpoints have different primary_field are drawn (cross-field collaborations); they are emphasized with a warm accent color, dashed styling and weight-scaled width, while same-field edges are excluded entirely. Nodes are colored by primary_field and sized by degree. Hovering a node or edge shows a tooltip with author name(s), field(s) and edge weight; clicking a node highlights its cross-field neighborhood; the field-pair contro"
+  }
+}

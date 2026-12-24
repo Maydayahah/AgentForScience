@@ -23,6 +23,67 @@ from core.observability.events import EventLogger
 
 TOOL_CATALOG_VERSION = "1.0"
 
+_NODE_OBJ_RE = re.compile(
+    r"\{\s*['\"]?id['\"]?\s*:\s*['\"]([^'\"]+)['\"]\s*,\s*['\"]?label['\"]?\s*:\s*['\"]([^'\"]*)['\"]\s*,\s*['\"]?group['\"]?\s*:\s*['\"]([^'\"]*)['\"]\s*\}"
+)
+_EDGE_OBJ_RE = re.compile(
+    r"\{\s*['\"]?source['\"]?\s*:\s*['\"]([^'\"]+)['\"]\s*,\s*['\"]?target['\"]?\s*:\s*['\"]([^'\"]+)['\"]\s*,\s*['\"]?weight['\"]?\s*:\s*([0-9eE.+-]+)\s*\}"
+)
+
+
+def validate_html_against_graph(html: str, store: ArtifactStore, data_artifact_ids: list[Any]) -> dict[str, Any]:
+    """Verify inline node/edge literals in generated HTML exactly match a referenced graph artifact."""
+    graphs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for aid in data_artifact_ids or []:
+        try:
+            rec, path = store.get(str(aid))
+        except KeyError:
+            continue
+        if rec.get("kind") == "graph_data":
+            graphs.append((rec, json.loads(path.read_text(encoding="utf-8"))))
+    if not graphs:
+        return {}
+    rec, g = graphs[0]
+    nodes = {m.group(1): (m.group(2), m.group(3)) for m in _NODE_OBJ_RE.finditer(html)}
+    edges = {frozenset((m.group(1), m.group(2))): float(m.group(3)) for m in _EDGE_OBJ_RE.finditer(html)}
+    g_nodes = {str(n["id"]): (str(n["label"]), str(n["group"])) for n in g.get("nodes", [])}
+    g_edges = {frozenset((str(e["source"]), str(e["target"]))): float(e["weight"]) for e in g.get("edges", [])}
+    problems: list[str] = []
+    if g_nodes and not nodes:
+        problems.append("no node objects detected in HTML")
+    else:
+        missing_nodes = set(g_nodes) - set(nodes)
+        extra_nodes = set(nodes) - set(g_nodes)
+        if missing_nodes:
+            problems.append(f"{len(missing_nodes)} graph nodes missing from HTML (e.g. {sorted(missing_nodes)[:3]})")
+        if extra_nodes:
+            problems.append(f"{len(extra_nodes)} HTML nodes absent from graph artifact (e.g. {sorted(extra_nodes)[:3]})")
+        mismatched = [nid for nid in set(nodes) & set(g_nodes) if nodes[nid] != g_nodes[nid]]
+        if mismatched:
+            problems.append(f"{len(mismatched)} nodes have altered label/group (e.g. {sorted(mismatched)[:3]})")
+    if g_edges and not edges:
+        problems.append("no edge objects detected in HTML")
+    else:
+        missing_edges = set(g_edges) - set(edges)
+        extra_edges = set(edges) - set(g_edges)
+        if missing_edges:
+            problems.append(f"{len(missing_edges)} graph edges missing from HTML")
+        if extra_edges:
+            problems.append(f"{len(extra_edges)} HTML edges absent from graph artifact (fabricated or unverified)")
+        weight_mismatch = [k for k in set(edges) & set(g_edges) if abs(edges[k] - g_edges[k]) > 1e-9]
+        if weight_mismatch:
+            problems.append(f"{len(weight_mismatch)} edges have altered weights")
+    if problems:
+        raise ValueError(
+            "VIZ_DATA_MISMATCH vs graph artifact " + rec["artifact_id"] + ": " + "; ".join(problems)
+            + ". Embed data exactly as {id,label,group} nodes and {source,target,weight} edges, or write __SCIFLOW_DATA__ as a JS expression and let the tool inject the referenced graph data."
+        )
+    return {
+        "validated_graph_artifact_id": rec["artifact_id"],
+        "embedded_nodes": len(nodes),
+        "embedded_edges": len(edges),
+    }
+
 CATALOG: list[dict[str, Any]] = [
     {
         "name": "dataset.inspect_schema",
@@ -173,23 +234,48 @@ class ToolRunner:
             metadata=metadata or {},
         )
 
+    @staticmethod
+    def _audit_args(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Redacted, size-bounded tool arguments for the event ledger (SQL is kept verbatim)."""
+        keep_keys = {"dataset_scope", "sql", "node_sql", "edge_sql", "hierarchy_sql", "table", "max_nodes", "min_weight", "title", "engine", "libs", "data_artifact_ids", "required_interactions", "artifact_id"}
+        preview: dict[str, Any] = {}
+        for key, value in args.items():
+            if key not in keep_keys:
+                continue
+            if isinstance(value, str):
+                preview[key] = value[:12000]
+            elif isinstance(value, (list, tuple)):
+                preview[key] = list(value)[:30]
+            else:
+                preview[key] = value
+        if tool == "viz.publish" and isinstance(args.get("content"), str):
+            content = args["content"]
+            preview["content_chars"] = len(content)
+            preview["content_sha256"] = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        return preview
+
     def execute(self, *, tool: str, args: dict[str, Any], run_id: str, stage_id: str, actor: str, attempt: int = 1) -> ToolResult:
         started = time.perf_counter()
         args_hash = hashlib.sha256(json.dumps(args, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
+        audit_args = self._audit_args(tool, args)
         self.logger.emit(
             run_id=run_id, stage_id=stage_id, event_type="tool.execution_started",
             actor=actor, action=tool, status="RUNNING", attempt=attempt,
-            metadata={"args_sha256": args_hash, "tool_catalog_version": TOOL_CATALOG_VERSION},
+            metadata={"args_sha256": args_hash, "args_preview": audit_args, "tool_catalog_version": TOOL_CATALOG_VERSION},
         )
         try:
             result = self._dispatch(tool, args, run_id, stage_id, actor)
         except Exception as exc:  # noqa: BLE001 - sanitized diagnostics only
+            error_code = type(exc).__name__
+            message = str(exc)
+            if "VIZ_DATA_MISMATCH" in message:
+                error_code = "VIZ_DATA_MISMATCH"
             result = ToolResult(
                 status="FAIL",
                 tool=tool,
-                error_code=type(exc).__name__,
-                error_message=str(exc)[:400],
-                summary=f"{tool} failed: {type(exc).__name__}",
+                error_code=error_code,
+                error_message=message[:4000],
+                summary=f"{tool} failed: {error_code}",
             )
         duration_ms = (time.perf_counter() - started) * 1000
         self.logger.emit(
@@ -198,7 +284,7 @@ class ToolRunner:
             duration_ms=duration_ms,
             output_artifact_ids=[result.artifact_id] if result.artifact_id else [],
             error_code=result.error_code, error_message=result.error_message,
-            metadata={"args_sha256": args_hash, "summary": result.summary[:300]},
+            metadata={"args_sha256": args_hash, "args_preview": audit_args, "summary": result.summary[:300]},
         )
         result.duration_ms = round(duration_ms, 2)
         return result
@@ -225,7 +311,7 @@ class ToolRunner:
                     "columns": [{"name": c[0], "type": c[1]} for c in cols],
                     "sample": [list(r) for r in sample],
                 }
-            rec = self._save(kind="schema", rel=f"{run_id}/schema_{scope}.json", obj=schema, producer=actor)
+            rec = self._save(kind="schema", rel=f"{run_id}/schema_{scope}_{rec_nonce(scope, sorted(schema.keys()))}.json", obj=schema, producer=actor)
             return ToolResult(status="PASS", tool=tool, artifact_id=rec["artifact_id"], summary=f"inspected {len(schema)} tables", data={"schema": schema})
 
         if tool == "dataset.query_sql":
@@ -288,12 +374,33 @@ class ToolRunner:
             content = args.get("content")
             if engine == "html_standalone":
                 html = str(content or "")
+                data_ids = args.get("data_artifact_ids") or []
+                viz_meta_extra: dict[str, Any] = {}
+                if "__SCIFLOW_DATA__" in html:
+                    for aid in data_ids:
+                        try:
+                            rec_d, path_d = self.store.get(str(aid))
+                        except KeyError:
+                            continue
+                        if rec_d.get("kind") == "graph_data":
+                            graph_obj = json.loads(path_d.read_text(encoding="utf-8"))
+                            payload = json.dumps({
+                                "nodes": graph_obj.get("nodes", []),
+                                "edges": graph_obj.get("edges", []),
+                                "hierarchy": graph_obj.get("hierarchy", []),
+                            }, ensure_ascii=False, separators=(",", ":"))
+                            html = html.replace("__SCIFLOW_DATA__", payload)
+                            viz_meta_extra["injected_graph_artifact_id"] = rec_d["artifact_id"]
+                            break
+                    if "injected_graph_artifact_id" not in viz_meta_extra:
+                        raise ValueError("HTML uses __SCIFLOW_DATA__ but data_artifact_ids contains no graph_data artifact")
                 if not html.strip() or len(html.encode("utf-8")) > MAX_HTML_BYTES:
                     raise ValueError("invalid or oversized HTML content")
                 if _FORBIDDEN_HTML.search(html):
                     raise ValueError("HTML contains forbidden external/network/navigation constructs")
                 if "sciflow-visual" not in html:
                     raise ValueError("HTML must contain a 'sciflow-visual' root element")
+                viz_meta_extra.update(validate_html_against_graph(html, self.store, data_ids))
                 libs = args.get("libs") or []
                 lib_scripts = []
                 for lib in libs:
@@ -306,7 +413,9 @@ class ToolRunner:
                     + "".join(lib_scripts)
                     + "</head><body>" + html + "</body></html>"
                 )
-                rec = self._save(kind="visualization", rel=f"{run_id}/viz_{rec_nonce(title, wrapped)}.html", obj=wrapped.encode("utf-8"), producer=actor, content_type="text/html", parent_ids=args.get("data_artifact_ids") or [], metadata={"title": title, "engine": engine, "libs": libs, "required_interactions": args.get("required_interactions", []), "explanation": args.get("explanation", "")})
+                meta = {"title": title, "engine": engine, "libs": libs, "required_interactions": args.get("required_interactions", []), "explanation": args.get("explanation", "")}
+                meta.update(viz_meta_extra)
+                rec = self._save(kind="visualization", rel=f"{run_id}/viz_{rec_nonce(title, wrapped)}.html", obj=wrapped.encode("utf-8"), producer=actor, content_type="text/html", parent_ids=data_ids, metadata=meta)
             elif engine == "vega_lite":
                 if not isinstance(content, dict) or "mark" not in content:
                     raise ValueError("Vega-Lite spec must be an object with 'mark'")
