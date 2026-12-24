@@ -210,6 +210,10 @@
 - Evidence: `docs/UX_WORKSPACE_REFACTOR.md`, `artifacts/evidence/ux/` (25 files: screenshots, interaction JSONs, `acceptance_evidence.json`).
 - Notes/limits: run 1 PARTIAL is evaluator `revise` (uncertainty, artifact not fully inspected), run 5 produced an honest proxy chart (PASS), run 6 is the real failure and still records legacy `MISSING_ROWS` (new `CAPABILITY_TOOL_MISMATCH` added after it); fit shim scales very tall charts small; follow-up visualization declares prior graph as data parent while values come from current-run query (`805e696c`); `BLOCKER-SANDBOX` unchanged; all human gates `HUMAN_REVIEW_PENDING`.
 
+## P16 — R3 Review Correction (REV-001..REV-006) — IN PROGRESS
+
+- REV-002 (data semantics) — PASS: `publication_year_totals` complete OpenAlex yearly totals added beside the 120/year sample; tracked dataset notes (`datasets/metadata/`) forwarded to planner/roles/evaluator so sample counts are never reported as population totals. Code commit `21196ac30d8fe45adf87c5ba01cf4aadc89694fd`; doc `docs/REV002_DATA_SEMANTICS.md`; tests 26 passed.
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

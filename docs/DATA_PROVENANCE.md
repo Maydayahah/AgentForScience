@@ -19,6 +19,20 @@ All data used in demos is **real**, fetched from public APIs/archives. No synthe
   - `work_references`: directed work → external `referenced_works` IDs (real OpenAlex IDs; external works are not materialized, so induced-subgraph citation metrics are **not** computed on this subset).
 - **Bias / limits:** first 120 works per year ordered by publication date desc is a date-biased slice within each year, not a uniform random sample; concept assignments are OpenAlex algorithmic classifications; ECNU-only coauthorship excludes external collaborators' non-ECNU works.
 
+### Dataset A — COMPLETE annual publication totals (REV-002, added 2026-12-24)
+
+- **Why:** the P01 subset is a stratified sample of 120 works/year; its per-year row counts (always 120) are NOT real annual output. Real yearly totals are stored separately so trends use true counts while network analyses keep using the sample.
+- **Source / query:** OpenAlex REST API `GET /works?filter=institutions.ror:https://ror.org/02n96ep67,publication_year:2015-2022&group_by=publication_year` (all work types) and the same filter plus `type:article` (journal articles). Retrieved 2026-12-24 (UTC).
+- **Table (duckdb `ecnu_subset.duckdb`):** `publication_year_totals(publication_year, total_works, journal_articles, retrieved_utc, source)`.
+- **Counts (all work types):** 2015=2,536; 2016=2,592; 2017=2,965; 2018=3,302; 2019=4,035; 2020=4,468; 2021=5,060; 2022=5,423; total 30,381. Journal articles (`type=article`): 2,046; 2,052; 2,370; 2,612; 3,169; 3,466; 3,951; 4,218; total 23,884.
+- **Verification:** grouped counts sum equals `meta.count` for both raw responses (30,381 and 23,884). Raw response files committed under `artifacts/evidence/raw/rev002_openalex_*.json` with SHA256 recorded in `artifacts/evidence/rev002_openalex_annual_totals.json`. Live re-fetch later returned HTTP 429 (shared free OpenAlex daily budget), so the table was built from the raw responses saved earlier the same session (script `datasets/scripts/fetch_openalex_annual_totals.py`, `--raw-total/--raw-articles` flags).
+- **Caveats:** OpenAlex is a living index (counts reflect retrieval time); `total_works` includes articles, reviews, conference papers, book chapters, preprints and other indexed types; journal_articles restricts to `type=article`.
+
+### Dataset scope metadata (read by the Agent at runtime)
+
+- `datasets/metadata/<scope>.json` (tracked) holds `dataset_notes` (authoritative provenance/caveats) and per-table notes (`complete` true/false, `description`, `use_for`, `caveats`).
+- `dataset.inspect_schema` attaches these notes to each table, the harness forwards them to the planner, every role and the evaluator, and role prompts require respecting complete vs sample tables. `ecnu.json` marks `publication_year_totals` complete=true and `works` and all tables derived from it complete=false; `sciscinet.json` marks `papers` as a byte-range sample with precomputed metrics.
+
 ## Dataset B — Project 2: SciSciNet v1 precomputed metrics range sample
 
 - **Source:** `SciSciNet_Papers.tsv` from `Northwestern-CSSI/sciscinet-v1` on Hugging Face:
