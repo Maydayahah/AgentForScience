@@ -237,6 +237,13 @@
 - Honest limitations: narration is synthetic macOS TTS, not a human voice; 10 fps snapshot pipeline, not OS screen capture; videos are local files only — no upload, no hosted link, no email; `BLOCKER-SANDBOX`, local unauthenticated backend and `HUMAN_REVIEW_PENDING` gates are unchanged. No case-specific workflow was added for the demo; scene pages are the existing saved runs/artifacts.
 - Docs updated to match: `docs/DEMO.md`, `README.md`, `projects/explorer/README.md`, `docs/DELIVERY_CHECKLIST.md`, `docs/FINAL_DELIVERY_CHECK.md`, `docs/REAL_LLM_EVIDENCE.md`, `docs/TEST_MATRIX.md` (`T-P10-02`).
 
+## Final Delivery — public GitHub push (2026-12-25) — PUSHED (public)
+
+- User supplied the repository URL <https://github.com/Maydayahah/AgentForScience>; it was verified via GitHub API as **public**, empty (size 0), `default_branch: main`. Because the repo is public and AGENTS.md forbids unapproved public publishing, the user was asked and explicitly confirmed: push to the public repo, local `feat/sciflow-harness` → `main`.
+- Actions: `git remote add origin https://github.com/Maydayahah/AgentForScience.git`; `git push -u origin feat/sciflow-harness:main` (exit 0, `[new branch] feat/sciflow-harness -> main`, tracking `origin/main`). First pushed commit `23bfc9000e419065a1cc5061dc68d74182fb832d`.
+- Verification: `git ls-remote origin` → `refs/heads/main` equals local HEAD; GitHub API `visibility: public`, `default_branch: main`; raw `README.md` HTTP 200 and repo page HTTP 200. History scan: `.env`/key files never committed (only `.env.example`); `sk-` scan hits only the dummy literal `sk-ABCDEFGHIJKLMNOP1234567890` in `tests/unit/test_observability.py`; `*.mp4` stays gitignored (videos not uploaded; manifest/stills/scripts tracked). Six tracked evidence/doc files contain local absolute paths `/Users/zhongyibugu/...` and are now public — recorded as a limitation, history not rewritten.
+- Docs updated to reflect pushed state: `README.md` (repo link, status row, limitation), `projects/explorer/README.md`, `projects/reproduction/README.md`, `docs/DELIVERY_CHECKLIST.md`, `docs/FINAL_DELIVERY_CHECK.md` (repository + shared-link rows now PASS; limitation 1 updated), `docs/REAL_LLM_EVIDENCE.md`, `docs/DEMO.md`, `docs/TEST_MATRIX.md` (`T-FINAL-REPO-01`). No submission email sent, no hosted demo-video upload, no separate Project 2 repo, no force push/history rewrite. Human gates remain `HUMAN_REVIEW_PENDING`.
+
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

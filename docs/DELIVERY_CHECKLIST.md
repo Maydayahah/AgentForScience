@@ -4,11 +4,11 @@ Audited 2026-12-25 against the current workspace; agent verification only. All h
 
 | Item | Status | Actual path / note |
 |---|---|---|
-| Project 1 repository | READY (local only) | This workspace, branch `feat/sciflow-harness`; harness/backend/frontend under `core/`, `projects/explorer/`; setup in `README.md` and `projects/explorer/README.md`. No GitHub remote. |
-| Project 2 repository + README | READY (local only) | Shares `core/`; code under `projects/reproduction/` (CLI, prompts, output), entry scripts in `scripts/` and `datasets/scripts/`; README in `projects/reproduction/README.md`. Independent GitHub repo split pending user authorization. |
+| Project 1 repository | READY (pushed, public) | <https://github.com/Maydayahah/AgentForScience> (branch `main`, pushed 2026-12-25 with user authorization from local `feat/sciflow-harness`); harness/backend/frontend under `core/`, `projects/explorer/`; setup in `README.md` and `projects/explorer/README.md`. Both projects share this public monorepo. |
+| Project 2 repository + README | READY (pushed, public) | Same public repository <https://github.com/Maydayahah/AgentForScience> (branch `main`), sharing `core/`; code under `projects/reproduction/` (CLI, prompts, output), entry scripts in `scripts/` and `datasets/scripts/`; README in `projects/reproduction/README.md`. Separate independent Project 2 repo is not split out (monorepo only). |
 | Root / dataset documentation | READY | `README.md`, `projects/explorer/README.md`, `projects/reproduction/README.md`, `datasets/README.md`, `docs/DATA_PROVENANCE.md`. |
-| GitHub repository URLs | NOT_CREATED | No remote configured, no push performed (requires explicit user authorization). |
-| Design Test Option A figures | READY (local only) | `docs/design/project1_architecture.{svg,png,pdf}`, `docs/design/project2_reproduction.{svg,png,pdf}`; refreshed for final verified state (real LLM runs, UI workspace, sandbox boundary). Editable source is `.svg`. |
+| GitHub repository URLs | PUSHED — <https://github.com/Maydayahah/AgentForScience> (public, branch `main`) | Local remote `origin` added and pushed with explicit user authorization on 2026-12-25 (`feat/sciflow-harness` → `main`); first pushed commit `23bfc9000e419065a1cc5061dc68d74182fb832d`. Verified: `git ls-remote origin` `refs/heads/main` == local HEAD, raw README HTTP 200, GitHub API `visibility: public`, `default_branch: main`. History scanned: no real credentials (only the dummy unit-test literal `sk-ABCDEFGHIJKLMNOP1234567890`); `.env` and `*.mp4` are gitignored. Repository is public, so the materials are publicly visible. |
+| Design Test Option A figures | READY (in public GitHub repo) | `docs/design/project1_architecture.{svg,png,pdf}`, `docs/design/project2_reproduction.{svg,png,pdf}`; refreshed for final verified state (real LLM runs, UI workspace, sandbox boundary). Editable source is `.svg`. Published in the public repository <https://github.com/Maydayahah/AgentForScience> (branch `main`). |
 | Project 1 interactive Web UI | READY (local) | `http://127.0.0.1:8765` (uvicorn loopback only; unauthenticated, do not expose). Chat workspace, live trace, saved history gallery, `Continue from this result`, Evidence/Trace tabs, refresh restore. Verified in real WKWebView: `artifacts/evidence/ux/final/final_ui_verification_evidence.json` + 6 screenshots. Limitation: text-only follow-up `e81c7f66…` is `PARTIAL`. |
 | Project 1 three visualization capabilities | PASS (agent verification) | Bar chart Q1 `59f5200a…` / viz `1600dbe7…`; force network Q2 `e34daa9b…` / viz `0bb1d412…`; hierarchical edge bundling Q3 `3b669759…` / viz `324a72da…`; held-out heatmap `8c4e853a…` + follow-up `8119958e…` PASS. Real WebKit `interaction_pass=true`. Evidence `docs/REV003_THREE_VIZ.md`, `docs/REV004_GENERALITY_FOLLOWUP.md`, `artifacts/evidence/rev003/`, `artifacts/evidence/rev004/`. |
 | Code / security boundary audit | PASS (agent audit, 13/13 checks) | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json`. SQL read-only guard + DuckDB lockdown, CSP + `sandbox="allow-scripts"` iframe, provenance guard. `code.execute_untrusted` remains fail-closed `SANDBOX_UNAVAILABLE`. |
@@ -19,7 +19,7 @@ Audited 2026-12-25 against the current workspace; agent verification only. All h
 | Real LLM end-to-end runs | PASS (real DeepSeek `deepseek-flash`) | No longer blocked: runs recorded in `docs/REAL_LLM_EVIDENCE.md` and `artifacts/evidence/`. `.env` key never committed or logged. |
 | Isolated arbitrary code execution | BLOCKED (fail-closed by design) | `BLOCKER-SANDBOX`: no verified OS/container sandbox; `code.execute_untrusted` returns `SANDBOX_UNAVAILABLE` (ADR-002). SQL/HTML guardrails are defense-in-depth, not a formal sandbox. |
 | Human review gates R0–R4 and REV-* | HUMAN_REVIEW_PENDING | `docs/REVIEW.md`; agent self-checks never count as approval. |
-| Submission email / external publication / remote links | NOT_SENT / NOT_CREATED | Requires explicit user final review and authorization. |
+| Submission email / external publication / hosted links | NOT_SENT / PARTIAL | Public GitHub repository URL exists (above); submission email to Yifang is **not sent**; no separate hosted video/Design Test link beyond the public repository. |
 
 ## Known limitations (not hidden)
 
@@ -28,7 +28,8 @@ Audited 2026-12-25 against the current workspace; agent verification only. All h
 3. Local backend is loopback-only, no authentication/CSRF; artifact hashes are local, not signed.
 4. Scientific scope: SciSciNet byte-range sample is deterministic and not uniform random; `Disruption` is precomputed, not recomputed; 70,303 rows (49,303 in 1954–2014), partial replication, correlational only.
 5. No Word/PDF export of the final Agent-driven reproduction report (Markdown + evidence JSON + `report.docx` deterministic baseline exist).
-6. No remote repositories, hosted Design Test links, uploaded demo videos, or submission email; human review pending. Demo videos exist as local MP4s only (`docs/demo/`), rendered from the live local app with synthetic TTS narration.
+6. Public GitHub repository <https://github.com/Maydayahah/AgentForScience> exists (`main`); submission email not sent; demo videos exist as local MP4s only (`docs/demo/`, gitignored, not uploaded); no separate hosted Design Test link; human review pending. Both projects share one public monorepo (no separate Project 2 repo). Some tracked evidence/docs contain local absolute paths `/Users/zhongyibugu/...` and the repo is public.
+7. Repository visibility: pushed to a **public** repository with user confirmation; code, docs and sanitized evidence (no API keys) are publicly visible. If the materials must be private, switch repository visibility on GitHub (no local change needed).
 
 ## Reproducible verification commands
 
@@ -40,6 +41,7 @@ curl -s http://127.0.0.1:8765/health
 .venv/bin/python scripts/rev006_code_security_audit.py
 .venv/bin/python scripts/build_demo_videos.py --project all   # optional re-record; backend must be running on 127.0.0.1:8765
 shasum -a 256 docs/demo/project1_demo.mp4 docs/demo/project2_demo.mp4   # local MP4s (gitignored; not present in a fresh clone until re-recorded)
+git remote -v && git ls-remote origin   # expect refs/heads/main == local HEAD
 git status --short && git log --oneline -12
 cat docs/FINAL_DELIVERY_CHECK.md docs/DEMO.md docs/PAPER_REPRODUCTION.md
 ```
