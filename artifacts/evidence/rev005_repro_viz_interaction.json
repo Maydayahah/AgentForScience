@@ -1,0 +1,43 @@
+{
+  "after" : {
+    "body_after_click_prefix" : "",
+    "body_text_len" : 27611,
+    "dim_or_active_count" : 0,
+    "mark_count" : 0,
+    "state_after" : "",
+    "state_before" : "",
+    "tip_opacity_after" : [
+
+    ],
+    "tip_opacity_before" : [
+
+    ],
+    "tooltip_visible_text" : ""
+  },
+  "before" : {
+    "body_text_len" : 27611,
+    "external_urls" : [
+
+    ],
+    "interactive_count" : 0,
+    "mark_count" : 0,
+    "root_present" : true,
+    "script_count" : 2,
+    "svg_count" : 0,
+    "title" : "",
+    "tooltip_candidates" : 0
+  },
+  "csp" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none';",
+  "dom_changed" : false,
+  "engine" : "WebKit WKWebView (macOS)",
+  "events_dispatched" : [
+
+  ],
+  "html_path" : ".sciflow\/runtime\/artifacts\/d1b3a5cd-e6cc-4ea1-be7e-f4ff74be0812\/viz_b88f152f897c.html",
+  "interaction_pass" : false,
+  "run_id" : "d1b3a5cd-e6cc-4ea1-be7e-f4ff74be0812",
+  "screenshot_bytes" : 189875,
+  "screenshot_path" : "artifacts\/evidence\/rev005_repro_viz_interaction.png",
+  "url" : "file:\/\/\/Users\/zhongyibugu\/WorkBuddy\/2026-12-23-18-13-27\/.sciflow\/runtime\/artifacts\/d1b3a5cd-e6cc-4ea1-be7e-f4ff74be0812\/viz_b88f152f897c.html",
+  "verified_at_utc" : "2026-12-24T10:14:09Z"
+}
