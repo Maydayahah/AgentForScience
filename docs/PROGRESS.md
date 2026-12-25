@@ -274,6 +274,13 @@
 - Sync/push: Project 2 figure files + `docs/design/FIGURE_LEGENDS.md` (Figure 2 only) copied to standalone repository `AgentForReproduction`; commit `3eecfb82212661723a6b6325c04c33e85efc467d`, pushed `main` (`f94091e..3eecfb8`) and confirmed by `git ls-remote`. Monorepo docs updated (`FINAL_DELIVERY_CHECK.md`, `DELIVERY_CHECKLIST.md`, `TEST_MATRIX.md` T-P09-01, `projects/*/README.md`, `PROGRESS.md`); this pass's monorepo commit hash is reported in the final response.
 - Unchanged limitations: demo MP4s (local, gitignored) still show the previous figure revision; R0–R4 / REV-* remain `HUMAN_REVIEW_PENDING`; the standalone repository does not include the figure generator script (`scripts/make_design_figures.py` stays in the monorepo).
 
+## Submission checklist and email draft (2026-12-25)
+
+- Requirement: user supplied the submission instructions (Part I Coding Test: per-project GitHub repo with source/setup/dependencies/README, ≤5 min narrated demo video each, email Yifang the repo links + demo video links + Design Test deliverable; Part II Design Test: one diagram shared by public link; paper reproduction of Wu, Wang & Evans 2019) and asked to organize the checklist and draft the email.
+- Outputs: `docs/SUBMISSION_CHECKLIST.md` (requirement-by-requirement table with verified links and honest gaps) and `docs/SUBMISSION_EMAIL_DRAFT.md` (ready-to-send after placeholders are filled). README documentation index updated.
+- Verified live links (HTTP 200 on 2026-12-25): both public repositories, both root READMEs, Project 1 system README, both PDF/PNG/SVG figure sets, and standalone legends (`docs/design/FIGURE_LEGENDS.md`).
+- Gaps stated explicitly: (1) the two local demo MP4s (`docs/demo/project1_demo.mp4` 3:37.7, `docs/demo/project2_demo.mp4` 3:00.4) are gitignored and **not uploaded**, so public demo-video links do not exist yet and remain bracketed placeholders in the draft; uploading requires explicit authorization; (2) Yifang's email address and sender signature are placeholders; (3) the email is **not sent** (authorization required).
+- No email was sent, no video uploaded, no new public link created beyond the already-authorized repositories; `pytest` unchanged (no code changes).
 ## Review gates
 
 See `docs/REVIEW.md` for R0–R4 scope, exact commit hashes and human review state. All gates start as `HUMAN_REVIEW_PENDING`.

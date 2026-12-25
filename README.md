@@ -81,6 +81,8 @@ artifacts/evidence/  curated sanitized evidence (manifests, summaries, screensho
 
 - `docs/FINAL_DELIVERY_CHECK.md` — original Coding / Design Test requirements audited item by item with gaps
 - `docs/DELIVERY_CHECKLIST.md` — delivery status (repos, figures, reports, videos, links)
+- `docs/SUBMISSION_CHECKLIST.md` — submission checklist mapped to the Coding/Design Test instructions (links, gaps)
+- `docs/SUBMISSION_EMAIL_DRAFT.md` — draft submission email to Yifang (not sent; demo-video links pending upload)
 - `docs/PROGRESS.md` — full stage history P00–P16 and Final Delivery
 - `docs/REVIEW.md` — R0–R4 snapshots, REV-001..REV-006 corrections, human review state
 - `docs/TEST_MATRIX.md` — every verified check with exact command + evidence
