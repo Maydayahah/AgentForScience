@@ -4,7 +4,7 @@ A runnable conversational visual-analytics workspace driven by a generalizable m
 
 ## Architecture
 
-See `../../docs/design/project1_architecture.png` / `.pdf` / editable `.svg` (Design Test Option A).
+See `../../docs/design/project1_architecture.png` / `.pdf` / editable `.svg` (Design Test Option A). Standalone legend: `../../docs/design/FIGURE_LEGENDS.md` (Figure 1).
 
 - `core/harness/` — typed state, dynamic LLM planner (`planner-v6`), distinct role adapters (Planner/Data/Analysis/Visualization/Evaluator/Reporter, `roles-v9`), topological scheduler, bounded revision, deterministic validators, evidence replay.
 - `core/tools/` — versioned generic catalog: schema inspect, read-only validated SQL (`dataset.query_sql`), generic `graph.build` (exact source-graph reuse, truncation guard), `viz.publish` (HTML provenance checks, WebKit render check), artifact inspect, algorithm/library discovery, fail-closed untrusted code tool; inline versioned `d3@7.9.0`.

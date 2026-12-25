@@ -6,7 +6,7 @@ Agent-driven partial independent replication of a documented subset of Wu, Wang 
 
 ## Architecture
 
-See `../../docs/design/project2_reproduction.png` / `.pdf` / editable `.svg` (Design Test Option A).
+See `../../docs/design/project2_reproduction.png` / `.pdf` / editable `.svg` (Design Test Option A). Standalone legend: `../../docs/design/FIGURE_LEGENDS.md` (Figure 2).
 
 ## Two explicitly separated paths
 
