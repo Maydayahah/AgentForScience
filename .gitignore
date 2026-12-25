@@ -14,7 +14,7 @@ __pycache__/
 dist/
 build/
 
-# Runtime artifacts, raw data, large media (never version these)
+# Runtime artifacts, raw data, large media (not versioned, except submission demo videos)
 .sciflow/runtime/
 datasets/raw/
 datasets/derived/
@@ -22,6 +22,9 @@ datasets/derived/
 *.parquet
 *.mp4
 *.mov
+# Submission demo videos are tracked (and referenced from README/docs)
+!docs/demo/project1_demo.mp4
+!docs/demo/project2_demo.mp4
 
 # OS / IDE workspace metadata
 .DS_Store
