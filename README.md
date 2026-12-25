@@ -4,7 +4,7 @@
 - **Monorepo (Project 1 + shared core + Project 2):** <https://github.com/Maydayahah/AgentForScience> (branch `main`; pushed from local `feat/sciflow-harness` on 2026-12-25 with user authorization; `git ls-remote` verified).
 - **Project 2 standalone repository:** <https://github.com/Maydayahah/AgentForReproduction> (branch `main`; independent runnable extraction with the shared `core/` vendored from commit `05eea80`, verified in a fresh clone: install, SciSciNet fetch, tests, deterministic baseline).
 
-Both repositories are public; local `docs/demo/*.mp4` files are gitignored and not in either repository.
+Both repositories are public. The demo videos are committed in Git too: Project 1 at <https://github.com/Maydayahah/AgentForScience/blob/main/docs/demo/project1_demo.mp4>; Project 2 at <https://github.com/Maydayahah/AgentForReproduction/blob/main/docs/demo/project2_demo.mp4> (a copy also lives in the monorepo at `docs/demo/project2_demo.mp4`).
 
 SciFlow implements the WHALES Lab Round 1 Coding / Design Test with **one shared Python core** and two independently runnable projects:
 
@@ -23,11 +23,11 @@ SciFlow implements the WHALES Lab Round 1 Coding / Design Test with **one shared
 | Code / security audit | **PASS (13/13 checks)** — no hardcoded case workflows, read-only SQL guard + DuckDB connection lockdown, CSP + sandboxed iframe, fail-closed untrusted code | `docs/REV006_CODE_SECURITY_AUDIT.md`, `artifacts/evidence/rev006_code_security_audit.json` |
 | Unit / integration tests | **PASS** — `.venv/bin/python -m pytest tests` → `34 passed` | `tests/unit/test_harness.py`, `docs/TEST_MATRIX.md` |
 | Original Coding/Design Test checklist | **audited item by item** | `docs/FINAL_DELIVERY_CHECK.md`, `docs/DELIVERY_CHECKLIST.md` |
-| Demo videos (≤5 min each) | **RECORDED_LOCAL** — real WKWebView renders of the live local app + local summary slides; synthetic English TTS narration; burned-in captions; 1280×720 @ 10 fps | `docs/demo/project1_demo.mp4` (3:37.7, 20.7 MB), `docs/demo/project2_demo.mp4` (3:00.4, 18.3 MB), `docs/demo/recording_manifest.json`, stills in `docs/demo/frames/` (MP4s are local/gitignored; not uploaded) |
+| Demo videos (≤5 min each) | **PUBLISHED (committed in public repos)** — real WKWebView renders of the live local app + local summary slides; synthetic English TTS narration; burned-in captions; 1280×720 @ 10 fps | Project 1: [docs/demo/project1_demo.mp4](https://github.com/Maydayahah/AgentForScience/blob/main/docs/demo/project1_demo.mp4) (3:37.7, 20.7 MB); Project 2: [docs/demo/project2_demo.mp4](https://github.com/Maydayahah/AgentForReproduction/blob/main/docs/demo/project2_demo.mp4) (3:00.4, 18.3 MB; monorepo copy in `docs/demo/`); manifest `docs/demo/recording_manifest.json`, stills `docs/demo/frames/` |
 | Public GitHub repository | **PUSHED (public)** — <https://github.com/Maydayahah/AgentForScience> | `main` tracks local `feat/sciflow-harness`; first pushed commit `23bfc90`; verified with `git ls-remote origin` and a fresh clone |
 | Project 2 standalone repository | **PUSHED (public)** — <https://github.com/Maydayahah/AgentForReproduction> | Independent runnable repo: vendored `core/` pinned to `05eea80`, P2 code/data scripts/tests/evidence/docs + 6 demo stills; initial commit `f22b383`; fresh-clone verification: `pip install -e ".[dev]"`, SciSciNet fetch (70,303 rows), `pytest` 16 passed / 13 skipped (ECNU-only scope), `reproduce.py` exit 0 |
 
-Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. Both repositories were pushed to the public GitHub URLs above with explicit user authorization on 2026-12-25; local demo videos exist under `docs/demo/` (the `.mp4` files are gitignored by repo policy and not uploaded; the manifest, stills, recorder scripts and docs are committed in the monorepo). No hosted video link and no submission email has been created or sent.
+Human review gates R0–R4 and all REV-* items remain `HUMAN_REVIEW_PENDING` (`docs/REVIEW.md`); agent PASS checks are not human approval. Both repositories were pushed to the public GitHub URLs above with explicit user authorization on 2026-12-25, and the demo MP4s were committed on 2026-12-25 with explicit user instruction (narrow `.gitignore` exceptions). A submission email draft exists (`docs/SUBMISSION_EMAIL_DRAFT.md`) with all links filled in, but no email has been sent yet.
 
 ## Quick start
 
@@ -82,7 +82,7 @@ artifacts/evidence/  curated sanitized evidence (manifests, summaries, screensho
 - `docs/FINAL_DELIVERY_CHECK.md` — original Coding / Design Test requirements audited item by item with gaps
 - `docs/DELIVERY_CHECKLIST.md` — delivery status (repos, figures, reports, videos, links)
 - `docs/SUBMISSION_CHECKLIST.md` — submission checklist mapped to the Coding/Design Test instructions (links, gaps)
-- `docs/SUBMISSION_EMAIL_DRAFT.md` — draft submission email to Yifang (not sent; demo-video links pending upload)
+- `docs/SUBMISSION_EMAIL_DRAFT.md` — draft submission email to Yifang (not sent; repo, demo-video and figure links filled in; recipient/signature pending)
 - `docs/PROGRESS.md` — full stage history P00–P16 and Final Delivery
 - `docs/REVIEW.md` — R0–R4 snapshots, REV-001..REV-006 corrections, human review state
 - `docs/TEST_MATRIX.md` — every verified check with exact command + evidence
@@ -93,16 +93,16 @@ artifacts/evidence/  curated sanitized evidence (manifests, summaries, screensho
 - `docs/REV004_GENERALITY_FOLLOWUP.md` — held-out heatmap and follow-up generality
 - `docs/UX_WORKSPACE_REFACTOR.md` — conversational workspace acceptance A–F + Final Delivery UI verification
 - `docs/REV006_CODE_SECURITY_AUDIT.md` — code review and security boundaries
-- `docs/DEMO.md` — ≤5-minute demo scripts per project + locally recorded videos (`docs/demo/project{1,2}_demo.mp4`, synthetic TTS narration, captions)
+- `docs/DEMO.md` — ≤5-minute demo scripts per project + committed demo videos (`docs/demo/project{1,2}_demo.mp4`, synthetic TTS narration, captions; public links inside)
 - `projects/explorer/README.md` — Project 1 run instructions and design
 - `projects/reproduction/README.md` — Project 2 run instructions and results
 - `datasets/README.md` — dataset scripts and scope metadata
 
 ## Known limitations
 
-- **Delivery partly remote:** public repositories <https://github.com/Maydayahah/AgentForScience> (monorepo: Project 1 + shared core + Project 2) and <https://github.com/Maydayahah/AgentForReproduction> (Project 2 standalone, vendored core pinned to `05eea80`) exist — both public, pushed with user authorization, so the materials are publicly visible. Uploaded demo videos (local MP4s are gitignored in `docs/demo/`), a hosted video/Design Test link, and the email to Yifang are not created/sent. The two-project monorepo is retained in addition to the independent Project 2 repo.
+- **Delivery partly remote:** public repositories <https://github.com/Maydayahah/AgentForScience> (monorepo: Project 1 + shared core + Project 2) and <https://github.com/Maydayahah/AgentForReproduction> (Project 2 standalone, vendored core pinned to `05eea80`) exist — both public, pushed with user authorization, so the materials are publicly visible. Demo videos are committed in those repositories (links above), and the Design Test figures are published there. The submission email to Yifang is drafted (`docs/SUBMISSION_EMAIL_DRAFT.md`) but not sent (recipient address/signature and explicit send authorization pending). The two-project monorepo is retained in addition to the independent Project 2 repo.
 - **Public-repo leftovers:** 6 tracked files (evidence JSONs and two docs) contain absolute local paths `/Users/zhongyibugu/...`; no real API keys are present (history scan found only the dummy `sk-ABCDEFGHIJKLMNOP1234567890` literal in a unit test).
-- **Demo videos:** recorded locally (`RECORDED_LOCAL`) — `docs/demo/project1_demo.mp4` (3:37.7) and `docs/demo/project2_demo.mp4` (3:00.4), 1280×720 @ 10 fps, H.264 + AAC, synthetic macOS TTS narration, burned-in captions; rendered from real WKWebView pages by `scripts/record_demo.swift` + `scripts/build_demo_videos.py` (no OS screen capture, no hosted link). Stills in `docs/demo/frames/`, per-scene timings in `docs/demo/recording_manifest.json`.
+- **Demo videos:** committed in the public repositories — Project 1 [docs/demo/project1_demo.mp4](https://github.com/Maydayahah/AgentForScience/blob/main/docs/demo/project1_demo.mp4) (3:37.7) and Project 2 [docs/demo/project2_demo.mp4](https://github.com/Maydayahah/AgentForReproduction/blob/main/docs/demo/project2_demo.mp4) (3:00.4; copy in monorepo `docs/demo/`), 1280×720 @ 10 fps, H.264 + AAC, synthetic macOS TTS narration, burned-in captions; rendered from real WKWebView pages by `scripts/record_demo.swift` + `scripts/build_demo_videos.py` (10 fps WebKit snapshots rather than OS screen capture; narration is synthetic, not a human voice). Stills in `docs/demo/frames/`, per-scene timings in `docs/demo/recording_manifest.json`.
 - **`BLOCKER-SANDBOX`:** no verified OS/container isolation; arbitrary generated Python (`code.execute_untrusted`) is fail-closed `SANDBOX_UNAVAILABLE`. SQL is validated read-only with DuckDB external access locked; HTML/SVG/JS renders inside a CSP-hardened `sandbox="allow-scripts"` iframe. These are defense-in-depth, not a formal sandbox.
 - **Text-only follow-ups:** visualization follow-ups PASS; a text-only follow-up (`e81c7f66…`) is `PARTIAL` because the evaluator runs before the Reporter and plan `report` steps are skipped.
 - **Scientific scope:** SciSciNet byte-range sample is deterministic, not a uniform random sample; `Disruption` is precomputed, not recomputed; results are descriptive/correlational (partial replication), not causal.
